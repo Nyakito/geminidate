@@ -1,0 +1,113 @@
+package com.walkalarm.app
+
+import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.WindowManager
+import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import com.walkalarm.app.ui.DotMatrixView
+import com.walkalarm.app.ui.DotProgressView
+import java.util.Locale
+
+/**
+ * Shown over the lock screen while ringing. No snooze, no stop, and Back does nothing.
+ * Volume keys only make it louder.
+ */
+class RingActivity : Activity() {
+
+    private lateinit var status: TextView
+    private lateinit var metres: DotMatrixView
+    private lateinit var metresLabel: TextView
+    private lateinit var progress: DotProgressView
+    private val handler = Handler(Looper.getMainLooper())
+    private var finishing = false
+    private var backCallback: Any? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        setContentView(R.layout.activity_ring)
+
+        status = findViewById(R.id.status)
+        metres = findViewById(R.id.metres)
+        metresLabel = findViewById(R.id.metres_label)
+        progress = findViewById(R.id.progress)
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            val cb = OnBackInvokedCallback { /* Back does nothing while ringing. */ }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, cb)
+            backCallback = cb
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AlarmService.listener = { render(it) }
+        val s = AlarmService.instance?.lastState
+        when {
+            s != null -> render(s)
+            AlarmService.isRinging() -> {}
+            else -> finish() // opened from a stale notification with nothing ringing
+        }
+    }
+
+    override fun onStop() {
+        AlarmService.listener = null
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        if (Build.VERSION.SDK_INT >= 33) {
+            (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        }
+        super.onDestroy()
+    }
+
+    private fun render(s: AlarmService.State) {
+        progress.progress = s.progress
+        if (s.done) {
+            status.setText(R.string.ring_done)
+            metres.text = "5.0"
+            metresLabel.setText(R.string.metres_walked)
+            if (!finishing) {
+                finishing = true
+                handler.postDelayed({ finish() }, 4_000)
+            }
+            return
+        }
+        status.setText(if (s.walking) R.string.ring_walking else R.string.ring_still)
+        metres.text = String.format(Locale.US, "%.1f", s.metresLeft)
+        metres.contentDescription = getString(R.string.cd_metres_left, s.metresLeft)
+        metresLabel.setText(R.string.metres_left)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP,
+            KeyEvent.KEYCODE_VOLUME_DOWN,
+            KeyEvent.KEYCODE_VOLUME_MUTE,
+            -> {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    AlarmService.instance?.boostFromButton()
+                }
+                return true // consume both press and release
+            }
+            KeyEvent.KEYCODE_BACK -> if (!finishing) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    @Deprecated("Back does nothing while ringing")
+    @Suppress("MissingSuperCall")
+    override fun onBackPressed() {
+        if (finishing) finish()
+    }
+}
