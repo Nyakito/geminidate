@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/black"
@@ -28,7 +29,28 @@
             android:orientation="horizontal" />
     </LinearLayout>
 
-    <!-- In-app panels (set time, add city) replace system dialogs -->
+    <!-- About button, top right, centred on the tab heading row -->
+    <FrameLayout
+        android:id="@+id/info_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="15dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/key_circle"
+        android:clickable="true"
+        android:contentDescription="@string/cd_about"
+        android:focusable="true">
+
+        <com.walkalarm.app.ui.DotMatrixView
+            android:id="@+id/info_glyph"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:layout_gravity="center"
+            app:dmDimColor="#00000000" />
+    </FrameLayout>
+
+    <!-- In-app panels (set time, add city, about) replace system dialogs -->
     <FrameLayout
         android:id="@+id/overlay"
         android:layout_width="match_parent"

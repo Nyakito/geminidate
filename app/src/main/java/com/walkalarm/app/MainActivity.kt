@@ -60,6 +60,8 @@ class MainActivity : Activity() {
             content.addView(t.view)
         }
         buildTabBar()
+        findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.info_glyph).text = "\u2139"
+        findViewById<View>(R.id.info_button).setOnClickListener { openAbout() }
 
         current = savedInstanceState?.getInt(EXTRA_TAB)
             ?: intent.getIntExtra(EXTRA_TAB, -1).takeIf { it >= 0 }
@@ -154,6 +156,27 @@ class MainActivity : Activity() {
             bar.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
             tabButtons.add(dot to label)
         }
+    }
+
+    /** About panel: version, developer, licence, and a link to the source. */
+    private fun openAbout() {
+        val p = overlay.show(R.layout.panel_about)
+        p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.heading).text = getString(R.string.heading_about)
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        } catch (e: Exception) {
+            "?"
+        }
+        p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.about_version).text = "V$version"
+        p.findViewById<View>(R.id.about_source).setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.source_url))))
+            } catch (e: android.content.ActivityNotFoundException) {
+                // No browser: say where to go instead of a system toast.
+                (it as android.widget.Button).setText(R.string.about_no_browser)
+            }
+        }
+        p.findViewById<View>(R.id.about_close).setOnClickListener { overlay.hide() }
     }
 
     private fun handleBack() {

@@ -32,6 +32,8 @@
 
 **Stopwatch**: laps, with the slowest lap marked. It keeps running if you close the app.
 
+**About**: tap **ⓘ** at the top right to see the version, the developer and a link to this source code.
+
 **Private by design**: no internet permission, no accounts, ads or analytics. Nothing leaves your phone.
 
 ## Install

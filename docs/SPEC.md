@@ -62,6 +62,7 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - Flat outline buttons with pill corners. No shadows, gradients or images.
 - The progress bar is a row of dots that fill in, not a solid bar.
 - **No system dialogs, pickers or toasts.** Setting the alarm time and picking a city use in-app panels in the same style. The keypad keys are round, outlined, with dot-matrix numbers.
+- A round outlined **ⓘ** button at the top right of every tab opens the **About** panel: the app name in dot-matrix, the version (read from the installed app), the developer, the licence, and a **View source code** button that opens the GitHub repository in the browser.
 - Bottom tab bar: `ALARM  CLOCK  TIMER  STOPWATCH` in monospace capitals. The active tab is white with a red dot; the others are grey.
 
 ## Screens
