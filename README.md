@@ -130,7 +130,15 @@ If a Xiaomi settings page can't be opened, fall back to the app's normal info pa
 ### Requirements
 - JDK 17
 - Android SDK with `platforms;android-35`, `build-tools;35.0.0` and `platform-tools`
-- The project's Gradle wrapper (no global Gradle needed)
+- The project's Gradle wrapper, Gradle 8.11.1 (no global Gradle needed)
+- Android Gradle Plugin 8.7.3 and Kotlin 2.0.21, which the build downloads itself
+
+No root access is needed. JDK 17 can be unpacked from a Temurin tarball (for example into `~/.local/share/`). The Android command-line tools go in `~/Android/Sdk/cmdline-tools/latest/`. Recent releases replace `sdkmanager` with `android sdk`:
+
+```bash
+~/Android/Sdk/cmdline-tools/latest/bin/android --sdk=$HOME/Android/Sdk \
+  sdk install platform-tools "platforms;android-35" "build-tools;35.0.0"
+```
 
 `local.properties` (not committed) points at the SDK:
 
