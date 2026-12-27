@@ -21,10 +21,12 @@ class AlarmReceiver : BroadcastReceiver() {
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         AlarmScheduler.scheduleDaily(context)
-        // If the phone restarted mid-alarm, keep ringing. Android 15 doesn't allow a
-        // media-playback service to start from a boot broadcast, so go through an alarm.
+        // If the phone restarted (or the app was reinstalled) mid-alarm, keep ringing.
+        // Android 15 doesn't allow a media-playback service to start from a boot
+        // broadcast, so go through an alarm.
         if (intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED ||
-            intent.action == Intent.ACTION_BOOT_COMPLETED
+            intent.action == Intent.ACTION_BOOT_COMPLETED ||
+            intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             if (AlarmStore(context).ringing) AlarmScheduler.scheduleTest(context, 3_000)
         }
