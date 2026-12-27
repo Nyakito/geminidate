@@ -33,7 +33,6 @@ class MainActivity : Activity() {
     private lateinit var setupHeader: TextView
     private lateinit var setupItems: View
     private lateinit var setupHint: View
-    private var setupExpanded = false
 
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
@@ -86,10 +85,7 @@ class MainActivity : Activity() {
         setupHeader = findViewById(R.id.setup_header)
         setupItems = findViewById(R.id.setup_items)
         setupHint = findViewById(R.id.setup_hint)
-        setupHeader.setOnClickListener {
-            setupExpanded = !setupExpanded
-            updateSetupStatus()
-        }
+
         btnBattery.setOnClickListener { PhoneSetup.openBattery(this) }
 
         // Make sure the stored alarm is actually scheduled.
@@ -168,32 +164,16 @@ class MainActivity : Activity() {
         )
         val allDone = items.all { it.third }
 
+        // Only pending items show; with nothing pending the whole section is hidden.
         for ((button, label, done) in items) {
             val applies = button !== btnFullScreen || fullScreenApplies
-            // Finished items hide, unless the list was opened from the "done" line.
-            button.visibility = if (applies && (!done || setupExpanded)) View.VISIBLE else View.GONE
+            button.visibility = if (applies && !done) View.VISIBLE else View.GONE
             mark(button, label, done)
         }
-
-        when {
-            !allDone -> {
-                setupHeader.setText(R.string.phone_setup)
-                setupHeader.isClickable = false
-                setupItems.visibility = View.VISIBLE
-                setupHint.visibility = if (!store.xiaomiPermsOpened || setupExpanded) View.VISIBLE else View.GONE
-            }
-            setupExpanded -> {
-                setupHeader.setText(R.string.setup_done_hide)
-                setupHeader.isClickable = true
-                setupItems.visibility = View.VISIBLE
-                setupHint.visibility = View.VISIBLE
-            }
-            else -> {
-                setupHeader.setText(R.string.setup_done_show)
-                setupHeader.isClickable = true
-                setupItems.visibility = View.GONE
-            }
-        }
+        val section = if (allDone) View.GONE else View.VISIBLE
+        setupHeader.visibility = section
+        setupItems.visibility = section
+        setupHint.visibility = if (store.xiaomiPermsOpened) View.GONE else View.VISIBLE
     }
 
     private fun mark(b: Button, label: Int, ok: Boolean) {

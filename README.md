@@ -55,7 +55,7 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
 - "Phone setup" section with one button per setting listed under [Permissions](#permissions).
   - Finished items hide. Notifications, full-screen alarms and battery are checked with Android. The two Xiaomi pages can't be checked, so they count as done once opened.
-  - When everything is done, the section shrinks to one line, "Phone setup: done [show]", which expands the full list again.
+  - When nothing is pending, the whole section is hidden. It comes back if a setting is lost, for example if notifications are turned off.
 
 **Ringing screen** (shown over the lock screen, and turns the display on)
 - "Get up and walk" when still, "Keep walking" when moving.

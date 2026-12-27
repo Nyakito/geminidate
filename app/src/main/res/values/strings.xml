@@ -17,8 +17,6 @@
     <string name="setup_autostart">Autostart</string>
     <string name="setup_xiaomi">Lock screen &amp; pop-ups</string>
     <string name="setup_battery">Battery: no restrictions</string>
-    <string name="setup_done_show">Phone setup: done  [ show ]</string>
-    <string name="setup_done_hide">Phone setup: done  [ hide ]</string>
     <string name="setup_hint">On Xiaomi, allow \"Show on Lock screen\" and \"Display pop-up windows while running in the background\".</string>
     <string name="status_ok">[ OK ]</string>
     <string name="status_needed">[ NEEDED ]</string>

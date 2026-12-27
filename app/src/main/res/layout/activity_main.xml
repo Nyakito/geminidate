@@ -113,15 +113,12 @@
             android:text="@string/test_button"
             android:textColor="@color/black" />
 
-        <!-- Phone setup: finished items hide; when all are done it shrinks to one line -->
+        <!-- Phone setup: only pending items show; hidden entirely when nothing is pending -->
         <TextView
             android:id="@+id/setup_header"
             style="@style/Label"
             android:layout_width="match_parent"
             android:layout_marginTop="48dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
             android:text="@string/phone_setup" />
 
         <LinearLayout
