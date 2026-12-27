@@ -1,6 +1,6 @@
 # Walk Alarm
 
-An Android alarm for people who struggle to wake up. It rings and lights the rear torch until you have walked **50 metres** with the phone. There is no snooze and no stop button.
+A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch**. It is built for people who struggle to wake up. The wake alarm rings and lights the rear torch until you have walked **50 metres** with the phone, and it has no snooze and no stop button.
 
 > **Claude: this file is the full specification.** Build the app from it, starting from an empty folder. Follow the build order at the end, and don't add features that aren't listed here.
 
@@ -31,33 +31,58 @@ An Android alarm for people who struggle to wake up. It rings and lights the rea
 
 ## What it must do
 
+### Wake alarm
 1. At the set time, ring loudly and turn on the **rear torch**, even if the phone is locked.
 2. Keep ringing until I have walked **50 m** carrying the phone. Then stop the sound and turn the torch off.
 3. **While I walk, the volume gradually falls. If I stop, it gradually rises again.** Distance already walked is kept.
 4. **Both volume buttons make the alarm louder.** Neither can lower it.
-5. **No snooze button and no stop button**, on the screen or in the notification. The Back button does nothing while it rings.
+5. **No snooze button and no stop button**, on the screen or in the notification. The Back button does nothing while it rings. This applies only to the wake alarm.
+
+### Clock
+- Local time in large dot-matrix digits, with seconds and the date.
+- A world-clock list. Add a city from an in-app picker that searches all time zones; long-press a city to remove it. Each row shows the city, its time and its offset from local time.
+
+### Timer
+- Set hours, minutes and seconds on a dot-matrix keypad: digits shift in from the right, as on a microwave. A value like 90 seconds becomes 1:30.
+- Start, pause, resume and cancel. While it counts down, an ongoing notification shows the time left and has a Cancel action.
+- At zero it rings at the current alarm volume, with no torch. It shows a full-screen "Time's up" screen over the lock screen, counting up the time since it finished. A **Stop** button, on screen and in the notification, ends it. No walking is needed.
+
+### Stopwatch
+- Start, pause, resume, lap and reset. Laps are listed newest first, each with its lap time and total time.
+- It keeps counting when the app is closed or swiped from recents. A restart of the phone resets it.
 
 ## Look and feel
 
 The style is minimal and monochrome, inspired by Nothing OS. It does not copy Nothing's fonts or assets.
 
 - Pure black background (`#000000`), white text, and one red accent (`#D71921`) used only for live and alerting elements.
-- The alarm time and the metres left are drawn as **dot-matrix digits** by a custom View: a 5×7 grid of round dots, with unlit dots shown faintly.
+- **Dot matrix everywhere it matters.** A custom View draws text on a 5×7 grid of round dots, with unlit dots shown faintly. It has digits, capital letters and basic punctuation. It is used for every number (alarm time, clock, timer, stopwatch, metres left) and for screen headings.
 - Labels in monospace capitals with wide letter spacing, for example `RING EVERY DAY`.
 - Flat outline buttons with pill corners. No shadows, gradients or images.
 - The progress bar is a row of dots that fill in, not a solid bar.
+- **No system dialogs, pickers or toasts.** Setting the alarm time and picking a city use in-app panels in the same style. The keypad keys are round, outlined, with dot-matrix numbers.
+- Bottom tab bar: `ALARM  CLOCK  TIMER  STOPWATCH` in monospace capitals. The active tab is white with a red dot; the others are grey.
 
 ## Screens
 
-**Main screen**
-- Large dot-matrix alarm time (tap to change) and a "Ring every day" switch.
+**Alarm tab**
+- Large dot-matrix alarm time and a "Ring every day" switch.
+- Tapping the time opens the **set-time panel**: the time in dot-matrix, a keypad (digits shift in from the right, HH:MM), an AM/PM toggle when the phone uses 12-hour time, and Cancel / Set buttons. Set refuses impossible times such as 25:00 or 07:75.
 - Text showing how long until the next ring, or "Alarm off".
 - "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
 - "Phone setup" section with one button per setting listed under [Permissions](#permissions).
   - Finished items hide. Notifications, full-screen alarms and battery are checked with Android. The two Xiaomi pages can't be checked, so they count as done once opened.
   - When nothing is pending, the whole section is hidden. It comes back if a setting is lost, for example if notifications are turned off.
 
-**Ringing screen** (shown over the lock screen, and turns the display on)
+**Clock tab**: big dot-matrix time, seconds, date, then the world-clock list and "+ Add city".
+
+**Timer tab**: the dot-matrix time with keypad while setting. While running: the time left, a dotted progress bar, and Pause / Cancel.
+
+**Stopwatch tab**: dot-matrix elapsed time (`MM:SS.cc`, with hours once past an hour), Lap / Reset and Start / Pause, then the lap list.
+
+**Timer ringing screen** (over the lock screen): "TIME'S UP" in dot-matrix, the time since it finished, and a big Stop button.
+
+**Wake alarm ringing screen** (shown over the lock screen, and turns the display on)
 - "Get up and walk" when still, "Keep walking" when moving.
 - Metres left in large dot-matrix digits (whole metres, one decimal for the last 10 m), with a dotted progress bar of 25 dots, one per 2 m.
 - After 50 m: "Good morning!", then it closes after 4 seconds.
@@ -108,6 +133,16 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 - The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire while it is already ringing is ignored.
 - The service posts a high-priority alarm notification with a full-screen intent that opens the ringing screen. Use `FOREGROUND_SERVICE_IMMEDIATE`, so Android 12+ shows it without delay.
 - Reschedule after a reboot (including before the first unlock), app update, clock change or time zone change.
+
+### Timer
+- Keep the timer state in storage (end time while running, time left while paused), so the tab rebuilds itself after the app is closed.
+- Schedule the end with `AlarmManager.setExactAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP)`, not `setAlarmClock`, so the timer doesn't show as the lock screen's next alarm. Use its own request codes.
+- When it fires, a separate receiver starts a separate foreground service (type `mediaPlayback`) with its own notification channel. It plays the bundled sound with `USAGE_ALARM` and never changes or saves the alarm volume, so it can't disturb the wake alarm.
+- After a reboot, reschedule from the stored end time, or ring at once if it has passed.
+
+### Stopwatch
+- Pure Kotlin model with an injected clock. Store the `elapsedRealtime` start and the time accumulated before it, plus the laps.
+- Update the display about 30 times a second, only while the tab is visible.
 
 ## Permissions
 
@@ -180,9 +215,9 @@ adb logcat -s WalkAlarm
 ## Build order
 
 1. Check that JDK 17+ and the Android SDK are installed. If not, install or guide me through it.
-2. Create the project. Keep step detection and loudness in plain Kotlin classes (`core/`), with no `android.*` imports.
-3. Unit test those classes: normal walking, slow walking, lying still, shaking, picking the phone up, and stopping halfway.
-4. Build the service, scheduling and two screens.
+2. Create the project. Keep step detection, loudness, timer, stopwatch, keypad entry and time formatting in plain Kotlin classes (`core/`), with no `android.*` imports.
+3. Unit test those classes: normal walking, slow walking, lying still, shaking, picking the phone up, and stopping halfway; timer pause and resume; stopwatch laps; keypad normalising; rounding at the edges.
+4. Build the services, scheduling, the four tabs and the two ringing screens.
 5. Run the tests and `./gradlew assembleDebug`, and fix any errors.
 6. Install with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 7. Go through the checklist below and tune the step values if needed.
@@ -197,3 +232,8 @@ adb logcat -s WalkAlarm
 - [ ] Shaking the phone in bed doesn't stop it
 - [ ] No snooze or stop button, and Back does nothing
 - [ ] Still rings after being closed from recent apps, after a restart, and overnight
+- [ ] Set-time panel: keypad works, impossible times refused, AM/PM in 12-hour mode
+- [ ] Clock: time and date right; a world city can be added and removed
+- [ ] Timer: a 10 s timer rings with the phone locked, and Stop ends it
+- [ ] Timer: a 2 min timer rings on time with the screen off
+- [ ] Stopwatch: laps work, and it keeps counting after being swiped from recents
