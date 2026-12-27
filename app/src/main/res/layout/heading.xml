@@ -16,7 +16,7 @@
     <com.walkalarm.app.ui.DotMatrixView
         android:id="@+id/heading"
         android:layout_width="match_parent"
-        android:layout_height="18dp"
+        android:layout_height="22dp"
         app:dmAlign="start"
         app:dmDimColor="#00000000" />
 </LinearLayout>

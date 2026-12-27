@@ -147,6 +147,8 @@ class MainActivity : Activity() {
                 typeface = android.graphics.Typeface.MONOSPACE
                 letterSpacing = 0.12f
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                gravity = Gravity.CENTER
+                maxLines = 1
             }
             cell.addView(label)
             bar.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
