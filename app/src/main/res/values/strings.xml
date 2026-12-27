@@ -79,6 +79,7 @@
     <!-- Timer -->
     <string name="timer_units">Hours : minutes : seconds</string>
     <string name="timer_start">Start</string>
+    <string name="cd_recent_timer">Start a %1$s timer. Long-press to remove.</string>
     <string name="timer_paused">Paused</string>
     <string name="timer_running_title">Timer</string>
     <string name="timer_paused_text">Paused · %1$s left</string>

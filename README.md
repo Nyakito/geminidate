@@ -44,6 +44,7 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 
 ### Timer
 - Set hours, minutes and seconds on a dot-matrix keypad: digits shift in from the right, as on a microwave. A value like 90 seconds becomes 1:30.
+- The last **5 timers used** show as dot-matrix chips above the keypad, newest first. Tap one to start it at once; long-press to remove it. Starting the same duration again moves it to the front instead of repeating it.
 - Start, pause, resume and cancel. While it counts down, an ongoing notification shows the time left and has a Cancel action.
 - At zero it rings at the current alarm volume, with no torch. It shows a full-screen "Time's up" screen over the lock screen, counting up the time since it finished. A **Stop** button, on screen and in the notification, ends it. No walking is needed.
 
@@ -76,7 +77,7 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 
 **Clock tab**: big dot-matrix time, seconds, date, then the world-clock list and "+ Add city".
 
-**Timer tab**: the dot-matrix time with keypad while setting. While running: the time left, a dotted progress bar, and Pause / Cancel.
+**Timer tab**: the dot-matrix time, recent-timer chips and keypad while setting. While running: the time left, a dotted progress bar, and Pause / Cancel.
 
 **Stopwatch tab**: dot-matrix elapsed time (`MM:SS.cc`, with hours once past an hour), Lap / Reset and Start / Pause, then the lap list.
 
@@ -236,5 +237,6 @@ adb logcat -s WalkAlarm
 - [ ] Days: switched-off days are skipped, and "Rings in" counts to the next selected day
 - [ ] Clock: time and date right; a world city can be added and removed
 - [ ] Timer: a 10 s timer rings with the phone locked, and Stop ends it
+- [ ] Timer: recent timers appear (up to 5), start with one tap, and long-press removes one
 - [ ] Timer: a 2 min timer rings on time with the screen off
 - [ ] Stopwatch: laps work, and it keeps counting after being swiped from recents

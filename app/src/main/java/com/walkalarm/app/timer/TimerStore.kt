@@ -2,6 +2,7 @@ package com.walkalarm.app.timer
 
 import android.content.Context
 import com.walkalarm.app.core.CountdownTimer
+import com.walkalarm.app.core.RecentTimers
 
 /** Timer state in device-protected storage, so it survives reboots before unlock. */
 class TimerStore(context: Context) {
@@ -24,6 +25,11 @@ class TimerStore(context: Context) {
             .putLong("paused_left", t.pausedLeft)
             .commit()
     }
+
+    /** Up to 5 recently used durations (ms), newest first. */
+    var recent: List<Long>
+        get() = RecentTimers.decode(prefs.getString("recent", ""))
+        set(v) { prefs.edit().putString("recent", RecentTimers.encode(v)).apply() }
 
     /** Wall time the timer reached zero, while it is ringing. 0 if not ringing. */
     var firedAt: Long

@@ -36,7 +36,9 @@ object TimerControl {
     fun start(c: Context, durationMs: Long) {
         val t = CountdownTimer()
         t.start(durationMs, System.currentTimeMillis())
-        TimerStore(c).save(t)
+        val store = TimerStore(c)
+        store.save(t)
+        store.recent = com.walkalarm.app.core.RecentTimers.add(store.recent, durationMs)
         schedule(c, t.endAt)
         showProgress(c, t)
     }

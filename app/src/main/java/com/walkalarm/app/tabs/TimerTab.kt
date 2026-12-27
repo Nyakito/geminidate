@@ -6,6 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.walkalarm.app.core.RecentTimers
 import com.walkalarm.app.MainActivity
 import com.walkalarm.app.R
 import com.walkalarm.app.core.CountdownTimer
@@ -30,6 +33,8 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val startBtn: Button = view.findViewById(R.id.timer_start)
     private val runningButtons: View = view.findViewById(R.id.timer_running_buttons)
     private val pauseBtn: Button = view.findViewById(R.id.timer_pause)
+    private val recentRow: LinearLayout = view.findViewById(R.id.timer_recent)
+    private var shownRecent: List<Long>? = null
 
     private val entry = KeypadEntry(6)
     private val handler = Handler(Looper.getMainLooper())
@@ -87,6 +92,8 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         runningButtons.visibility = if (idle) View.GONE else View.VISIBLE
         progress.visibility = if (idle) View.GONE else View.VISIBLE
 
+        renderRecent(idle)
+
         if (idle) {
             display.text = TimeText.entryHms(entry.padded)
             display.litColor = a.getColor(if (entry.isEmpty) R.color.grey else R.color.white)
@@ -99,6 +106,48 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             display.litColor = a.getColor(if (paused && (now / 600) % 2 == 0L) R.color.grey else R.color.white)
             progress.progress = t.progress(now)
             pauseBtn.setText(if (paused) R.string.resume else R.string.pause)
+        }
+    }
+
+    /** Chips for recent timers; rebuilt only when the list changes. */
+    private fun renderRecent(idle: Boolean) {
+        val recent = store.recent
+        recentRow.visibility = if (idle && recent.isNotEmpty()) View.VISIBLE else View.GONE
+        if (recent == shownRecent) return
+        shownRecent = recent
+        recentRow.removeAllViews()
+        val d = a.resources.displayMetrics.density
+        for ((i, ms) in recent.withIndex()) {
+            val text = TimeText.countdown(ms)
+            val chip = FrameLayout(a).apply {
+                setBackgroundResource(R.drawable.pill)
+                isClickable = true
+                isFocusable = true
+                contentDescription = a.getString(R.string.cd_recent_timer, text)
+                setOnClickListener {
+                    TimerControl.start(a, ms)
+                    entry.clear()
+                    render()
+                }
+                setOnLongClickListener {
+                    store.recent = RecentTimers.remove(store.recent, ms)
+                    render()
+                    true
+                }
+            }
+            val label = DotMatrixView(a).apply {
+                this.text = text
+                showDim = false
+                setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
+            }
+            chip.addView(label, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (11 * d).toInt(), android.view.Gravity.CENTER))
+            recentRow.addView(chip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                if (i > 0) marginStart = (6 * d).toInt()
+            })
+        }
+        // Keep chips a sensible width when there are only one or two.
+        for (k in recent.size until RecentTimers.MAX) {
+            recentRow.addView(View(a), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (6 * d).toInt() })
         }
     }
 }

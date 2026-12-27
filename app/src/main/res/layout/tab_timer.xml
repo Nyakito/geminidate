@@ -36,6 +36,15 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <!-- Recent timers: tap to start, long-press to remove -->
+    <LinearLayout
+        android:id="@+id/timer_recent"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginBottom="24dp"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
     <com.walkalarm.app.ui.KeypadView
         android:id="@+id/timer_keypad"
         android:layout_width="match_parent"
