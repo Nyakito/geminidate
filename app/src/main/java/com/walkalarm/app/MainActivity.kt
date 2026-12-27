@@ -1,209 +1,169 @@
 package com.walkalarm.app
 
-import android.Manifest
 import android.app.Activity
-import android.app.TimePickerDialog
-import android.content.pm.PackageManager
+import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
-import android.widget.Button
-import android.widget.Switch
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
-import com.walkalarm.app.ui.DotMatrixView
-import java.util.Locale
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import com.walkalarm.app.tabs.AlarmTab
+import com.walkalarm.app.tabs.ClockTab
+import com.walkalarm.app.tabs.StopwatchTab
+import com.walkalarm.app.tabs.Tab
+import com.walkalarm.app.tabs.TimerTab
+import com.walkalarm.app.ui.Overlay
 
+/** Four tabs (Alarm, Clock, Timer, Stopwatch) and an overlay for in-app panels. */
 class MainActivity : Activity() {
 
-    private lateinit var store: AlarmStore
-    private lateinit var timeView: DotMatrixView
-    private lateinit var amPm: TextView
-    private lateinit var untilView: TextView
-    private lateinit var dailySwitch: Switch
+    companion object {
+        const val EXTRA_TAB = "tab"
+        const val TAB_ALARM = 0
+        const val TAB_CLOCK = 1
+        const val TAB_TIMER = 2
+        const val TAB_STOPWATCH = 3
 
-    private lateinit var btnNotifications: Button
-    private lateinit var btnFullScreen: Button
-    private lateinit var btnAutostart: Button
-    private lateinit var btnXiaomi: Button
-    private lateinit var btnBattery: Button
-    private lateinit var setupHeader: TextView
-    private lateinit var setupItems: View
-    private lateinit var setupHint: View
-
-    private val handler = Handler(Looper.getMainLooper())
-    private val refresher = object : Runnable {
-        override fun run() {
-            updateUntil()
-            handler.postDelayed(this, 15_000)
-        }
+        fun intent(context: Context, tab: Int): Intent =
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_TAB, tab)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
+
+    lateinit var overlay: Overlay
+        private set
+
+    private lateinit var tabs: List<Tab>
+    private val tabButtons = mutableListOf<Pair<View, TextView>>()
+    private var current = TAB_ALARM
+    private var resumed = false
+    private var backCallback: Any? = null
+
+    private lateinit var alarmTab: AlarmTab
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        store = AlarmStore(this)
+        overlay = Overlay(findViewById(R.id.overlay))
 
-        timeView = findViewById(R.id.time)
-        amPm = findViewById(R.id.am_pm)
-        untilView = findViewById(R.id.until)
-        dailySwitch = findViewById(R.id.daily)
-
-        findViewById<View>(R.id.time_box).setOnClickListener { pickTime() }
-
-        dailySwitch.isChecked = store.enabled
-        dailySwitch.setOnCheckedChangeListener { _, on ->
-            store.enabled = on
-            AlarmScheduler.scheduleDaily(this)
-            updateUntil()
+        val content = findViewById<FrameLayout>(R.id.content)
+        alarmTab = AlarmTab(this, content)
+        tabs = listOf(alarmTab, ClockTab(this, content), TimerTab(this, content), StopwatchTab(this, content))
+        for (t in tabs) {
+            t.view.visibility = View.GONE
+            content.addView(t.view)
         }
+        buildTabBar()
 
-        findViewById<Button>(R.id.test).setOnClickListener {
-            AlarmScheduler.scheduleTest(this)
-            Toast.makeText(this, R.string.test_scheduled, Toast.LENGTH_SHORT).show()
+        current = savedInstanceState?.getInt(EXTRA_TAB)
+            ?: intent.getIntExtra(EXTRA_TAB, -1).takeIf { it >= 0 }
+            ?: getPreferences(MODE_PRIVATE).getInt(EXTRA_TAB, TAB_ALARM)
+        select(current)
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            val cb = OnBackInvokedCallback { handleBack() }
+            backCallback = cb
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
         }
+    }
 
-        btnNotifications = findViewById(R.id.setup_notifications)
-        btnFullScreen = findViewById(R.id.setup_fullscreen)
-        btnAutostart = findViewById(R.id.setup_autostart)
-        btnXiaomi = findViewById(R.id.setup_xiaomi)
-        btnBattery = findViewById(R.id.setup_battery)
-
-        btnNotifications.setOnClickListener { requestNotifications() }
-        btnFullScreen.setOnClickListener { PhoneSetup.openFullScreenSettings(this) }
-        btnAutostart.setOnClickListener {
-            store.autostartOpened = true
-            PhoneSetup.openAutostart(this)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getIntExtra(EXTRA_TAB, -1).takeIf { it >= 0 }?.let {
+            overlay.hide()
+            select(it)
         }
-        btnXiaomi.setOnClickListener {
-            store.xiaomiPermsOpened = true
-            PhoneSetup.openXiaomiPermissions(this)
-        }
-        setupHeader = findViewById(R.id.setup_header)
-        setupItems = findViewById(R.id.setup_items)
-        setupHint = findViewById(R.id.setup_hint)
+    }
 
-        btnBattery.setOnClickListener { PhoneSetup.openBattery(this) }
-
-        // Make sure the stored alarm is actually scheduled.
-        AlarmScheduler.scheduleDaily(this)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(EXTRA_TAB, current)
     }
 
     override fun onResume() {
         super.onResume()
-        showTime()
-        updateSetupStatus()
-        handler.post(refresher)
+        resumed = true
+        tabs[current].onShow()
     }
 
     override fun onPause() {
-        handler.removeCallbacks(refresher)
+        resumed = false
+        tabs[current].onHide()
+        getPreferences(MODE_PRIVATE).edit().putInt(EXTRA_TAB, current).apply()
         super.onPause()
     }
 
-    private fun pickTime() {
-        TimePickerDialog(
-            this,
-            android.R.style.Theme_DeviceDefault_Dialog_Alert,
-            { _, h, m ->
-                store.hour = h
-                store.minute = m
-                store.enabled = true
-                dailySwitch.isChecked = true // also schedules via the listener
-                AlarmScheduler.scheduleDaily(this)
-                showTime()
-                updateUntil()
-            },
-            store.hour, store.minute, DateFormat.is24HourFormat(this),
-        ).show()
-    }
-
-    private fun showTime() {
-        val h = store.hour
-        val m = store.minute
-        if (DateFormat.is24HourFormat(this)) {
-            timeView.text = String.format(Locale.US, "%02d:%02d", h, m)
-            amPm.visibility = View.GONE
-        } else {
-            val h12 = if (h % 12 == 0) 12 else h % 12
-            timeView.text = String.format(Locale.US, "%d:%02d", h12, m)
-            amPm.text = if (h < 12) "AM" else "PM"
-            amPm.visibility = View.VISIBLE
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         }
-        timeView.contentDescription = getString(R.string.cd_time, DateFormat.getTimeFormat(this).format(
-            AlarmScheduler.nextTrigger(h, m),
-        ))
+        super.onDestroy()
     }
 
-    private fun updateUntil() {
-        if (!store.enabled) {
-            untilView.setText(R.string.alarm_off)
-            return
+    private fun select(index: Int) {
+        val i = index.coerceIn(0, tabs.size - 1)
+        if (resumed && i != current) tabs[current].onHide()
+        tabs.forEachIndexed { n, t -> t.view.visibility = if (n == i) View.VISIBLE else View.GONE }
+        tabButtons.forEachIndexed { n, (dot, label) ->
+            val on = n == i
+            dot.visibility = if (on) View.VISIBLE else View.INVISIBLE
+            label.setTextColor(getColor(if (on) R.color.white else R.color.grey))
+            label.isSelected = on
         }
-        val ms = AlarmScheduler.nextTrigger(store.hour, store.minute) - System.currentTimeMillis()
-        val totalMin = (ms + 59_999) / 60_000
-        val h = totalMin / 60
-        val m = totalMin % 60
-        untilView.text = when {
-            h == 0L -> getString(R.string.rings_in_m, m)
-            else -> getString(R.string.rings_in_hm, h, m)
-        }
+        val changed = i != current
+        current = i
+        if (resumed && changed) tabs[i].onShow()
     }
 
-    private fun updateSetupStatus() {
-        val fullScreenApplies = Build.VERSION.SDK_INT >= 34
-        val items = listOf(
-            Triple(btnNotifications, R.string.setup_notifications, PhoneSetup.notificationsOk(this)),
-            Triple(btnFullScreen, R.string.setup_fullscreen, !fullScreenApplies || PhoneSetup.fullScreenOk(this) == true),
-            Triple(btnAutostart, R.string.setup_autostart, store.autostartOpened),
-            Triple(btnXiaomi, R.string.setup_xiaomi, store.xiaomiPermsOpened),
-            Triple(btnBattery, R.string.setup_battery, PhoneSetup.batteryOk(this)),
-        )
-        val allDone = items.all { it.third }
-
-        // Only pending items show; with nothing pending the whole section is hidden.
-        for ((button, label, done) in items) {
-            val applies = button !== btnFullScreen || fullScreenApplies
-            button.visibility = if (applies && !done) View.VISIBLE else View.GONE
-            mark(button, label, done)
-        }
-        val section = if (allDone) View.GONE else View.VISIBLE
-        setupHeader.visibility = section
-        setupItems.visibility = section
-        setupHint.visibility = if (store.xiaomiPermsOpened) View.GONE else View.VISIBLE
-    }
-
-    private fun mark(b: Button, label: Int, ok: Boolean) {
-        val suffix = getString(if (ok) R.string.status_ok else R.string.status_needed)
-        b.text = getString(R.string.setup_item, getString(label), suffix)
-        b.isActivated = !ok // red outline when something is missing
-    }
-
-    private fun requestNotifications() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
-        } else {
-            PhoneSetup.openNotificationSettings(this)
+    private fun buildTabBar() {
+        val bar = findViewById<LinearLayout>(R.id.tabbar)
+        val d = resources.displayMetrics.density
+        val names = listOf(R.string.tab_alarm, R.string.tab_clock, R.string.tab_timer, R.string.tab_stopwatch)
+        for ((i, name) in names.withIndex()) {
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                val tv = TypedValue()
+                theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
+                setBackgroundResource(tv.resourceId)
+                setOnClickListener { this@MainActivity.overlay.hide(); select(i) }
+            }
+            val dot = View(this).apply { setBackgroundResource(R.drawable.red_dot) }
+            cell.addView(dot, LinearLayout.LayoutParams((5 * d).toInt(), (5 * d).toInt()).apply {
+                bottomMargin = (8 * d).toInt()
+            })
+            val label = TextView(this).apply {
+                setText(name)
+                isAllCaps = true
+                typeface = android.graphics.Typeface.MONOSPACE
+                letterSpacing = 0.12f
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            }
+            cell.addView(label)
+            bar.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            tabButtons.add(dot to label)
         }
     }
+
+    private fun handleBack() {
+        if (overlay.isShowing) overlay.hide() else finish()
+    }
+
+    @Deprecated("Handled with OnBackInvokedCallback on 33+")
+    @Suppress("MissingSuperCall")
+    override fun onBackPressed() = handleBack()
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_NOTIFY) {
-            if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
-                // Denied before, so Android won't ask again: open the settings page.
-                PhoneSetup.openNotificationSettings(this)
-            }
-            updateSetupStatus()
-        }
-    }
-
-    private companion object {
-        const val REQ_NOTIFY = 10
+        alarmTab.onPermissionResult(requestCode, grantResults)
     }
 }

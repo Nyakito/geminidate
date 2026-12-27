@@ -41,4 +41,18 @@
         <item name="android:paddingEnd">22dp</item>
         <item name="android:layout_marginTop">10dp</item>
     </style>
+    <style name="PillSolid" parent="PillButton">
+        <item name="android:background">@drawable/pill_solid</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="PillOutline" parent="PillButton">
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Heading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">20dp</item>
+    </style>
 </resources>

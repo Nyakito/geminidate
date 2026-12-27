@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <include layout="@layout/heading" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.walkalarm.app.ui.DotMatrixView
+        android:id="@+id/timer_display"
+        android:layout_width="match_parent"
+        android:layout_height="72dp" />
+
+    <TextView
+        android:id="@+id/timer_units"
+        style="@style/Label"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="14dp"
+        android:text="@string/timer_units" />
+
+    <com.walkalarm.app.ui.DotProgressView
+        android:id="@+id/timer_progress"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:layout_marginTop="32dp"
+        android:visibility="gone" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.walkalarm.app.ui.KeypadView
+        android:id="@+id/timer_keypad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <Button
+        android:id="@+id/timer_start"
+        style="@style/PillSolid"
+        android:layout_marginTop="24dp"
+        android:text="@string/timer_start" />
+
+    <LinearLayout
+        android:id="@+id/timer_running_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/timer_cancel"
+            style="@style/PillOutline"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/cancel" />
+
+        <Button
+            android:id="@+id/timer_pause"
+            style="@style/PillSolid"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/pause" />
+    </LinearLayout>
+</LinearLayout>

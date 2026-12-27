@@ -34,4 +34,50 @@
 
     <string name="cd_time">Alarm time %1$s. Tap to change.</string>
     <string name="cd_metres_left">%1$.1f metres left</string>
+
+    <!-- Tabs and headings (headings are drawn in dot matrix) -->
+    <string name="tab_alarm">Alarm</string>
+    <string name="tab_clock">Clock</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_stopwatch">Stopwatch</string>
+    <string name="heading_set_alarm">Set alarm</string>
+    <string name="heading_add_city">Add city</string>
+
+    <!-- Wake alarm ringing screen, dot matrix (two lines) -->
+    <string name="dm_ring_still">Get up\nand walk</string>
+    <string name="dm_ring_walking">Keep\nwalking</string>
+    <string name="dm_ring_done">Good\nmorning!</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="set">Set</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="lap">Lap</string>
+    <string name="reset">Reset</string>
+
+    <!-- Set-time panel -->
+    <string name="err_time">That time doesn\'t exist</string>
+
+    <!-- Clock -->
+    <string name="world_clock">World clock</string>
+    <string name="world_empty">Add cities to see their time. Long-press a city to remove it.</string>
+    <string name="add_city">+  Add city</string>
+    <string name="search_city">SEARCH CITY</string>
+    <string name="removed_undo">Removed %1$s  [ undo ]</string>
+    <string name="next_alarm">Next alarm %1$s</string>
+    <string name="cd_clock">Time %1$s</string>
+
+    <!-- Timer -->
+    <string name="timer_units">Hours : minutes : seconds</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_paused">Paused</string>
+    <string name="timer_running_title">Timer</string>
+    <string name="timer_paused_text">Paused · %1$s left</string>
+    <string name="timer_channel_running">Timer running</string>
+    <string name="timer_channel_ring">Timer finished</string>
+    <string name="timer_ring_title">Time\'s up</string>
+    <string name="since_finished">Since it finished</string>
 </resources>

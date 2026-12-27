@@ -21,7 +21,7 @@ import java.util.Locale
  */
 class RingActivity : Activity() {
 
-    private lateinit var status: TextView
+    private lateinit var status: DotMatrixView
     private lateinit var metres: DotMatrixView
     private lateinit var metresLabel: TextView
     private lateinit var progress: DotProgressView
@@ -40,6 +40,8 @@ class RingActivity : Activity() {
         metres = findViewById(R.id.metres)
         metresLabel = findViewById(R.id.metres_label)
         progress = findViewById(R.id.progress)
+        findViewById<DotMatrixView>(R.id.heading).text = getString(R.string.tab_alarm)
+        status.text = getString(R.string.dm_ring_still)
         progress.dots = 25 // one dot per 2 m
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -76,7 +78,8 @@ class RingActivity : Activity() {
     private fun render(s: AlarmService.State) {
         progress.progress = s.progress
         if (s.done) {
-            status.setText(R.string.ring_done)
+            status.text = getString(R.string.dm_ring_done)
+            status.litColor = getColor(R.color.red)
             metres.text = String.format(Locale.US, "%.0f", Tuning.TARGET_METRES)
             metresLabel.setText(R.string.metres_walked)
             if (!finishing) {
@@ -85,7 +88,7 @@ class RingActivity : Activity() {
             }
             return
         }
-        status.setText(if (s.walking) R.string.ring_walking else R.string.ring_still)
+        status.text = getString(if (s.walking) R.string.dm_ring_walking else R.string.dm_ring_still)
         // Whole metres while far away, one decimal for the last 10 m.
         metres.text = if (s.metresLeft >= 10) String.format(Locale.US, "%.0f", kotlin.math.ceil(s.metresLeft))
         else String.format(Locale.US, "%.1f", s.metresLeft)

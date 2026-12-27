@@ -17,7 +17,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Re-schedules after reboot, app update, clock change or time zone change. */
+/** Re-schedules the wake alarm and timer after reboot, app update, clock change or time zone change. */
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         AlarmScheduler.scheduleDaily(context)
@@ -30,5 +30,10 @@ class SystemEventReceiver : BroadcastReceiver() {
         ) {
             if (AlarmStore(context).ringing) AlarmScheduler.scheduleTest(context, 3_000)
         }
+        if (intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED || intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            // The stopwatch runs on the since-boot clock, which restarts at zero.
+            com.walkalarm.app.tabs.StopwatchStore(context).clear()
+        }
+        com.walkalarm.app.timer.TimerControl.restore(context)
     }
 }
