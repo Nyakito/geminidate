@@ -1,0 +1,32 @@
+package com.walkalarm.app
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+
+/** Fired by AlarmManager. Starts the ringing service and sets the next day's alarm. */
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            AlarmScheduler.ACTION_DAILY -> {
+                AlarmScheduler.scheduleDaily(context)
+                AlarmService.start(context)
+            }
+            AlarmScheduler.ACTION_TEST -> AlarmService.start(context)
+        }
+    }
+}
+
+/** Re-schedules after reboot, app update, clock change or time zone change. */
+class SystemEventReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        AlarmScheduler.scheduleDaily(context)
+        // If the phone restarted mid-alarm, keep ringing. Android 15 doesn't allow a
+        // media-playback service to start from a boot broadcast, so go through an alarm.
+        if (intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED ||
+            intent.action == Intent.ACTION_BOOT_COMPLETED
+        ) {
+            if (AlarmStore(context).ringing) AlarmScheduler.scheduleTest(context, 3_000)
+        }
+    }
+}
