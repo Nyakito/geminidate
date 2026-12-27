@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Walk Alarm</string>
-    <string name="brand">WALK ALARM</string>
+    <string name="app_name">Walk Clock</string>
+    <string name="brand">WALK CLOCK</string>
 
     <string name="alarm_on">Alarm on</string>
     <string name="rings_on">Rings on</string>

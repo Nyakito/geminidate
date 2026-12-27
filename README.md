@@ -1,4 +1,4 @@
-# Walk Alarm
+# Walk Clock
 
 A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch**. It is built for people who struggle to wake up. The wake alarm rings and lights the rear torch until you have walked **50 metres** with the phone, and it has no snooze and no stop button.
 
@@ -25,7 +25,7 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 ## Target
 
 - Phone: Xiaomi Redmi Note 14 (HyperOS). The debug APK is installed over USB.
-- Kotlin, native Android, package `com.walkalarm.app`, minSdk 27, targetSdk 35.
+- Kotlin, native Android, minSdk 27, targetSdk 35. The app is called **Walk Clock**; its package stays `com.walkalarm.app` (from when it was Walk Alarm), so updates install over the existing app and keep its settings.
 - Plain Android framework APIs only (no AndroidX, no Compose). The only library is JUnit, for the tests.
 - No accounts, internet, ads or analytics. The app declares no `INTERNET` permission.
 
