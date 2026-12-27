@@ -124,12 +124,16 @@ class StepDetectorTest {
     fun stoppingHalfwayKeepsDistanceAndGetsLouderThenFinishes() {
         val f = Feeder(WalkSession())
         f.run(1.0, still())
-        f.run(2.4, walk(1.8, 3.0)) // about 4 steps
+        // Durations are whole step cycles at 1.8 Hz, so the signal joins up smoothly.
+        f.run(3 / 1.8, walk(1.8, 3.0)) // 3 steps: just confirmed
+        assertTrue(f.session.isWalking)
+        val atConfirm = f.session.loudness.level
+        f.run(2 / 1.8, walk(1.8, 3.0)) // 2 more steps
         val half = f.session.steps
-        assertTrue("half=$half", half in 3..5)
+        assertTrue("half=$half", half in 3..6)
         assertTrue(f.session.isWalking)
         val quietWhileWalking = f.session.loudness.level
-        assertTrue(quietWhileWalking < Tuning.LOUD_START)
+        assertTrue("fell from $atConfirm to $quietWhileWalking", quietWhileWalking < atConfirm - 0.15)
 
         f.run(4.0, still())
         assertEquals("distance kept", half, f.session.steps)
