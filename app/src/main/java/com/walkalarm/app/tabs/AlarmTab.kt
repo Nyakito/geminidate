@@ -17,10 +17,14 @@ import com.walkalarm.app.AlarmStore
 import com.walkalarm.app.MainActivity
 import com.walkalarm.app.PhoneSetup
 import com.walkalarm.app.R
+import com.walkalarm.app.core.AlarmDays
 import com.walkalarm.app.core.KeypadEntry
 import com.walkalarm.app.core.TimeText
 import com.walkalarm.app.ui.DotMatrixView
 import com.walkalarm.app.ui.KeypadView
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import java.time.format.TextStyle
 import java.util.Locale
 
 /** The wake alarm: time, "Ring every day", test, and phone setup. */
@@ -32,6 +36,7 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val timeView: DotMatrixView = view.findViewById(R.id.time)
     private val amPm: DotMatrixView = view.findViewById(R.id.am_pm)
     private val untilView: TextView = view.findViewById(R.id.until)
+    private val daysSummary: DotMatrixView = view.findViewById(R.id.days_summary)
     private val dailySwitch: Switch = view.findViewById(R.id.daily)
     private val testNote: View = view.findViewById(R.id.test_note)
 
@@ -113,6 +118,40 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
         val entry = KeypadEntry(4)
         var isPm = store.hour >= 12
+        var days = store.days.takeIf { it != 0 } ?: AlarmDays.EVERY_DAY
+
+        // Day toggles: filled white = rings, outline = skipped.
+        val dayRow = p.findViewById<LinearLayout>(R.id.set_days)
+        val d = a.resources.displayMetrics.density
+        val dayCells = AlarmDays.ORDER.mapIndexed { i, day ->
+            val cell = FrameLayout(a).apply {
+                setBackgroundResource(R.drawable.pill_toggle)
+                isClickable = true
+                isFocusable = true
+            }
+            val label = DotMatrixView(a).apply {
+                text = day.getDisplayName(TextStyle.NARROW, Locale.US)
+                showDim = false
+            }
+            cell.addView(label, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (12 * d).toInt(), android.view.Gravity.CENTER))
+            dayRow.addView(cell, LinearLayout.LayoutParams((40 * d).toInt(), (40 * d).toInt()).apply {
+                if (i > 0) marginStart = (6 * d).toInt()
+            })
+            Triple(day, cell, label)
+        }
+
+        fun renderDays() {
+            for ((day, cell, label) in dayCells) {
+                val on = AlarmDays.isOn(days, day)
+                cell.isSelected = on
+                label.litColor = a.getColor(if (on) R.color.black else R.color.grey)
+                cell.contentDescription = a.getString(
+                    R.string.cd_day,
+                    day.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                    a.getString(if (on) R.string.day_on else R.string.day_off),
+                )
+            }
+        }
 
         fun currentText(): String {
             val h = if (twelve) (if (store.hour % 12 == 0) 12 else store.hour % 12) else store.hour
@@ -138,6 +177,14 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             if (k == "CLEAR") entry.clear() else entry.press(k)
             render()
         }
+        for ((day, cell, _) in dayCells) {
+            cell.setOnClickListener {
+                days = AlarmDays.toggle(days, day)
+                renderDays()
+                error.visibility = View.INVISIBLE
+            }
+        }
+        renderDays()
         am.setOnClickListener { isPm = false; render() }
         pm.setOnClickListener { isPm = true; render() }
         p.findViewById<View>(R.id.set_cancel).setOnClickListener { a.overlay.hide() }
@@ -154,6 +201,12 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                 error.visibility = View.VISIBLE
                 return@setOnClickListener
             }
+            if (days == 0) {
+                error.setText(R.string.err_no_days)
+                error.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+            store.days = days
             store.hour = result.first
             store.minute = result.second
             store.enabled = true
@@ -180,9 +233,10 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             amPm.text = if (h < 12) "AM" else "PM"
             amPm.visibility = View.VISIBLE
         }
+        daysSummary.text = AlarmDays.summary(store.days) { it.getDisplayName(TextStyle.SHORT, Locale.US) }
         timeView.contentDescription = a.getString(
             R.string.cd_time,
-            DateFormat.getTimeFormat(a).format(AlarmScheduler.nextTrigger(h, m)),
+            String.format(Locale.US, "%02d:%02d", h, m),
         )
     }
 
@@ -191,11 +245,20 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             untilView.setText(R.string.alarm_off)
             return
         }
-        val ms = AlarmScheduler.nextTrigger(store.hour, store.minute) - System.currentTimeMillis()
+        val next = AlarmScheduler.nextTrigger(store.hour, store.minute, store.days)
+        if (next == null) {
+            untilView.setText(R.string.alarm_off)
+            return
+        }
+        val ms = next - System.currentTimeMillis()
         val totalMin = (ms + 59_999) / 60_000
         val h = totalMin / 60
         val m = totalMin % 60
-        untilView.text = if (h == 0L) a.getString(R.string.rings_in_m, m) else a.getString(R.string.rings_in_hm, h, m)
+        untilView.text = when {
+            h >= 24 -> a.getString(R.string.rings_in_dh, h / 24, h % 24)
+            h == 0L -> a.getString(R.string.rings_in_m, m)
+            else -> a.getString(R.string.rings_in_hm, h, m)
+        }
     }
 
     // ---------------------------------------------------------------- phone setup

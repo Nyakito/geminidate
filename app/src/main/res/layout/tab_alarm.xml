@@ -49,6 +49,14 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <com.walkalarm.app.ui.DotMatrixView
+                android:id="@+id/days_summary"
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:layout_marginTop="22dp"
+                app:dmLitColor="@color/red"
+                app:dmDimColor="#00000000" />
+
             <TextView
                 style="@style/Label"
                 android:layout_gravity="center_horizontal"
@@ -74,7 +82,7 @@
             android:layout_height="64dp"
             android:fontFamily="monospace"
             android:letterSpacing="0.12"
-            android:text="@string/ring_every_day"
+            android:text="@string/alarm_on"
             android:textAllCaps="true"
             android:textColor="@color/white"
             android:textSize="13sp"

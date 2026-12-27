@@ -3,9 +3,15 @@
     <string name="app_name">Walk Alarm</string>
     <string name="brand">WALK ALARM</string>
 
-    <string name="ring_every_day">Ring every day</string>
+    <string name="alarm_on">Alarm on</string>
+    <string name="rings_on">Rings on</string>
+    <string name="err_no_days">Pick at least one day</string>
+    <string name="cd_day">%1$s: %2$s</string>
+    <string name="day_on">rings</string>
+    <string name="day_off">skipped</string>
     <string name="alarm_off">Alarm off</string>
     <string name="rings_in_hm">Rings in %1$d h %2$02d min</string>
+    <string name="rings_in_dh">Rings in %1$d d %2$d h</string>
     <string name="rings_in_m">Rings in %1$d min</string>
     <string name="tap_to_change">Tap time to change</string>
     <string name="test_button">Test: ring in 10 seconds</string>

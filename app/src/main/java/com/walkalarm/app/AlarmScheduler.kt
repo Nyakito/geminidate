@@ -4,7 +4,10 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import java.util.Calendar
+import com.walkalarm.app.core.AlarmDays
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 object AlarmScheduler {
 
@@ -15,29 +18,26 @@ object AlarmScheduler {
     private const val REQ_TEST = 2
     private const val REQ_SHOW = 3
 
-    /** Next time [hour]:[minute] occurs after [now], in local time (handles DST). */
-    fun nextTrigger(hour: Int, minute: Int, now: Long = System.currentTimeMillis()): Long {
-        val cal = Calendar.getInstance().apply {
-            timeInMillis = now
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        if (cal.timeInMillis <= now) cal.add(Calendar.DAY_OF_YEAR, 1)
-        return cal.timeInMillis
-    }
+    /**
+     * Next time [hour]:[minute] falls on one of [days] after [now], in local time
+     * (handles DST). Null if no day is selected.
+     */
+    fun nextTrigger(hour: Int, minute: Int, days: Int, now: Long = System.currentTimeMillis()): Long? =
+        AlarmDays.next(
+            ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()),
+            hour, minute, days,
+        )?.toInstant()?.toEpochMilli()
 
     /** Schedules (or cancels) the daily alarm from stored settings. Returns the trigger time or null. */
     fun scheduleDaily(context: Context): Long? {
         val store = AlarmStore(context)
         val am = context.getSystemService(AlarmManager::class.java)
         val op = firePendingIntent(context, ACTION_DAILY, REQ_DAILY)
-        if (!store.enabled) {
+        val at = if (store.enabled) nextTrigger(store.hour, store.minute, store.days) else null
+        if (at == null) {
             am.cancel(op)
             return null
         }
-        val at = nextTrigger(store.hour, store.minute)
         setAlarmClock(context, am, at, op)
         return at
     }

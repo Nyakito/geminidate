@@ -64,6 +64,21 @@
     </LinearLayout>
 
     <TextView
+        style="@style/Label"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="28dp"
+        android:text="@string/rings_on" />
+
+    <!-- Day toggles, Monday first; filled = rings that day -->
+    <LinearLayout
+        android:id="@+id/set_days"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="horizontal" />
+
+    <TextView
         android:id="@+id/set_error"
         style="@style/Label"
         android:layout_gravity="center_horizontal"

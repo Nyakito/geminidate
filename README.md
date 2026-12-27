@@ -66,8 +66,8 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 ## Screens
 
 **Alarm tab**
-- Large dot-matrix alarm time and a "Ring every day" switch.
-- Tapping the time opens the **set-time panel**: the time in dot-matrix, a keypad (digits shift in from the right, HH:MM), an AM/PM toggle when the phone uses 12-hour time, and Cancel / Set buttons. Set refuses impossible times such as 25:00 or 07:75.
+- Large dot-matrix alarm time, the days it rings in red dot-matrix (`EVERY DAY`, `WEEKDAYS`, `WEEKENDS` or a list like `MON WED FRI`), and an "Alarm on" switch.
+- Tapping the time opens the **set-time panel**: the time in dot-matrix, an AM/PM toggle when the phone uses 12-hour time, a row of seven round **day toggles** (Monday first; filled = rings, outline = skipped), a keypad (digits shift in from the right, HH:MM), and Cancel / Set buttons. Set refuses impossible times such as 25:00 or 07:75, and refuses having no days selected.
 - Text showing how long until the next ring, or "Alarm off".
 - "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
 - "Phone setup" section with one button per setting listed under [Permissions](#permissions).
@@ -127,7 +127,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 ### Ringing reliably
 - Schedule with `AlarmManager.setAlarmClock`.
 - When the alarm fires, work out the next ring from the stored hour and minute, not "now + 24 h", so daylight-saving changes don't shift it.
-- "Ring every day" **on**: schedule the next day's alarm each time it fires. **Off**: no alarm is scheduled.
+- Each time it fires, schedule the next ring on the next selected day (every day by default). With "Alarm on" off, no alarm is scheduled.
 - The test alarm uses its own request code and doesn't change the daily alarm.
 - Use `USE_EXACT_ALARM` on Android 13+, and `SCHEDULE_EXACT_ALARM` with `maxSdkVersion="32"`.
 - The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire while it is already ringing is ignored.
@@ -215,8 +215,8 @@ adb logcat -s WalkAlarm
 ## Build order
 
 1. Check that JDK 17+ and the Android SDK are installed. If not, install or guide me through it.
-2. Create the project. Keep step detection, loudness, timer, stopwatch, keypad entry and time formatting in plain Kotlin classes (`core/`), with no `android.*` imports.
-3. Unit test those classes: normal walking, slow walking, lying still, shaking, picking the phone up, and stopping halfway; timer pause and resume; stopwatch laps; keypad normalising; rounding at the edges.
+2. Create the project. Keep step detection, loudness, alarm days, timer, stopwatch, keypad entry and time formatting in plain Kotlin classes (`core/`), with no `android.*` imports.
+3. Unit test those classes: normal walking, slow walking, lying still, shaking, picking the phone up, and stopping halfway; timer pause and resume; stopwatch laps; next ring with days switched off, and across daylight saving; keypad normalising; rounding at the edges.
 4. Build the services, scheduling, the four tabs and the two ringing screens.
 5. Run the tests and `./gradlew assembleDebug`, and fix any errors.
 6. Install with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
@@ -233,6 +233,7 @@ adb logcat -s WalkAlarm
 - [ ] No snooze or stop button, and Back does nothing
 - [ ] Still rings after being closed from recent apps, after a restart, and overnight
 - [ ] Set-time panel: keypad works, impossible times refused, AM/PM in 12-hour mode
+- [ ] Days: switched-off days are skipped, and "Rings in" counts to the next selected day
 - [ ] Clock: time and date right; a world city can be added and removed
 - [ ] Timer: a 10 s timer rings with the phone locked, and Stop ends it
 - [ ] Timer: a 2 min timer rings on time with the screen off

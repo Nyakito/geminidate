@@ -25,6 +25,11 @@ class AlarmStore(context: Context) {
         get() = prefs.getBoolean(KEY_ENABLED, false)
         set(v) = prefs.edit().putBoolean(KEY_ENABLED, v).apply()
 
+    /** Days the alarm rings on (see AlarmDays). Every day by default. */
+    var days: Int
+        get() = prefs.getInt(KEY_DAYS, com.walkalarm.app.core.AlarmDays.EVERY_DAY)
+        set(v) = prefs.edit().putInt(KEY_DAYS, v).apply()
+
     /** Alarm-stream volume from before ringing, or -1 if none is saved. */
     var savedVolume: Int
         get() = prefs.getInt(KEY_SAVED_VOLUME, -1)
@@ -47,6 +52,7 @@ class AlarmStore(context: Context) {
     private companion object {
         const val KEY_AUTOSTART = "autostart_opened"
         const val KEY_XIAOMI_PERMS = "xiaomi_perms_opened"
+        const val KEY_DAYS = "days"
         const val KEY_HOUR = "hour"
         const val KEY_MINUTE = "minute"
         const val KEY_ENABLED = "enabled"
