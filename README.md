@@ -1,0 +1,183 @@
+# Walk Alarm
+
+An Android alarm for people who struggle to wake up. It rings and lights the rear torch until you have walked **5 metres** with the phone. There is no snooze and no stop button.
+
+> **Claude: this file is the full specification.** Build the app from it, starting from an empty folder. Follow the build order at the end, and don't add features that aren't listed here.
+
+---
+
+## Contents
+
+1. [Target](#target)
+2. [What it must do](#what-it-must-do)
+3. [Look and feel](#look-and-feel)
+4. [Screens](#screens)
+5. [How to build each part](#how-to-build-each-part)
+6. [Permissions](#permissions)
+7. [Known limits](#known-limits)
+8. [Building and installing](#building-and-installing)
+9. [Tuning](#tuning)
+10. [Build order](#build-order)
+11. [Checklist on the phone](#checklist-on-the-phone)
+
+---
+
+## Target
+
+- Phone: Xiaomi Redmi Note 14 (HyperOS). The debug APK is installed over USB.
+- Kotlin, native Android, package `com.walkalarm.app`, minSdk 27, targetSdk 35.
+- Plain Android framework APIs only (no AndroidX, no Compose). The only library is JUnit, for the tests.
+- No accounts, internet, ads or analytics. The app declares no `INTERNET` permission.
+
+## What it must do
+
+1. At the set time, ring loudly and turn on the **rear torch**, even if the phone is locked.
+2. Keep ringing until I have walked **5 m** carrying the phone. Then stop the sound and turn the torch off.
+3. **While I walk, the volume gradually falls. If I stop, it gradually rises again.** Distance already walked is kept.
+4. **Both volume buttons make the alarm louder.** Neither can lower it.
+5. **No snooze button and no stop button**, on the screen or in the notification. The Back button does nothing while it rings.
+
+## Look and feel
+
+The style is minimal and monochrome, inspired by Nothing OS. It does not copy Nothing's fonts or assets.
+
+- Pure black background (`#000000`), white text, and one red accent (`#D71921`) used only for live and alerting elements.
+- The alarm time and the metres left are drawn as **dot-matrix digits** by a custom View: a 5×7 grid of round dots, with unlit dots shown faintly.
+- Labels in monospace capitals with wide letter spacing, for example `RING EVERY DAY`.
+- Flat outline buttons with pill corners. No shadows, gradients or images.
+- The progress bar is a row of dots that fill in, not a solid bar.
+
+## Screens
+
+**Main screen**
+- Large dot-matrix alarm time (tap to change) and a "Ring every day" switch.
+- Text showing how long until the next ring, or "Alarm off".
+- "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
+- "Phone setup" section with one button per setting listed under [Permissions](#permissions). Each button shows whether its setting looks granted, where Android can tell.
+
+**Ringing screen** (shown over the lock screen, and turns the display on)
+- "Get up and walk" when still, "Keep walking" when moving.
+- Metres left in large dot-matrix digits, with a dotted progress bar.
+- After 5 m: "Good morning!", then it closes after 4 seconds.
+
+## How to build each part
+
+### Measuring 5 m
+- Don't use GPS: indoors it can be off by more than 5 m.
+- Don't rely on `TYPE_STEP_COUNTER` or `TYPE_STEP_DETECTOR`: many phones report nothing until several steps have passed, and 5 m is only about 8 steps.
+- Detect steps from `TYPE_ACCELEROMETER` at `SENSOR_DELAY_GAME`, using the event timestamp (`event.timestamp`, in ns), not the wall clock. Assume 0.65 m per step, so **8 steps = 5 m**.
+
+Starting values, to be tuned on the phone:
+
+| Setting | Value |
+|---|---|
+| Signal | acceleration magnitude minus gravity, where gravity is a 1 s low-pass seeded from the first sample. Then smooth over 0.05 s. |
+| Step peak | rises above 0.8 m/s², and must drop below 0.1 before the next one |
+| Time between steps | 280 to 1500 ms |
+| Rhythm | each gap is 0.55 to 1.8 times the previous gap |
+| Confirmation | 3 rhythmic steps in a row, then count all 3. After that, each further rhythmic step counts on its own. |
+| Shaking | above 12 m/s², or steps closer than 280 ms: reset the streak and count nothing |
+| Streak break | a gap over 1500 ms or a break in rhythm starts a new streak |
+| "Stopped walking" | no confirmed step for 1.3 s |
+
+Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may flicker to "stopped". This is acceptable: the distance is kept.
+
+### Volume
+- Play a looping, harsh alarm sound bundled in the app (`res/raw`), with `USAGE_ALARM`.
+- Hold `STREAM_ALARM` at maximum, and control loudness with `MediaPlayer.setVolume`.
+- Save my original alarm volume before raising it, and only if it isn't already ringing. Restore it at the end.
+- Loudness runs from 0 to 1 and starts at 0.6. While walking it falls 0.20 per second, down to 0.08. While still it rises 0.12 per second, up to 1.0. Update every 100 ms.
+- Pass `level * level` to the player, so the change sounds gradual.
+- On the ringing screen, intercept volume up, down and mute in `dispatchKeyEvent` and consume both the press and the release. Each press adds 0.2, capped at 1.0; held keys don't repeat.
+- Outside that screen: every 100 ms, if the alarm stream was lowered, put it back to maximum and add 0.2.
+- Go silent during a phone call, which could be an emergency, then resume. Detect calls by polling `AudioManager.mode` (`MODE_RINGTONE`, `MODE_IN_CALL`, `MODE_IN_COMMUNICATION`) in the 100 ms tick, so no phone permission is needed.
+
+### Torch
+- Use `CameraManager.setTorchMode` on the rear camera that has a flash. This needs no camera permission.
+- Register a `TorchCallback` and turn the torch back on if something switches it off while ringing.
+- A missing or busy torch must not stop the alarm from ringing.
+
+### Ringing reliably
+- Schedule with `AlarmManager.setAlarmClock`.
+- When the alarm fires, work out the next ring from the stored hour and minute, not "now + 24 h", so daylight-saving changes don't shift it.
+- "Ring every day" **on**: schedule the next day's alarm each time it fires. **Off**: no alarm is scheduled.
+- The test alarm uses its own request code and doesn't change the daily alarm.
+- Use `USE_EXACT_ALARM` on Android 13+, and `SCHEDULE_EXACT_ALARM` with `maxSdkVersion="32"`.
+- The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire while it is already ringing is ignored.
+- The service posts a high-priority alarm notification with a full-screen intent that opens the ringing screen. Use `FOREGROUND_SERVICE_IMMEDIATE`, so Android 12+ shows it without delay.
+- Reschedule after a reboot (including before the first unlock), app update, clock change or time zone change.
+
+## Permissions
+
+Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+
+The "Phone setup" section opens the right settings page for each of these:
+- Notifications (a runtime request on Android 13+), and full-screen alarms on Android 14+
+- Xiaomi **Autostart**
+- Xiaomi **Show on Lock screen** and **Display pop-up windows while running in the background**
+- Battery set to **No restrictions**
+
+If a Xiaomi settings page can't be opened, fall back to the app's normal info page.
+
+## Known limits
+
+- It counts steps, so it can't prove I moved 5 m in a straight line. Walking on the spot may count.
+- Android doesn't let a normal app block switching the phone off or force-stopping the app. Don't try to.
+- Force-stopping the app (or clearing it with "Clean all" on some Xiaomi builds without Autostart) cancels its alarms until it is opened again.
+
+## Building and installing
+
+### Requirements
+- JDK 17
+- Android SDK with `platforms;android-35`, `build-tools;35.0.0` and `platform-tools`
+- The project's Gradle wrapper (no global Gradle needed)
+
+`local.properties` (not committed) points at the SDK:
+
+```
+sdk.dir=/home/<you>/Android/Sdk
+```
+
+### Commands
+
+```bash
+export JAVA_HOME=/path/to/jdk-17
+./gradlew testDebugUnitTest      # unit tests for step detection and loudness
+./gradlew assembleDebug          # builds app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Turning on USB debugging (Xiaomi / HyperOS)
+1. Settings → About phone → tap **OS version** 7 times to unlock Developer options.
+2. Settings → Additional settings → Developer options:
+   - **USB debugging**: on
+   - **Install via USB**: on (needs a signed-in Mi account and a SIM)
+   - **USB debugging (Security settings)**: on, if installing still fails
+3. Connect the cable, accept the "Allow USB debugging?" prompt on the phone, then check with `adb devices`.
+
+On Linux, if `adb devices` shows `no permissions`, add a udev rule for the phone or run `adb kill-server` and retry.
+
+## Tuning
+
+All step and loudness values live in one place: `app/src/main/java/com/walkalarm/app/core/Tuning.kt`. Change them there, re-run the tests, and reinstall.
+
+## Build order
+
+1. Check that JDK 17+ and the Android SDK are installed. If not, install or guide me through it.
+2. Create the project. Keep step detection and loudness in plain Kotlin classes (`core/`), with no `android.*` imports.
+3. Unit test those classes: normal walking, slow walking, lying still, shaking, picking the phone up, and stopping halfway.
+4. Build the service, scheduling and two screens.
+5. Run the tests and `./gradlew assembleDebug`, and fix any errors.
+6. Install with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+7. Go through the checklist below and tune the step values if needed.
+
+## Checklist on the phone
+
+- [ ] Rings with the phone locked and the screen off
+- [ ] Rear torch comes on and stays on
+- [ ] Both volume buttons make it louder
+- [ ] Gets quieter while walking and louder after stopping
+- [ ] Stops, with the torch off, after about 5 m
+- [ ] Shaking the phone in bed doesn't stop it
+- [ ] No snooze or stop button, and Back does nothing
+- [ ] Still rings after being closed from recent apps, after a restart, and overnight
