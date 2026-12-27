@@ -35,7 +35,18 @@ class AlarmStore(context: Context) {
         get() = prefs.getBoolean(KEY_RINGING, false)
         set(v) = prefs.edit().putBoolean(KEY_RINGING, v).commit().let { }
 
+    /** Xiaomi pages can't be checked, so they count as done once opened. */
+    var autostartOpened: Boolean
+        get() = prefs.getBoolean(KEY_AUTOSTART, false)
+        set(v) = prefs.edit().putBoolean(KEY_AUTOSTART, v).apply()
+
+    var xiaomiPermsOpened: Boolean
+        get() = prefs.getBoolean(KEY_XIAOMI_PERMS, false)
+        set(v) = prefs.edit().putBoolean(KEY_XIAOMI_PERMS, v).apply()
+
     private companion object {
+        const val KEY_AUTOSTART = "autostart_opened"
+        const val KEY_XIAOMI_PERMS = "xiaomi_perms_opened"
         const val KEY_HOUR = "hour"
         const val KEY_MINUTE = "minute"
         const val KEY_ENABLED = "enabled"

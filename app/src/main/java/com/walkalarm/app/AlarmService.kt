@@ -79,6 +79,7 @@ class AlarmService : Service(), SensorEventListener {
     private var lastSensorNs = 0L
     private var lastSensorArrivalNs = 0L
     private var silencedForCall = false
+    private var loggedSteps = -1
     var lastState: State? = null
         private set
 
@@ -127,7 +128,7 @@ class AlarmService : Service(), SensorEventListener {
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.ring_still))
-            .setContentText(getString(R.string.notification_text))
+            .setContentText(getString(R.string.notification_text, Tuning.TARGET_METRES.toInt()))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -152,6 +153,7 @@ class AlarmService : Service(), SensorEventListener {
         ringing = true
         store.ringing = true
         session = WalkSession()
+        loggedSteps = -1
 
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WalkAlarm:ring")
@@ -197,6 +199,10 @@ class AlarmService : Service(), SensorEventListener {
 
             val sensorNow = if (lastSensorArrivalNs == 0L) 0L else lastSensorNs + (now - lastSensorArrivalNs)
             session.tick(dt, sensorNow)
+            if (session.steps != loggedSteps) {
+                loggedSteps = session.steps
+                Log.i(TAG, "steps=${session.steps}/${Tuning.STEPS_NEEDED} walking=${session.isWalking} loud=${"%.2f".format(session.loudness.level)}")
+            }
             applyCallState()
             player?.setVolume(session.loudness.playerVolume, session.loudness.playerVolume)
 

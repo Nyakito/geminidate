@@ -10,6 +10,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import com.walkalarm.app.core.Tuning
 import com.walkalarm.app.ui.DotMatrixView
 import com.walkalarm.app.ui.DotProgressView
 import java.util.Locale
@@ -39,6 +40,7 @@ class RingActivity : Activity() {
         metres = findViewById(R.id.metres)
         metresLabel = findViewById(R.id.metres_label)
         progress = findViewById(R.id.progress)
+        progress.dots = 25 // one dot per 2 m
 
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = OnBackInvokedCallback { /* Back does nothing while ringing. */ }
@@ -75,7 +77,7 @@ class RingActivity : Activity() {
         progress.progress = s.progress
         if (s.done) {
             status.setText(R.string.ring_done)
-            metres.text = "5.0"
+            metres.text = String.format(Locale.US, "%.0f", Tuning.TARGET_METRES)
             metresLabel.setText(R.string.metres_walked)
             if (!finishing) {
                 finishing = true
@@ -84,7 +86,9 @@ class RingActivity : Activity() {
             return
         }
         status.setText(if (s.walking) R.string.ring_walking else R.string.ring_still)
-        metres.text = String.format(Locale.US, "%.1f", s.metresLeft)
+        // Whole metres while far away, one decimal for the last 10 m.
+        metres.text = if (s.metresLeft >= 10) String.format(Locale.US, "%.0f", kotlin.math.ceil(s.metresLeft))
+        else String.format(Locale.US, "%.1f", s.metresLeft)
         metres.contentDescription = getString(R.string.cd_metres_left, s.metresLeft)
         metresLabel.setText(R.string.metres_left)
     }

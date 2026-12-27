@@ -58,10 +58,10 @@ class StepDetectorTest {
     }
 
     @Test
-    fun normalWalkingReachesFiveMetres() {
+    fun normalWalkingReachesTarget() {
         val f = Feeder(WalkSession())
         f.run(1.0, still())
-        f.run(6.0, walk(1.8, 3.0)) // ~10 steps
+        f.run(50.0, walk(1.8, 3.0)) // ~90 steps, 77 needed
         assertTrue("steps=${f.session.steps}", f.session.isDone)
         assertEquals(0.0, f.session.metresLeft, 1e-9)
     }
@@ -79,7 +79,7 @@ class StepDetectorTest {
     fun slowWalkingStillCounts() {
         val f = Feeder(WalkSession())
         f.run(1.0, still())
-        f.run(10.0, walk(1.1, 1.8)) // ~11 slow steps
+        f.run(80.0, walk(1.1, 1.8)) // ~88 slow steps
         assertTrue("steps=${f.session.steps}", f.session.isDone)
     }
 
@@ -106,6 +106,15 @@ class StepDetectorTest {
         f.run(1.0, still())
         f.run(10.0) { t -> 16.0 * sin(2 * PI * 2.0 * t) }
         assertEquals(0, f.session.steps)
+    }
+
+    @Test
+    fun fiftyMetresNeeds77Steps() {
+        assertEquals(77, Tuning.STEPS_NEEDED)
+        val f = Feeder(WalkSession())
+        f.run(1.0, still())
+        f.run(10.0, walk(1.8, 3.0)) // ~18 steps: well short of 50 m
+        assertFalse(f.session.isDone)
     }
 
     @Test
@@ -137,11 +146,14 @@ class StepDetectorTest {
 
         f.run(4.0, still())
         assertEquals("distance kept", half, f.session.steps)
+        assertTrue(f.session.metresLeft > 40.0)
         assertFalse(f.session.isWalking)
         assertTrue(f.session.loudness.level > quietWhileWalking)
         assertFalse(f.session.isDone)
 
-        f.run(5.0, walk(1.8, 3.0))
+        f.run(30.0, walk(1.8, 3.0))
+        assertFalse("not done 30 s into the walk", f.session.isDone)
+        f.run(15.0, walk(1.8, 3.0))
         assertTrue("steps=${f.session.steps}", f.session.isDone)
     }
 }

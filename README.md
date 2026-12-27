@@ -1,6 +1,6 @@
 # Walk Alarm
 
-An Android alarm for people who struggle to wake up. It rings and lights the rear torch until you have walked **5 metres** with the phone. There is no snooze and no stop button.
+An Android alarm for people who struggle to wake up. It rings and lights the rear torch until you have walked **50 metres** with the phone. There is no snooze and no stop button.
 
 > **Claude: this file is the full specification.** Build the app from it, starting from an empty folder. Follow the build order at the end, and don't add features that aren't listed here.
 
@@ -32,7 +32,7 @@ An Android alarm for people who struggle to wake up. It rings and lights the rea
 ## What it must do
 
 1. At the set time, ring loudly and turn on the **rear torch**, even if the phone is locked.
-2. Keep ringing until I have walked **5 m** carrying the phone. Then stop the sound and turn the torch off.
+2. Keep ringing until I have walked **50 m** carrying the phone. Then stop the sound and turn the torch off.
 3. **While I walk, the volume gradually falls. If I stop, it gradually rises again.** Distance already walked is kept.
 4. **Both volume buttons make the alarm louder.** Neither can lower it.
 5. **No snooze button and no stop button**, on the screen or in the notification. The Back button does nothing while it rings.
@@ -53,19 +53,21 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - Large dot-matrix alarm time (tap to change) and a "Ring every day" switch.
 - Text showing how long until the next ring, or "Alarm off".
 - "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
-- "Phone setup" section with one button per setting listed under [Permissions](#permissions). Each button shows whether its setting looks granted, where Android can tell.
+- "Phone setup" section with one button per setting listed under [Permissions](#permissions).
+  - Finished items hide. Notifications, full-screen alarms and battery are checked with Android. The two Xiaomi pages can't be checked, so they count as done once opened.
+  - When everything is done, the section shrinks to one line, "Phone setup: done [show]", which expands the full list again.
 
 **Ringing screen** (shown over the lock screen, and turns the display on)
 - "Get up and walk" when still, "Keep walking" when moving.
-- Metres left in large dot-matrix digits, with a dotted progress bar.
-- After 5 m: "Good morning!", then it closes after 4 seconds.
+- Metres left in large dot-matrix digits (whole metres, one decimal for the last 10 m), with a dotted progress bar of 25 dots, one per 2 m.
+- After 50 m: "Good morning!", then it closes after 4 seconds.
 
 ## How to build each part
 
-### Measuring 5 m
-- Don't use GPS: indoors it can be off by more than 5 m.
-- Don't rely on `TYPE_STEP_COUNTER` or `TYPE_STEP_DETECTOR`: many phones report nothing until several steps have passed, and 5 m is only about 8 steps.
-- Detect steps from `TYPE_ACCELEROMETER` at `SENSOR_DELAY_GAME`, using the event timestamp (`event.timestamp`, in ns), not the wall clock. Assume 0.65 m per step, so **8 steps = 5 m**.
+### Measuring 50 m
+- Don't use GPS: indoors it is too inaccurate, and it needs a location permission.
+- Don't rely on `TYPE_STEP_COUNTER` or `TYPE_STEP_DETECTOR`: many phones report nothing until several steps have passed, and each confirmation after a pause would lose steps.
+- Detect steps from `TYPE_ACCELEROMETER` at `SENSOR_DELAY_GAME`, using the event timestamp (`event.timestamp`, in ns), not the wall clock. Assume 0.65 m per step, so **77 steps = 50 m** (rounded up).
 
 Starting values, to be tuned on the phone:
 
@@ -121,7 +123,7 @@ If a Xiaomi settings page can't be opened, fall back to the app's normal info pa
 
 ## Known limits
 
-- It counts steps, so it can't prove I moved 5 m in a straight line. Walking on the spot may count.
+- It counts steps, so it can't prove I moved 50 m in a straight line. Walking on the spot may count.
 - Android doesn't let a normal app block switching the phone off or force-stopping the app. Don't try to.
 - Force-stopping the app (or clearing it with "Clean all" on some Xiaomi builds without Autostart) cancels its alarms until it is opened again.
 
@@ -167,7 +169,13 @@ On Linux, if `adb devices` shows `no permissions`, add a udev rule for the phone
 
 ## Tuning
 
-All step and loudness values live in one place: `app/src/main/java/com/walkalarm/app/core/Tuning.kt`. Change them there, re-run the tests, and reinstall.
+All distance, step and loudness values live in one place: `app/src/main/java/com/walkalarm/app/core/Tuning.kt`. Change them there, re-run the tests, and reinstall.
+
+While ringing, each counted step is logged. Watch it over USB with:
+
+```bash
+adb logcat -s WalkAlarm
+```
 
 ## Build order
 
@@ -185,7 +193,7 @@ All step and loudness values live in one place: `app/src/main/java/com/walkalarm
 - [ ] Rear torch comes on and stays on
 - [ ] Both volume buttons make it louder
 - [ ] Gets quieter while walking and louder after stopping
-- [ ] Stops, with the torch off, after about 5 m
+- [ ] Stops, with the torch off, after about 50 m
 - [ ] Shaking the phone in bed doesn't stop it
 - [ ] No snooze or stop button, and Back does nothing
 - [ ] Still rings after being closed from recent apps, after a restart, and overnight

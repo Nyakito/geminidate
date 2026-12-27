@@ -30,6 +30,10 @@ class MainActivity : Activity() {
     private lateinit var btnAutostart: Button
     private lateinit var btnXiaomi: Button
     private lateinit var btnBattery: Button
+    private lateinit var setupHeader: TextView
+    private lateinit var setupItems: View
+    private lateinit var setupHint: View
+    private var setupExpanded = false
 
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
@@ -71,10 +75,22 @@ class MainActivity : Activity() {
 
         btnNotifications.setOnClickListener { requestNotifications() }
         btnFullScreen.setOnClickListener { PhoneSetup.openFullScreenSettings(this) }
-        btnAutostart.setOnClickListener { PhoneSetup.openAutostart(this) }
-        btnXiaomi.setOnClickListener { PhoneSetup.openXiaomiPermissions(this) }
+        btnAutostart.setOnClickListener {
+            store.autostartOpened = true
+            PhoneSetup.openAutostart(this)
+        }
+        btnXiaomi.setOnClickListener {
+            store.xiaomiPermsOpened = true
+            PhoneSetup.openXiaomiPermissions(this)
+        }
+        setupHeader = findViewById(R.id.setup_header)
+        setupItems = findViewById(R.id.setup_items)
+        setupHint = findViewById(R.id.setup_hint)
+        setupHeader.setOnClickListener {
+            setupExpanded = !setupExpanded
+            updateSetupStatus()
+        }
         btnBattery.setOnClickListener { PhoneSetup.openBattery(this) }
-        if (Build.VERSION.SDK_INT < 34) btnFullScreen.visibility = View.GONE
 
         // Make sure the stored alarm is actually scheduled.
         AlarmScheduler.scheduleDaily(this)
@@ -142,21 +158,48 @@ class MainActivity : Activity() {
     }
 
     private fun updateSetupStatus() {
-        mark(btnNotifications, R.string.setup_notifications, PhoneSetup.notificationsOk(this))
-        mark(btnFullScreen, R.string.setup_fullscreen, PhoneSetup.fullScreenOk(this))
-        mark(btnAutostart, R.string.setup_autostart, null)
-        mark(btnXiaomi, R.string.setup_xiaomi, null)
-        mark(btnBattery, R.string.setup_battery, PhoneSetup.batteryOk(this))
+        val fullScreenApplies = Build.VERSION.SDK_INT >= 34
+        val items = listOf(
+            Triple(btnNotifications, R.string.setup_notifications, PhoneSetup.notificationsOk(this)),
+            Triple(btnFullScreen, R.string.setup_fullscreen, !fullScreenApplies || PhoneSetup.fullScreenOk(this) == true),
+            Triple(btnAutostart, R.string.setup_autostart, store.autostartOpened),
+            Triple(btnXiaomi, R.string.setup_xiaomi, store.xiaomiPermsOpened),
+            Triple(btnBattery, R.string.setup_battery, PhoneSetup.batteryOk(this)),
+        )
+        val allDone = items.all { it.third }
+
+        for ((button, label, done) in items) {
+            val applies = button !== btnFullScreen || fullScreenApplies
+            // Finished items hide, unless the list was opened from the "done" line.
+            button.visibility = if (applies && (!done || setupExpanded)) View.VISIBLE else View.GONE
+            mark(button, label, done)
+        }
+
+        when {
+            !allDone -> {
+                setupHeader.setText(R.string.phone_setup)
+                setupHeader.isClickable = false
+                setupItems.visibility = View.VISIBLE
+                setupHint.visibility = if (!store.xiaomiPermsOpened || setupExpanded) View.VISIBLE else View.GONE
+            }
+            setupExpanded -> {
+                setupHeader.setText(R.string.setup_done_hide)
+                setupHeader.isClickable = true
+                setupItems.visibility = View.VISIBLE
+                setupHint.visibility = View.VISIBLE
+            }
+            else -> {
+                setupHeader.setText(R.string.setup_done_show)
+                setupHeader.isClickable = true
+                setupItems.visibility = View.GONE
+            }
+        }
     }
 
-    private fun mark(b: Button, label: Int, ok: Boolean?) {
-        val suffix = when (ok) {
-            true -> getString(R.string.status_ok)
-            false -> getString(R.string.status_needed)
-            null -> getString(R.string.status_check)
-        }
-        b.text = getString(label) + "   " + suffix
-        b.isActivated = ok == false // red outline when something is missing
+    private fun mark(b: Button, label: Int, ok: Boolean) {
+        val suffix = getString(if (ok) R.string.status_ok else R.string.status_needed)
+        b.text = getString(R.string.setup_item, getString(label), suffix)
+        b.isActivated = !ok // red outline when something is missing
     }
 
     private fun requestNotifications() {

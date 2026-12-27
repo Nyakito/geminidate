@@ -7,8 +7,9 @@ package com.walkalarm.app.core
 object Tuning {
     // ---- Distance ----
     const val METRES_PER_STEP = 0.65
-    const val TARGET_METRES = 5.0
-    const val STEPS_NEEDED = 8
+    const val TARGET_METRES = 50.0
+    /** 50 m / 0.65 m, rounded up: 77 steps. */
+    val STEPS_NEEDED: Int = kotlin.math.ceil(TARGET_METRES / METRES_PER_STEP).toInt()
 
     // ---- Signal ----
     /** Time constant of the gravity low-pass filter, seconds. */

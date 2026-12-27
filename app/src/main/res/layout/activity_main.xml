@@ -113,24 +113,37 @@
             android:text="@string/test_button"
             android:textColor="@color/black" />
 
-        <!-- Phone setup -->
+        <!-- Phone setup: finished items hide; when all are done it shrinks to one line -->
         <TextView
+            android:id="@+id/setup_header"
             style="@style/Label"
+            android:layout_width="match_parent"
             android:layout_marginTop="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:text="@string/phone_setup" />
 
-        <Button android:id="@+id/setup_notifications" style="@style/PillButton" />
-        <Button android:id="@+id/setup_fullscreen" style="@style/PillButton" />
-        <Button android:id="@+id/setup_autostart" style="@style/PillButton" />
-        <Button android:id="@+id/setup_xiaomi" style="@style/PillButton" />
-        <Button android:id="@+id/setup_battery" style="@style/PillButton" />
+        <LinearLayout
+            android:id="@+id/setup_items"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <TextView
-            style="@style/Label"
-            android:layout_marginTop="16dp"
-            android:letterSpacing="0.05"
-            android:lineSpacingExtra="4dp"
-            android:text="@string/setup_hint"
-            android:textAllCaps="false" />
+            <Button android:id="@+id/setup_notifications" style="@style/PillButton" />
+            <Button android:id="@+id/setup_fullscreen" style="@style/PillButton" />
+            <Button android:id="@+id/setup_autostart" style="@style/PillButton" />
+            <Button android:id="@+id/setup_xiaomi" style="@style/PillButton" />
+            <Button android:id="@+id/setup_battery" style="@style/PillButton" />
+
+            <TextView
+                android:id="@+id/setup_hint"
+                style="@style/Label"
+                android:layout_marginTop="16dp"
+                android:letterSpacing="0.05"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/setup_hint"
+                android:textAllCaps="false" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
