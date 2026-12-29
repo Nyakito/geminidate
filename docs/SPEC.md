@@ -107,6 +107,7 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - "Get up and walk" when still, "Keep walking" when moving.
 - Metres left in large dot-matrix digits (whole metres, one decimal for the last 10 m), with a dotted progress bar of 25 dots, one per 2 m.
 - After 50 m: "Good morning!", then it closes after 4 seconds.
+- **Morning brief:** on the way out, it opens GeminiDate's morning brief (`Link.ACTION_BRIEF`), if GeminiDate is installed and signed with the same key. The service records when the walk finished (`walkDoneAt`). That way, if the screen went off during the walk, the brief still opens when the ringing screen comes back, as long as it's within 5 minutes. It opens once per alarm. The test ring opens it too.
 
 ## How to build each part
 

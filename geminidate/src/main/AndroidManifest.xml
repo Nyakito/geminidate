@@ -93,6 +93,22 @@
             </intent-filter>
         </receiver>
 
+        <!-- Walk Clock opens this once its wake alarm is walked off. -->
+        <activity
+            android:name=".BriefActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:permission="com.walkalarm.permission.LINK"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.geminidate.app.brief">
+            <intent-filter>
+                <action android:name="com.geminidate.app.action.BRIEF" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Walk Clock adds NovaMode focus time to tasks here. -->
         <provider
             android:name=".LinkProvider"

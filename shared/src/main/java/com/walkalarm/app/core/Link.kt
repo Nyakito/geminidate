@@ -42,6 +42,9 @@ object Link {
      * of focused time to task [EXTRA_TASK_ID] and returns [KEY_TOTAL], or null
      * if the task is gone.
      */
+    /** GeminiDate: the morning brief, opened by Walk Clock once the wake alarm is walked off. */
+    const val ACTION_BRIEF = "com.geminidate.app.action.BRIEF"
+
     const val GEMINIDATE_AUTHORITY = "com.geminidate.app.link"
     const val METHOD_ADD_FOCUS = "addFocus"
     const val EXTRA_MS = "ms"

@@ -252,6 +252,8 @@ class AlarmService : Service(), SensorEventListener {
     private fun finishRinging() {
         ringing = false
         store.ringing = false
+        // The ringing screen opens the morning brief, even if it's only shown again later.
+        store.walkDoneAt = System.currentTimeMillis()
         stopEverything()
         publish()
         stopForeground(STOP_FOREGROUND_REMOVE)

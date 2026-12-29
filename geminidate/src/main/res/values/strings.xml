@@ -132,4 +132,18 @@
     <string name="wake_not_now">Not now</string>
     <string name="wake_set_line">Walk Clock rings at %1$s tomorrow, that day only.</string>
     <string name="wake_undo">Undo</string>
+
+    <!-- Morning brief, after Walk Clock's wake alarm. -->
+    <string name="brief_heading">MORNING</string>
+    <string name="brief_open">Open GeminiDate</string>
+    <string name="brief_done">Done</string>
+    <string name="brief_unlock">Unlock to see your day</string>
+    <string name="brief_unlock_button">Unlock</string>
+    <string name="brief_nothing">Nothing planned today.</string>
+    <string name="brief_late">%1$s · %2$d late</string>
+    <string name="brief_events">Calendar</string>
+    <string name="brief_tasks">Tasks</string>
+    <string name="brief_reminders">Reminders</string>
+    <string name="brief_more">+ %1$d more</string>
+    <string name="brief_no_calendar">Calendar access is off, so events aren\'t shown.</string>
 </resources>

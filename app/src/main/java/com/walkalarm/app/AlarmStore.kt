@@ -35,6 +35,14 @@ class AlarmStore(context: Context) {
         get() = prefs.getInt(KEY_SAVED_VOLUME, -1)
         set(v) = prefs.edit().putInt(KEY_SAVED_VOLUME, v).commit().let { }
 
+    /**
+     * When the wake alarm was last walked off (wall clock ms), until the
+     * ringing screen has opened GeminiDate's morning brief for it; 0 if none.
+     */
+    var walkDoneAt: Long
+        get() = prefs.getLong("walk_done_at", 0)
+        set(v) = prefs.edit().putLong("walk_done_at", v).commit().let { }
+
     /** True while an alarm should be ringing, so a restarted service resumes it. */
     var ringing: Boolean
         get() = prefs.getBoolean(KEY_RINGING, false)

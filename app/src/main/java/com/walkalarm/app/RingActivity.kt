@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import com.walkalarm.app.core.Tuning
+import com.walkalarm.app.link.GeminiDateLink
 import com.walkalarm.app.ui.DotMatrixView
 import com.walkalarm.app.ui.DotProgressView
 import java.util.Locale
@@ -59,7 +60,8 @@ class RingActivity : Activity() {
         when {
             s != null -> render(s)
             AlarmService.isRinging() -> {}
-            else -> finish() // opened from a stale notification with nothing ringing
+            // Nothing ringing: a stale notification, or the screen came back on after the walk.
+            else -> close()
         }
     }
 
@@ -85,7 +87,7 @@ class RingActivity : Activity() {
             metresLabel.setText(R.string.metres_walked)
             if (!finishing) {
                 finishing = true
-                handler.postDelayed({ finish() }, 4_000)
+                handler.postDelayed({ close() }, 4_000)
             }
             return
         }
@@ -116,6 +118,26 @@ class RingActivity : Activity() {
     @Deprecated("Back does nothing while ringing")
     @Suppress("MissingSuperCall")
     override fun onBackPressed() {
-        if (finishing) finish()
+        if (finishing) close()
+    }
+
+    /**
+     * Leaves the ringing screen. Right after the wake alarm is walked off, it
+     * opens GeminiDate's morning brief on the way out (once per alarm).
+     */
+    private fun close() {
+        val store = AlarmStore(this)
+        val doneAt = store.walkDoneAt
+        if (doneAt > 0) {
+            store.walkDoneAt = 0
+            val age = System.currentTimeMillis() - doneAt
+            if (age in 0..BRIEF_WINDOW_MS) GeminiDateLink.openBrief(this)
+        }
+        finish()
+    }
+
+    private companion object {
+        /** How long after the walk the brief is still worth opening. */
+        const val BRIEF_WINDOW_MS = 5 * 60_000L
     }
 }
