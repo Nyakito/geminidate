@@ -70,7 +70,7 @@ class NovaService : Service() {
                 R.string.nova_summary_notif_text,
                 NovaSession.spoken(s.workedMs),
                 if (s.breaks == 0) c.getString(R.string.nova_summary_notif_no_breaks)
-                else c.resources.getQuantityString(R.plurals.nova_summary_notif_breaks, s.breaks, s.breaks, NovaSession.spoken(s.breakMs)),
+                else c.resources.getQuantityString(R.plurals.nova_summary_notif_breaks, s.breaks, s.breaks, NovaSession.spokenExact(s.breakMs)),
                 fmt.format(java.util.Date(s.begunWall)),
                 fmt.format(java.util.Date(s.endedWall)),
             )

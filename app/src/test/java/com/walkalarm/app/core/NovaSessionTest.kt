@@ -105,4 +105,12 @@ class NovaSessionTest {
         assertEquals("25 min", NovaSession.spoken(25 * 60_000L + 59_000))
         assertEquals("40 s", NovaSession.spoken(40_000))
     }
+
+    @Test fun exactDuration() {
+        assertEquals("5 min 22 s", NovaSession.spokenExact(5 * 60_000L + 22_000))
+        assertEquals("5 min", NovaSession.spokenExact(5 * 60_000L + 400))
+        assertEquals("1 h 3 s", NovaSession.spokenExact(3_603_000))
+        assertEquals("1 h 20 min 5 s", NovaSession.spokenExact(80 * 60_000L + 5_000))
+        assertEquals("0 s", NovaSession.spokenExact(0))
+    }
 }

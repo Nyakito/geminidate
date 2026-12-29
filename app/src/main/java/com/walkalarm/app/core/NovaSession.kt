@@ -107,6 +107,20 @@ class NovaSession(
             }
         }
 
+        /** "5 min 22 s", "1 h 3 s", "40 s": exact to the second, for break time. */
+        fun spokenExact(ms: Long): String {
+            val total = ms / 1000
+            val h = total / 3600
+            val m = (total / 60) % 60
+            val s = total % 60
+            val parts = buildList {
+                if (h > 0) add("$h h")
+                if (m > 0) add("$m min")
+                if (s > 0 || (h == 0L && m == 0L)) add("$s s")
+            }
+            return parts.joinToString(" ")
+        }
+
         private fun hms(total: Long): String {
             val h = total / 3600
             val m = (total / 60) % 60
