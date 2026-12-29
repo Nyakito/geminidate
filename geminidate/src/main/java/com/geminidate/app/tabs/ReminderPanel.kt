@@ -250,7 +250,7 @@ object ReminderPanel {
                 ),
             )
             Motion.confirm(it)
-            a.closePanel()
+            a.closePanel { a.ensureNotifications() }
         }
         p.findViewById<View>(R.id.rem_cancel).setOnClickListener { a.closePanel() }
 

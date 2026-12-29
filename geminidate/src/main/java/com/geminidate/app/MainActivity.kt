@@ -227,6 +227,17 @@ class MainActivity : Activity() {
         if (overlay.isShowing) closePanel { open() } else window.decorView.post { open() }
     }
 
+    /**
+     * Called when a reminder is saved (panel or quick add): the first time,
+     * Android 13+ shows its own question. Never sends the user to Settings.
+     */
+    fun ensureNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
+        ) askNotifications()
+    }
+
     /** Android 13+ asks at runtime; without it reminders are dropped silently. */
     fun askNotifications() {
         if (Build.VERSION.SDK_INT >= 33 &&

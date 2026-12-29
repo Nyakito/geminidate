@@ -117,9 +117,10 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - Notifications.
   - Full-screen alerts on Android 14+, for walk reminders.
   - Battery set to No restrictions.
-  - On Xiaomi, Autostart. Android can't report Autostart, so the line shows until it has been opened once.
+  - On Xiaomi, Autostart, and **Show on Lock screen** with **Display pop-up windows while running in the background** (needed by walk reminders). Android can't report either, so each line shows until it has been opened once.
   - Optionally, notification access for suggestions.
 - Lines for things that stop reminders ringing are red. The optional one is grey.
+- Android 13+ asks for notification permission the first time a reminder is saved, from the panel or from quick add, so the user doesn't have to find the Reminders tab first.
 
 ## With Walk Clock (Phase 3)
 - Wake time from your calendar: "First event 9:00. Set Walk Clock to 7:30?"

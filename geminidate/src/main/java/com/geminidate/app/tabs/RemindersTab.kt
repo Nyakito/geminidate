@@ -91,6 +91,7 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                         PhoneSetup.Item.FULL_SCREEN -> R.string.setup_full_screen
                         PhoneSetup.Item.BATTERY -> R.string.setup_battery
                         PhoneSetup.Item.AUTOSTART -> R.string.setup_autostart
+                        PhoneSetup.Item.XIAOMI_LOCK_SCREEN -> R.string.setup_xiaomi_lock
                         PhoneSetup.Item.SUGGESTIONS -> R.string.setup_suggestions
                     }
                 )

@@ -20,7 +20,7 @@ import com.geminidate.app.reminders.TimeListener
  */
 object PhoneSetup {
 
-    enum class Item { NOTIFICATIONS, FULL_SCREEN, BATTERY, AUTOSTART, SUGGESTIONS }
+    enum class Item { NOTIFICATIONS, FULL_SCREEN, BATTERY, AUTOSTART, XIAOMI_LOCK_SCREEN, SUGGESTIONS }
 
     private const val PREFS = "setup"
 
@@ -33,6 +33,8 @@ object PhoneSetup {
         if (!c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)) add(Item.BATTERY)
         // Android can't tell us whether Autostart is on: ask until it has been opened once.
         if (isXiaomi && !c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("autostart_opened", false)) add(Item.AUTOSTART)
+        // Walk reminders open over the lock screen; HyperOS blocks that until allowed here.
+        if (isXiaomi && !c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("xiaomi_perms_opened", false)) add(Item.XIAOMI_LOCK_SCREEN)
         if (!listenerOn(c)) add(Item.SUGGESTIONS)
     }
 
@@ -55,6 +57,18 @@ object PhoneSetup {
             Item.AUTOSTART -> {
                 a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("autostart_opened", true).apply()
                 launch(a, Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")))
+            }
+            Item.XIAOMI_LOCK_SCREEN -> {
+                a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("xiaomi_perms_opened", true).apply()
+                launch(
+                    a,
+                    Intent("miui.intent.action.APP_PERM_EDITOR")
+                        .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                        .putExtra("extra_pkgname", a.packageName),
+                    Intent("miui.intent.action.APP_PERM_EDITOR")
+                        .setPackage("com.miui.securitycenter")
+                        .putExtra("extra_pkgname", a.packageName),
+                )
             }
             Item.SUGGESTIONS -> {
                 val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)

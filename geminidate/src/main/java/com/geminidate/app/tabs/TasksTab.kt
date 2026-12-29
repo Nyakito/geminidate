@@ -49,7 +49,7 @@ class TasksTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                 val due = r.time?.let { ReminderLogic.resolve(r.date, it, r.repeat, LocalDateTime.now()) }
                     ?: r.date ?: LocalDate.now()
                 val id = store.save(Task(title = title, due = due, repeat = r.repeat))
-                if (r.time != null) Reminders.addFromQuickAdd(a, title, r, taskId = id)
+                if (r.time != null && Reminders.addFromQuickAdd(a, title, r, taskId = id) != null) a.ensureNotifications()
                 quick.setText("")
                 Motion.confirm(quick)
                 render(animate = true)
