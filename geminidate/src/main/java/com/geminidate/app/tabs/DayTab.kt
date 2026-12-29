@@ -231,7 +231,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         v.findViewById<TextView>(R.id.event_title).text = e.title
         val meta = buildList {
             if (!e.allDay) add(DayText.clockLabel(start.hour, start.minute, is24) + " – " + DayText.clockLabel(end.hour, end.minute, is24))
-            if (e.calendar.isNotBlank()) add(e.calendar.uppercase())
+            Agenda.calendarLabel(e.calendar).takeIf { it.isNotEmpty() }?.let { add(it.uppercase()) }
         }
         v.findViewById<TextView>(R.id.event_meta).text = meta.joinToString(" · ")
         v.findViewById<View>(R.id.event_color).backgroundTintList =

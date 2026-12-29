@@ -37,10 +37,25 @@ object Agenda {
         return start..last
     }
 
-    /** Events on [day]: all-day ones first, then by start time. */
+    /**
+     * Events on [day]: all-day ones first, then by start time. The same event
+     * from two subscribed copies of a calendar (e.g. two "Holidays in Kenya")
+     * is shown once.
+     */
     fun forDay(events: List<CalEvent>, day: LocalDate, zone: ZoneId): List<CalEvent> =
         events.filter { day in days(it, zone) }
+            .distinctBy { listOf(it.title.trim().lowercase(), it.begin, it.end, it.allDay) }
             .sortedWith(compareByDescending<CalEvent> { it.allDay }.thenBy { it.begin }.thenBy { it.title })
+
+    /**
+     * A calendar's name fit to show, or "" to hide it. Some phones store an
+     * untranslated resource key (Xiaomi: "calendar_displayname_xiaomi").
+     */
+    fun calendarLabel(name: String): String {
+        val n = name.trim()
+        if (n.isEmpty() || n.startsWith("calendar_displayname")) return ""
+        return n
+    }
 
     /** Days of [month] that have anything on, for the dots under the month grid. */
     fun busyDays(events: List<CalEvent>, taskDays: Collection<LocalDate>, month: YearMonth, zone: ZoneId): Set<LocalDate> {

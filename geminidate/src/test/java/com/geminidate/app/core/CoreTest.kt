@@ -144,6 +144,22 @@ class AgendaTest {
         assertEquals(listOf("Holiday", "A", "B"), Agenda.forDay(events, day, zone).map { it.title })
     }
 
+    @Test fun duplicateCalendarsShowEventOnce() {
+        val h = utcMidnight(day)
+        val events = listOf(
+            CalEvent(1, "Christmas", h, utcMidnight(day.plusDays(1)), true, 0, "Holidays in Kenya"),
+            CalEvent(2, "Christmas ", h, utcMidnight(day.plusDays(1)), true, 0, "Holidays in Kenya"),
+            CalEvent(3, "Christmas", at(9), at(10), false, 0, "Work"),
+        )
+        assertEquals(2, Agenda.forDay(events, day, zone).size)
+    }
+
+    @Test fun calendarLabels() {
+        assertEquals("", Agenda.calendarLabel("calendar_displayname_xiaomi"))
+        assertEquals("", Agenda.calendarLabel("  "))
+        assertEquals("Family", Agenda.calendarLabel("Family"))
+    }
+
     @Test fun busyDaysClipToMonth() {
         val e = ev("Trip", utcMidnight(day), utcMidnight(LocalDate.of(2027, 1, 3)), allDay = true)
         val busy = Agenda.busyDays(listOf(e), listOf(LocalDate.of(2026, 12, 1), LocalDate.of(2027, 1, 1)), YearMonth.of(2026, 12), zone)
