@@ -24,6 +24,8 @@ object TimeParser {
         /** Null when no time of day was given (a whole-day task). */
         val time: LocalTime?,
         val repeat: Repeat,
+        /** False when only a time was written and the day was filled in (today, or tomorrow if passed). */
+        val dayGiven: Boolean = true,
     ) {
         val at: LocalDateTime? get() = if (date != null && time != null) date.atTime(time) else null
     }
@@ -172,6 +174,7 @@ object TimeParser {
             date = d
         }
 
+        val dayGiven = date != null || repeat != Repeat.NONE
         ambiguousHour?.let { h ->
             if (date == null || date == today) {
                 // Earliest of h:00 and (h+12):00 still ahead today, else tomorrow morning-style guess.
@@ -197,7 +200,7 @@ object TimeParser {
         }
         if (repeat != Repeat.NONE && date == null) date = today
 
-        return Result(titleWithout(text, cut), date, time, repeat)
+        return Result(titleWithout(text, cut), date, time, repeat, dayGiven)
     }
 
     /** "at 3" with no am/pm: 1–7 mean afternoon/evening, 8–11 morning, 12 noon. */
@@ -212,6 +215,9 @@ object TimeParser {
      * A reminder worth offering for a notification, or null. Needs an explicit
      * time, in the future and within [horizon]; skips one-time codes.
      */
+    /** One-time codes and passwords mention times ("valid till 10:30") but are never reminders. */
+    fun looksLikeCode(text: String): Boolean = codeLike.containsMatchIn(text.lowercase())
+
     fun reminderIn(text: String, now: LocalDateTime, horizon: Duration = Duration.ofDays(60)): Result? {
         val low = text.lowercase()
         if (codeLike.containsMatchIn(low)) return null

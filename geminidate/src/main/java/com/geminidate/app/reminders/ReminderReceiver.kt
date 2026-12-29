@@ -12,11 +12,20 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_FIRE = "com.geminidate.app.action.FIRE"
         const val ACTION_DONE = "com.geminidate.app.action.DONE"
         const val ACTION_SNOOZE = "com.geminidate.app.action.SNOOZE"
+        const val ACTION_SUGGEST_ADD = "com.geminidate.app.action.SUGGEST_ADD"
         const val EXTRA_ID = "id"
         const val EXTRA_SNOOZE = "snooze"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_SUGGEST_ADD) {
+            val o = Notifier.offerOf(intent) ?: return
+            val notifyId = intent.getIntExtra(Notifier.EXTRA_S_NOTIFY, 0)
+            val r = Reminders.addOffer(context, o)
+            if (r != null) Notifier.confirmAdded(context, notifyId, r)
+            else context.getSystemService(android.app.NotificationManager::class.java).cancel(notifyId)
+            return
+        }
         val id = intent.getLongExtra(EXTRA_ID, -1)
         if (id < 0) return
         when (intent.action) {

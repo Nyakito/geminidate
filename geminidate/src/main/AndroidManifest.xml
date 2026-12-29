@@ -55,6 +55,17 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Optional: notices times in other apps' notifications and offers a reminder. -->
+        <service
+            android:name=".reminders.TimeListener"
+            android:exported="true"
+            android:label="@string/listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".reminders.ReminderReceiver"
             android:directBootAware="true"

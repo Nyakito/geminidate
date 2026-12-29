@@ -14,6 +14,7 @@ import com.geminidate.app.R
 import com.geminidate.app.core.Category
 import com.geminidate.app.core.DayText
 import com.geminidate.app.core.Reminder
+import com.geminidate.app.core.Suggest
 import java.time.ZoneId
 
 /**
@@ -110,6 +111,85 @@ object Notifier {
             .addAction(Notification.Action.Builder(null, c.getString(R.string.action_snooze), action(c, ReminderReceiver.ACTION_SNOOZE, r.id)).build())
             .build()
         c.getSystemService(NotificationManager::class.java).notify(idFor(r.id), n)
+    }
+
+    /** Extras that carry a suggested reminder to Add (receiver) or Edit (the panel). */
+    const val EXTRA_S_TITLE = "s_title"
+    const val EXTRA_S_DAY = "s_day"
+    const val EXTRA_S_MINUTE = "s_minute"
+    const val EXTRA_S_REPEAT = "s_repeat"
+    const val EXTRA_S_NOTIFY = "s_notify"
+
+    fun putOffer(i: Intent, o: Suggest.Offer, notifyId: Int): Intent = i
+        .putExtra(EXTRA_S_TITLE, o.title)
+        .putExtra(EXTRA_S_DAY, o.date.toEpochDay())
+        .putExtra(EXTRA_S_MINUTE, o.time.hour * 60 + o.time.minute)
+        .putExtra(EXTRA_S_REPEAT, o.repeat.name)
+        .putExtra(EXTRA_S_NOTIFY, notifyId)
+
+    /** The offer in [i], or null if it carries none. */
+    fun offerOf(i: Intent): Suggest.Offer? {
+        val title = i.getStringExtra(EXTRA_S_TITLE) ?: return null
+        val minute = i.getIntExtra(EXTRA_S_MINUTE, -1).takeIf { it >= 0 } ?: return null
+        return Suggest.Offer(
+            title = title,
+            date = java.time.LocalDate.ofEpochDay(i.getLongExtra(EXTRA_S_DAY, 0)),
+            time = java.time.LocalTime.of(minute / 60, minute % 60),
+            repeat = runCatching { com.geminidate.app.core.Repeat.valueOf(i.getStringExtra(EXTRA_S_REPEAT) ?: "") }
+                .getOrDefault(com.geminidate.app.core.Repeat.NONE),
+        )
+    }
+
+    /** "Add reminder? Dentist · Fri 1 Jan 15:00 · from WhatsApp", with Add and Edit. */
+    fun suggest(c: Context, o: Suggest.Offer, app: String) {
+        ensureChannels(c)
+        val id = 5000 + ((o.title + o.date + o.time).hashCode() and 0x3FF)
+        val is24 = DateFormat.is24HourFormat(c)
+        val today = java.time.LocalDate.now()
+        val whenText = DayText.due(o.date, today) + " " + DayText.clock(o.time.hour, o.time.minute, is24)
+        val add = PendingIntent.getBroadcast(
+            c, id,
+            putOffer(Intent(c, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_SUGGEST_ADD), o, id)
+                .setData(Uri.parse("geminidate://suggest/$id/add")),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val edit = PendingIntent.getActivity(
+            c, id,
+            putOffer(Intent(c, MainActivity::class.java), o, id)
+                .setData(Uri.parse("geminidate://suggest/$id/edit"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = Notification.Builder(c, CHANNEL_SUGGEST)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setColor(c.getColor(com.walkalarm.shared.R.color.red))
+            .setContentTitle(c.getString(R.string.suggest_title))
+            .setContentText(c.getString(R.string.suggest_text, o.title, whenText))
+            .setSubText(c.getString(R.string.suggest_from, app))
+            .setContentIntent(edit)
+            .setAutoCancel(true)
+            // An offer about today goes stale; drop it after a day at most.
+            .setTimeoutAfter(24 * 60 * 60_000L)
+            .addAction(Notification.Action.Builder(null, c.getString(R.string.suggest_add), add).build())
+            .addAction(Notification.Action.Builder(null, c.getString(R.string.suggest_edit), edit).build())
+            .build()
+        c.getSystemService(NotificationManager::class.java).notify(id, n)
+    }
+
+    /** After Add: a quiet confirmation that goes away by itself. */
+    fun confirmAdded(c: Context, notifyId: Int, r: Reminder) {
+        val is24 = DateFormat.is24HourFormat(c)
+        val whenText = DayText.due(r.date, java.time.LocalDate.now()) + " " + DayText.clock(r.time.hour, r.time.minute, is24)
+        val n = Notification.Builder(c, CHANNEL_SUGGEST)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setColor(c.getColor(com.walkalarm.shared.R.color.red))
+            .setContentTitle(c.getString(R.string.suggest_added))
+            .setContentText(c.getString(R.string.suggest_text, r.title, whenText))
+            .setContentIntent(openApp(c, MainActivity.TAB_REMINDERS))
+            .setAutoCancel(true)
+            .setTimeoutAfter(5_000)
+            .build()
+        c.getSystemService(NotificationManager::class.java).notify(notifyId, n)
     }
 
     fun cancel(c: Context, reminderId: Long) {

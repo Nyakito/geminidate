@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.geminidate.app.MainActivity
+import com.geminidate.app.PhoneSetup
 import com.geminidate.app.R
 import com.geminidate.app.core.DayText
 import com.geminidate.app.core.Reminder
@@ -31,7 +32,7 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
     private val store = ReminderStore.get(a)
     private val list: LinearLayout = view.findViewById(R.id.reminders_list)
-    private val notice: TextView = view.findViewById(R.id.reminders_notice)
+    private val setup: LinearLayout = view.findViewById(R.id.reminders_setup)
 
     init {
         view.findViewById<DotMatrixView>(R.id.heading).text = a.getString(R.string.heading_reminders)
@@ -70,13 +71,42 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
     }
 
-    /** Notifications off means every reminder is dropped silently: say so, in red. */
+    /**
+     * Phone setup: what reminders still need, one tappable line each. The
+     * ones that stop reminders ringing are red; suggestions are optional, grey.
+     */
     private fun renderNotice() {
-        val off = !a.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
-        notice.visibility = if (off) View.VISIBLE else View.GONE
-        if (off) {
-            notice.setText(R.string.notifications_off)
-            notice.setOnClickListener { a.askNotifications() }
+        setup.removeAllViews()
+        val missing = PhoneSetup.missing(a)
+        setup.visibility = if (missing.isEmpty()) View.GONE else View.VISIBLE
+        if (missing.isEmpty()) return
+        val d = a.resources.displayMetrics.density
+        setup.addView(TextView(a, null, 0, SharedR.style.Label).apply { setText(R.string.setup_heading) })
+        for (item in missing) {
+            val optional = item == PhoneSetup.Item.SUGGESTIONS
+            setup.addView(TextView(a, null, 0, SharedR.style.Label).apply {
+                setText(
+                    when (item) {
+                        PhoneSetup.Item.NOTIFICATIONS -> R.string.notifications_off
+                        PhoneSetup.Item.FULL_SCREEN -> R.string.setup_full_screen
+                        PhoneSetup.Item.BATTERY -> R.string.setup_battery
+                        PhoneSetup.Item.AUTOSTART -> R.string.setup_autostart
+                        PhoneSetup.Item.SUGGESTIONS -> R.string.setup_suggestions
+                    }
+                )
+                setTextColor(a.getColor(if (optional) SharedR.color.grey else SharedR.color.red))
+                setPadding(0, (10 * d).toInt(), 0, (6 * d).toInt())
+                val tv = android.util.TypedValue()
+                a.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+                setBackgroundResource(tv.resourceId)
+                setOnClickListener { Motion.tick(it); PhoneSetup.open(a, item) }
+            })
+            if (optional) setup.addView(TextView(a, null, 0, SharedR.style.Label).apply {
+                setText(R.string.setup_suggestions_hint)
+                isAllCaps = false
+                letterSpacing = 0.04f
+                textSize = 11f
+            })
         }
     }
 

@@ -15,14 +15,13 @@
         android:layout_marginTop="20dp"
         android:text="@string/add_reminder" />
 
-    <TextView
-        android:id="@+id/reminders_notice"
-        style="@style/Label"
+    <!-- Phone setup: one line per setting still missing; gone when all are done. -->
+    <LinearLayout
+        android:id="@+id/reminders_setup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:background="?android:attr/selectableItemBackground"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
-        android:textColor="@color/red"
+        android:orientation="vertical"
         android:visibility="gone" />
 
     <ScrollView

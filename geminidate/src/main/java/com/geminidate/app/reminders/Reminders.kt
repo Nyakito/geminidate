@@ -101,6 +101,15 @@ object Reminders {
     fun forTask(c: Context, taskId: Long): List<Reminder> =
         ReminderStore.get(c).all().filter { it.taskId == taskId }
 
+    /** Add from a notification's suggestion, as offered. Null if its time has passed since. */
+    fun addOffer(c: Context, o: com.geminidate.app.core.Suggest.Offer): Reminder? {
+        val date = ReminderLogic.resolve(o.date, o.time, o.repeat, LocalDateTime.now()) ?: return null
+        return save(
+            c,
+            Reminder(title = o.title, date = date, time = o.time, repeat = o.repeat, category = ReminderLogic.guessCategory(o.title)),
+        )
+    }
+
     /**
      * Quick add typed a time ("dentist fri 3pm"): ring then, linked to the task.
      * Returns null when there's no time, or a one-off time already passed.

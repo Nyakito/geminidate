@@ -69,6 +69,8 @@ class MainActivity : Activity() {
             ?: getPreferences(MODE_PRIVATE).getInt(KEY_TAB, TAB_DAY)
         select(current, animate = false)
 
+        handleOffer(intent)
+
         // A fresh install or a force-stop gets no boot broadcast: set the alarms here too.
         Notifier.ensureChannels(this)
         ReminderScheduler.scheduleAll(this)
@@ -88,6 +90,7 @@ class MainActivity : Activity() {
             if (overlay.isShowing) closePanel()
             select(tab)
         }
+        handleOffer(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -209,6 +212,20 @@ class MainActivity : Activity() {
         getPreferences(MODE_PRIVATE).getBoolean("calendar_asked", false) &&
             !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR) &&
             checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED
+
+    /** Edit on a suggestion: the reminder panel, filled in from the notification. */
+    private fun handleOffer(i: android.content.Intent) {
+        val o = Notifier.offerOf(i) ?: return
+        getSystemService(android.app.NotificationManager::class.java).cancel(i.getIntExtra(Notifier.EXTRA_S_NOTIFY, 0))
+        i.removeExtra(Notifier.EXTRA_S_TITLE) // not again on rotation
+        val open = {
+            select(TAB_REMINDERS)
+            com.geminidate.app.tabs.ReminderPanel.open(
+                this, null, com.geminidate.app.tabs.ReminderPanel.Prefill(o.title, o.date, o.time, o.repeat),
+            )
+        }
+        if (overlay.isShowing) closePanel { open() } else window.decorView.post { open() }
+    }
 
     /** Android 13+ asks at runtime; without it reminders are dropped silently. */
     fun askNotifications() {
