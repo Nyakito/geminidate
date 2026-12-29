@@ -1,5 +1,6 @@
 package com.walkalarm.app.tabs
 
+import com.walkalarm.shared.R as SharedR
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
@@ -96,14 +97,14 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
         if (idle) {
             display.text = TimeText.entryHms(entry.padded)
-            display.litColor = a.getColor(if (entry.isEmpty) R.color.grey else R.color.white)
+            display.litColor = a.getColor(if (entry.isEmpty) SharedR.color.grey else SharedR.color.white)
             startBtn.isEnabled = !entry.isEmpty
             startBtn.alpha = if (entry.isEmpty) 0.35f else 1f
         } else {
             display.text = TimeText.countdown(t.remaining(now))
             val paused = t.state == CountdownTimer.State.PAUSED
             // Paused: blink the time.
-            display.litColor = a.getColor(if (paused && (now / 600) % 2 == 0L) R.color.grey else R.color.white)
+            display.litColor = a.getColor(if (paused && (now / 600) % 2 == 0L) SharedR.color.grey else SharedR.color.white)
             progress.progress = t.progress(now)
             pauseBtn.setText(if (paused) R.string.resume else R.string.pause)
         }
@@ -120,7 +121,7 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         for ((i, ms) in recent.withIndex()) {
             val text = TimeText.countdown(ms)
             val chip = FrameLayout(a).apply {
-                setBackgroundResource(R.drawable.pill)
+                setBackgroundResource(SharedR.drawable.pill)
                 isClickable = true
                 isFocusable = true
                 contentDescription = a.getString(R.string.cd_recent_timer, text)

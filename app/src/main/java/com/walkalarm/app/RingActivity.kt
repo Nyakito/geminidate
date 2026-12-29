@@ -1,5 +1,6 @@
 package com.walkalarm.app
 
+import com.walkalarm.shared.R as SharedR
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
@@ -79,7 +80,7 @@ class RingActivity : Activity() {
         progress.progress = s.progress
         if (s.done) {
             status.text = getString(R.string.dm_ring_done)
-            status.litColor = getColor(R.color.red)
+            status.litColor = getColor(SharedR.color.red)
             metres.text = String.format(Locale.US, "%.0f", Tuning.TARGET_METRES)
             metresLabel.setText(R.string.metres_walked)
             if (!finishing) {

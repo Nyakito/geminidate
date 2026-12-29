@@ -1,5 +1,6 @@
 package com.walkalarm.app.tabs
 
+import com.walkalarm.shared.R as SharedR
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -101,7 +102,7 @@ class StopwatchTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private fun renderTime() {
         val now = SystemClock.elapsedRealtime()
         display.text = TimeText.stopwatch(sw.elapsed(now))
-        display.litColor = a.getColor(if (!sw.isRunning && !sw.isReset) R.color.grey else R.color.white)
+        display.litColor = a.getColor(if (!sw.isRunning && !sw.isReset) SharedR.color.grey else SharedR.color.white)
         if (sw.laps.isNotEmpty()) {
             lapView.visibility = View.VISIBLE
             lapView.text = "LAP ${sw.laps.size + 1}  ${TimeText.stopwatch(sw.currentLap(now))}"
@@ -123,8 +124,8 @@ class StopwatchTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             row.findViewById<TextView>(R.id.lap_no).text = String.format(Locale.US, "LAP %02d", i + 1)
             val time = row.findViewById<TextView>(R.id.lap_time)
             time.text = TimeText.stopwatch(durations[i])
-            if (i == fastest) time.setTextColor(a.getColor(R.color.white))
-            if (i == slowest) time.setTextColor(a.getColor(R.color.red))
+            if (i == fastest) time.setTextColor(a.getColor(SharedR.color.white))
+            if (i == slowest) time.setTextColor(a.getColor(SharedR.color.red))
             row.findViewById<TextView>(R.id.lap_total).text = TimeText.stopwatch(totals[i])
             laps.addView(row)
         }

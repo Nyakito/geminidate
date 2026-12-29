@@ -1,0 +1,283 @@
+package com.geminidate.app.tabs
+
+import android.content.ActivityNotFoundException
+import android.content.res.ColorStateList
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.CalendarContract
+import android.text.format.DateFormat
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.geminidate.app.MainActivity
+import com.geminidate.app.R
+import com.geminidate.app.core.Agenda
+import com.geminidate.app.core.CalEvent
+import com.geminidate.app.core.DayText
+import com.geminidate.app.core.TaskLogic
+import com.geminidate.app.data.PhoneCalendar
+import com.geminidate.app.data.TaskStore
+import com.geminidate.app.ui.MonthGridView
+import com.geminidate.app.ui.Motion
+import com.geminidate.app.ui.SwipeFrame
+import com.walkalarm.app.ui.DotMatrixView
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.util.concurrent.Executors
+import com.walkalarm.shared.R as SharedR
+
+/**
+ * One day at a time: phone calendar events and the tasks due that day.
+ * Swipe sideways to change day; tap the heading for the month grid.
+ */
+class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
+
+    override val view: View = LayoutInflater.from(a).inflate(R.layout.tab_day, parent, false)
+
+    private val store = TaskStore.get(a)
+    private val heading: DotMatrixView = view.findViewById(R.id.day_heading)
+    private val sub: TextView = view.findViewById(R.id.day_sub)
+    private val todayPill: TextView = view.findViewById(R.id.day_today)
+    private val monthBox: View = view.findViewById(R.id.day_month)
+    private val grid: MonthGridView = view.findViewById(R.id.month_grid)
+    private val monthTitle: DotMatrixView = view.findViewById(R.id.month_title)
+    private val list: LinearLayout = view.findViewById(R.id.day_list)
+    private val rows = TaskRows(a) { Motion.list(list); render() }
+
+    private var day: LocalDate = LocalDate.now()
+    private var zone: ZoneId = ZoneId.systemDefault()
+
+    // Calendar events, read off the main thread one month (plus edges) at a time.
+    private val main = Handler(Looper.getMainLooper())
+    private val io = Executors.newSingleThreadExecutor()
+    private val months = HashMap<YearMonth, List<CalEvent>>()
+    private val loading = HashSet<YearMonth>()
+    private var generation = 0
+
+    private val calendarObserver = object : ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) = invalidateEvents()
+    }
+    private var observing = false
+
+    init {
+        view.findViewById<View>(R.id.day_header).setOnClickListener { Motion.tick(it); toggleMonth() }
+        todayPill.setOnClickListener { Motion.tick(it); goTo(LocalDate.now()) }
+        Motion.pressable(todayPill)
+        view.findViewById<Button>(R.id.day_add).apply {
+            Motion.pressable(this)
+            setOnClickListener { TaskPanel.open(a, null, day) }
+        }
+        view.findViewById<View>(R.id.month_prev).setOnClickListener { Motion.tick(it); showMonth(grid.month.minusMonths(1)) }
+        view.findViewById<View>(R.id.month_next).setOnClickListener { Motion.tick(it); showMonth(grid.month.plusMonths(1)) }
+        grid.onPick = { goTo(it) }
+
+        view.findViewById<SwipeFrame>(R.id.day_swipe).apply {
+            target = list
+            onSwipe = { dir -> goTo(day.plusDays(dir.toLong())) }
+        }
+    }
+
+    override fun onShow() {
+        zone = ZoneId.systemDefault()
+        if (!observing && PhoneCalendar.hasAccess(a)) {
+            a.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, calendarObserver)
+            observing = true
+        }
+        invalidateEvents()
+    }
+
+    override fun onHide() {
+        if (observing) {
+            a.contentResolver.unregisterContentObserver(calendarObserver)
+            observing = false
+        }
+    }
+
+    override fun onBack(): Boolean {
+        if (monthBox.visibility == View.VISIBLE) { toggleMonth(); return true }
+        if (day != LocalDate.now()) { goTo(LocalDate.now()); return true }
+        return false
+    }
+
+    fun onCalendarAccessChanged() = onShow()
+
+    private fun invalidateEvents() {
+        generation++
+        months.clear()
+        loading.clear()
+        render()
+    }
+
+    /** Events for [ym], or null while they load (render runs again when they arrive). */
+    private fun eventsFor(ym: YearMonth): List<CalEvent>? {
+        months[ym]?.let { return it }
+        if (!PhoneCalendar.hasAccess(a)) return emptyList()
+        if (loading.add(ym)) {
+            val gen = generation
+            val z = zone
+            io.execute {
+                val ev = PhoneCalendar.read(a, ym.atDay(1), ym.atEndOfMonth(), z)
+                main.post {
+                    if (gen != generation) return@post
+                    months[ym] = ev
+                    loading.remove(ym)
+                    render()
+                }
+            }
+        }
+        return null
+    }
+
+    private fun goTo(d: LocalDate) {
+        if (d == day) return
+        val dir = if (d > day) 1 else -1
+        Motion.tick(view)
+        Motion.slideSwap(list, dir) {
+            day = d
+            render()
+        }
+        // Header text changes straight away so a quick swipe feels instant.
+        day = d
+        renderHeader()
+    }
+
+    private fun toggleMonth() {
+        Motion.list(view as ViewGroup)
+        if (monthBox.visibility == View.VISIBLE) {
+            monthBox.visibility = View.GONE
+        } else {
+            monthBox.visibility = View.VISIBLE
+            showMonth(YearMonth.from(day))
+        }
+    }
+
+    private fun showMonth(ym: YearMonth) {
+        grid.month = ym
+        monthTitle.text = DayText.month(ym.atDay(1))
+        renderGrid()
+    }
+
+    private fun renderGrid() {
+        if (monthBox.visibility != View.VISIBLE) return
+        grid.today = LocalDate.now()
+        grid.selected = day
+        val ym = grid.month
+        val taskDays = store.all().filter { !it.isDone }.mapNotNull { it.due }
+        grid.busy = Agenda.busyDays(eventsFor(ym) ?: emptyList(), taskDays, ym, zone)
+    }
+
+    private fun renderHeader() {
+        val today = LocalDate.now()
+        heading.text = DayText.heading(day)
+        sub.text = DayText.subheading(day, today)
+        val showToday = day != today
+        if (showToday != (todayPill.visibility == View.VISIBLE)) {
+            todayPill.animate().cancel()
+            if (showToday) {
+                todayPill.visibility = View.VISIBLE
+                todayPill.alpha = 0f
+                todayPill.animate().alpha(1f).setDuration(Motion.SHORT).start()
+            } else {
+                todayPill.animate().alpha(0f).setDuration(Motion.SHORT)
+                    .withEndAction { todayPill.visibility = View.INVISIBLE }.start()
+            }
+        }
+        if (monthBox.visibility == View.VISIBLE && YearMonth.from(day) != grid.month) showMonth(YearMonth.from(day))
+        else renderGrid()
+    }
+
+    private fun render() {
+        renderHeader()
+        val today = LocalDate.now()
+        list.removeAllViews()
+        rows.begin()
+
+        if (!PhoneCalendar.hasAccess(a)) addCalendarPrompt()
+
+        val events = eventsFor(YearMonth.from(day))?.let { Agenda.forDay(it, day, zone) } ?: emptyList()
+        val tasks = TaskLogic.forDay(store.all(), day, today)
+
+        events.forEach { list.addView(eventRow(it)) }
+        if (tasks.isNotEmpty()) {
+            if (events.isNotEmpty()) list.addView(label(a.getString(R.string.tab_tasks), top = 24))
+            tasks.forEach { list.addView(rows.row(list, it, today, showDue = it.due != day)) }
+        }
+        if (events.isEmpty() && tasks.isEmpty() && PhoneCalendar.hasAccess(a)) {
+            list.addView(label(a.getString(R.string.nothing_planned), top = 32))
+        }
+    }
+
+    private fun eventRow(e: CalEvent): View {
+        val v = LayoutInflater.from(a).inflate(R.layout.row_event, list, false)
+        val is24 = DateFormat.is24HourFormat(a)
+        val start = Instant.ofEpochMilli(e.begin).atZone(zone)
+        val end = Instant.ofEpochMilli(e.end).atZone(zone)
+        val time = v.findViewById<DotMatrixView>(R.id.event_time)
+        val allDay = v.findViewById<TextView>(R.id.event_allday)
+        val startsToday = e.allDay || start.toLocalDate() == day
+        if (e.allDay || !startsToday) {
+            time.visibility = View.GONE
+            allDay.visibility = View.VISIBLE
+            if (!e.allDay) allDay.text = "…"
+        } else {
+            time.text = DayText.clock(start.hour, start.minute, is24)
+        }
+        v.findViewById<TextView>(R.id.event_title).text = e.title
+        val meta = buildList {
+            if (!e.allDay) add(DayText.clockLabel(start.hour, start.minute, is24) + " – " + DayText.clockLabel(end.hour, end.minute, is24))
+            if (e.calendar.isNotBlank()) add(e.calendar.uppercase())
+        }
+        v.findViewById<TextView>(R.id.event_meta).text = meta.joinToString(" · ")
+        v.findViewById<View>(R.id.event_color).backgroundTintList =
+            ColorStateList.valueOf(e.color or 0xFF000000.toInt())
+        Motion.pressable(v)
+        v.setOnClickListener {
+            try {
+                a.startActivity(PhoneCalendar.viewIntent(e))
+            } catch (ex: ActivityNotFoundException) {
+                // No calendar app to open it in; the row already shows everything we have.
+            }
+        }
+        return v
+    }
+
+    private fun label(text: String, top: Int): TextView =
+        TextView(a, null, 0, SharedR.style.Label).apply {
+            this.text = text
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = (top * a.resources.displayMetrics.density).toInt()
+                bottomMargin = (4 * a.resources.displayMetrics.density).toInt()
+            }
+        }
+
+    private fun addCalendarPrompt() {
+        val d = a.resources.displayMetrics.density
+        if (a.calendarBlocked()) {
+            list.addView(label(a.getString(R.string.calendar_denied), top = 8))
+            return
+        }
+        val pill = Button(a, null, 0, SharedR.style.PillSolid).apply {
+            setText(R.string.allow_calendar)
+            setOnClickListener { a.requestCalendar() }
+        }
+        Motion.pressable(pill)
+        list.addView(pill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (52 * d).toInt()).apply {
+            topMargin = (8 * d).toInt()
+        })
+        list.addView(TextView(a, null, 0, SharedR.style.Label).apply {
+            setText(R.string.allow_calendar_hint)
+            isAllCaps = false
+            letterSpacing = 0.04f
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = (10 * d).toInt()
+                bottomMargin = (12 * d).toInt()
+            }
+        })
+    }
+}

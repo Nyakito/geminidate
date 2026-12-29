@@ -1,5 +1,6 @@
 package com.walkalarm.app
 
+import com.walkalarm.shared.R as SharedR
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -116,7 +117,7 @@ class MainActivity : Activity() {
         tabButtons.forEachIndexed { n, (dot, label) ->
             val on = n == i
             dot.visibility = if (on) View.VISIBLE else View.INVISIBLE
-            label.setTextColor(getColor(if (on) R.color.white else R.color.grey))
+            label.setTextColor(getColor(if (on) SharedR.color.white else SharedR.color.grey))
             label.isSelected = on
         }
         val changed = i != current
@@ -139,7 +140,7 @@ class MainActivity : Activity() {
                 setBackgroundResource(tv.resourceId)
                 setOnClickListener { this@MainActivity.overlay.hide(); select(i) }
             }
-            val dot = View(this).apply { setBackgroundResource(R.drawable.red_dot) }
+            val dot = View(this).apply { setBackgroundResource(SharedR.drawable.red_dot) }
             cell.addView(dot, LinearLayout.LayoutParams((5 * d).toInt(), (5 * d).toInt()).apply {
                 bottomMargin = (8 * d).toInt()
             })

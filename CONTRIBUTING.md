@@ -61,9 +61,20 @@ app/src/main/java/com/walkalarm/app/
 ├── RingActivity.kt  "Get up and walk" screen over the lock screen
 ├── timer/           Timer scheduling, notification, ringing service and screen
 ├── tabs/            Alarm, Clock, Timer, Stopwatch tabs
-├── ui/              DotMatrixView, DotProgressView, KeypadView, Overlay
 └── MainActivity.kt  Tab bar and in-app panels
+
+shared/              UI kit used by both apps: DotMatrixView, DotProgressView,
+                     KeypadView, Overlay, colours, pills and text styles
+                     (Kotlin package com.walkalarm.app.ui, resources com.walkalarm.shared.R)
+
+geminidate/          GeminiDate, the companion calendar and tasks app (docs/GEMINIDATE.md)
+├── core/            Plain Kotlin, unit-tested: tasks and repeats, agenda, date labels
+├── data/            TaskStore (SQLite), PhoneCalendar (the phone's calendars)
+├── tabs/            Day, Tasks, the task panel and shared task rows
+└── ui/              Motion (transitions and haptics), TickDot, MonthGridView
 ```
+
+In app code, resources from `shared/` are imported as `import com.walkalarm.shared.R as SharedR` (for example `SharedR.color.white`), because each module has its own `R` class.
 
 The package is `com.walkalarm.app`, from the app's first name. Don't rename it: Android would treat the result as a different app, and updates would stop installing over it.
 

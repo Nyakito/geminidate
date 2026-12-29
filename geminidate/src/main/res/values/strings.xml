@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GeminiDate</string>
+
+    <string name="tab_day">Day</string>
+    <string name="tab_tasks">Tasks</string>
+
+    <string name="today">Today</string>
+    <string name="add_task">+ Task</string>
+    <string name="allow_calendar">Show my calendars</string>
+    <string name="allow_calendar_hint">Events from Google, Samsung or Outlook calendars on this phone. Nothing leaves the phone.</string>
+    <string name="calendar_denied">Calendar access is off. Turn it on in Settings › Apps › GeminiDate › Permissions.</string>
+    <string name="nothing_planned">Nothing planned</string>
+    <string name="all_day">All day</string>
+
+    <string name="quick_add_hint">Add a task for today</string>
+    <string name="group_overdue">Overdue</string>
+    <string name="group_today">Today</string>
+    <string name="group_upcoming">Upcoming</string>
+    <string name="group_someday">Someday</string>
+    <string name="group_done">Done · %1$d</string>
+    <string name="clear_done">Clear done</string>
+    <string name="no_tasks">No tasks. Type one above.</string>
+
+    <string name="heading_task">Task</string>
+    <string name="heading_new_task">New task</string>
+    <string name="task_title_hint">What needs doing</string>
+    <string name="label_due">Due</string>
+    <string name="label_repeat">Repeat</string>
+    <string name="due_today">Today</string>
+    <string name="due_tomorrow">Tomorrow</string>
+    <string name="due_next_week">Next week</string>
+    <string name="due_pick">Pick</string>
+    <string name="due_none">None</string>
+    <string name="repeat_none">Once</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekdays">Weekdays</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="priority">Priority</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="reopen">Mark not done</string>
+    <string name="repeats">Repeats %1$s</string>
+</resources>

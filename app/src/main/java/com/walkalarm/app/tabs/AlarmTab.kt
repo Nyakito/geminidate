@@ -1,5 +1,6 @@
 package com.walkalarm.app.tabs
 
+import com.walkalarm.shared.R as SharedR
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -125,7 +126,7 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         val d = a.resources.displayMetrics.density
         val dayCells = AlarmDays.ORDER.mapIndexed { i, day ->
             val cell = FrameLayout(a).apply {
-                setBackgroundResource(R.drawable.pill_toggle)
+                setBackgroundResource(SharedR.drawable.pill_toggle)
                 isClickable = true
                 isFocusable = true
             }
@@ -144,7 +145,7 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             for ((day, cell, label) in dayCells) {
                 val on = AlarmDays.isOn(days, day)
                 cell.isSelected = on
-                label.litColor = a.getColor(if (on) R.color.black else R.color.grey)
+                label.litColor = a.getColor(if (on) SharedR.color.black else SharedR.color.grey)
                 cell.contentDescription = a.getString(
                     R.string.cd_day,
                     day.getDisplayName(TextStyle.FULL, Locale.getDefault()),
@@ -161,15 +162,15 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         fun render() {
             if (entry.isEmpty) {
                 display.text = currentText()
-                display.litColor = a.getColor(R.color.grey) // showing the current time, not typed yet
+                display.litColor = a.getColor(SharedR.color.grey) // showing the current time, not typed yet
             } else {
                 display.text = TimeText.entryHm(entry.padded)
-                display.litColor = a.getColor(R.color.white)
+                display.litColor = a.getColor(SharedR.color.white)
             }
             am.isSelected = !isPm
             pm.isSelected = isPm
-            amLabel.litColor = a.getColor(if (!isPm) R.color.black else R.color.white)
-            pmLabel.litColor = a.getColor(if (isPm) R.color.black else R.color.white)
+            amLabel.litColor = a.getColor(if (!isPm) SharedR.color.black else SharedR.color.white)
+            pmLabel.litColor = a.getColor(if (isPm) SharedR.color.black else SharedR.color.white)
             error.visibility = View.INVISIBLE
         }
 

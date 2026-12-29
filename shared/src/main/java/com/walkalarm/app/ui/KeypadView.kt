@@ -5,7 +5,7 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import com.walkalarm.app.R
+import com.walkalarm.shared.R
 
 /** 1–9, 00, 0, backspace: round outlined keys with dot-matrix labels. */
 class KeypadView @JvmOverloads constructor(

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "WalkClock"
-include(":app")
+include(":app", ":shared", ":geminidate")

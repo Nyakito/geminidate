@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
-import com.walkalarm.app.R
+import com.walkalarm.shared.R
 import kotlin.math.min
 
 /**
