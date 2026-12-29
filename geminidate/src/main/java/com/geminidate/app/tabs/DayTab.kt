@@ -90,9 +90,10 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             Motion.pressable(this)
             setOnClickListener { Motion.tick(it); NotePanel.open(a, null, day = day) }
         }
-        view.findViewById<View>(R.id.month_prev).setOnClickListener { Motion.tick(it); showMonth(grid.month.minusMonths(1)) }
-        view.findViewById<View>(R.id.month_next).setOnClickListener { Motion.tick(it); showMonth(grid.month.plusMonths(1)) }
+        view.findViewById<View>(R.id.month_prev).setOnClickListener { Motion.tick(it); stepMonth(-1) }
+        view.findViewById<View>(R.id.month_next).setOnClickListener { Motion.tick(it); stepMonth(1) }
         grid.onPick = { goTo(it) }
+        grid.onSwipe = { dir -> Motion.tick(grid); stepMonth(dir) }
 
         view.findViewById<SwipeFrame>(R.id.day_swipe).apply {
             target = list
@@ -174,8 +175,16 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
         // Header text changes straight away so a quick swipe feels instant.
         day = d
+        // The grid follows the day only when the day moves into another month.
+        if (monthBox.visibility == View.VISIBLE && YearMonth.from(d) != gridMonth) showMonth(YearMonth.from(d), dir)
         renderHeader()
     }
+
+    /** The month the grid shows, or is sliding to. Quick taps and swipes add up from it. */
+    private var gridMonth: YearMonth = YearMonth.now()
+
+    /** The month grid one month on ([dir] +1) or back (−1); the selected day stays. */
+    private fun stepMonth(dir: Int) = showMonth(gridMonth.plusMonths(dir.toLong()), dir)
 
     private fun toggleMonth() {
         Motion.list(view as ViewGroup)
@@ -187,10 +196,13 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
     }
 
-    private fun showMonth(ym: YearMonth) {
-        grid.month = ym
+    /** Shows [ym] in the grid, sliding in from the side of [dir] (0: no slide). */
+    private fun showMonth(ym: YearMonth, dir: Int = 0) {
+        gridMonth = ym
         monthTitle.text = DayText.month(ym.atDay(1))
-        renderGrid()
+        if (dir == 0) { grid.month = ym; renderGrid(); return }
+        // The grid changes at the slide's midpoint, to the latest month asked for.
+        Motion.slideSwap(grid, dir) { grid.month = gridMonth; renderGrid() }
     }
 
     private fun renderGrid() {
@@ -218,8 +230,8 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                     .withEndAction { todayPill.visibility = View.INVISIBLE }.start()
             }
         }
-        if (monthBox.visibility == View.VISIBLE && YearMonth.from(day) != grid.month) showMonth(YearMonth.from(day))
-        else renderGrid()
+        // Never moves the grid to another month: that's only for the user to do.
+        renderGrid()
     }
 
     private fun render() {

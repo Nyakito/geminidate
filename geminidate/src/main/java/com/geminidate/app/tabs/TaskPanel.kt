@@ -57,11 +57,14 @@ object TaskPanel {
         val dueChips = LinkedHashMap<DueChoice, TextView>()
         val repeatChips = LinkedHashMap<Repeat, TextView>()
 
-        fun showMonth(ym: YearMonth) {
-            grid.month = ym
-            grid.selected = due
+        var shown = YearMonth.now()
+        fun showMonth(ym: YearMonth, dir: Int = 0) {
+            shown = ym
             monthTitle.text = DayText.month(ym.atDay(1))
+            if (dir == 0) { grid.month = ym; grid.selected = due; return }
+            Motion.slideSwap(grid, dir) { grid.month = shown; grid.selected = due }
         }
+        grid.onSwipe = { dir -> Motion.tick(grid); showMonth(shown.plusMonths(dir.toLong()), dir) }
 
         fun refresh() {
             val c = if (month.visibility == View.VISIBLE) DueChoice.PICK else choiceOf(due)
@@ -107,8 +110,8 @@ object TaskPanel {
         dueChips[DueChoice.NONE] = chip(r2, R.string.due_none) { setDue(null) }
 
         grid.onPick = { d -> due = d; refresh() }
-        p.findViewById<View>(R.id.task_month_prev).setOnClickListener { Motion.tick(it); showMonth(grid.month.minusMonths(1)) }
-        p.findViewById<View>(R.id.task_month_next).setOnClickListener { Motion.tick(it); showMonth(grid.month.plusMonths(1)) }
+        p.findViewById<View>(R.id.task_month_prev).setOnClickListener { Motion.tick(it); showMonth(shown.minusMonths(1), -1) }
+        p.findViewById<View>(R.id.task_month_next).setOnClickListener { Motion.tick(it); showMonth(shown.plusMonths(1), 1) }
 
         val q1 = p.findViewById<LinearLayout>(R.id.task_repeat_chips)
         val q2 = p.findViewById<LinearLayout>(R.id.task_repeat_chips2)

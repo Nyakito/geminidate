@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
+import kotlin.math.abs
 import android.view.View
 import com.geminidate.app.core.Agenda
 import java.time.DayOfWeek
@@ -93,9 +94,36 @@ class MonthGridView @JvmOverloads constructor(context: Context, attrs: Attribute
         }
     }
 
+    /** A sideways swipe on the grid: +1 for the next month, −1 for the previous one. */
+    var onSwipe: ((dir: Int) -> Unit)? = null
+
+    private var downX = 0f
+    private var downY = 0f
+    private var swiping = false
+    private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) return true
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; swiping = false; return true }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = e.x - downX
+                if (!swiping && onSwipe != null && abs(dx) > touchSlop * 2 && abs(dx) > abs(e.y - downY) * 1.5f) {
+                    swiping = true
+                    // Keep the scrolling list around the grid from taking over.
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> { swiping = false; return true }
+        }
         if (e.actionMasked != MotionEvent.ACTION_UP) return super.onTouchEvent(e)
+        if (swiping) {
+            swiping = false
+            val dx = e.x - downX
+            if (abs(dx) > 48 * resources.displayMetrics.density) onSwipe?.invoke(if (dx < 0) 1 else -1)
+            return true
+        }
+        if (abs(e.x - downX) > touchSlop || abs(e.y - downY) > touchSlop) return true
         if (e.y < headH) return true
         val col = (e.x / (width / 7f)).toInt().coerceIn(0, 6)
         val row = ((e.y - headH) / rowH).toInt()
