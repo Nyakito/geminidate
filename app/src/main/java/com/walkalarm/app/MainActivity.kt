@@ -26,6 +26,8 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_TAB = "tab"
+        /** From the Control Centre tile: open the Timer tab with NovaMode's setup. */
+        const val EXTRA_NOVA_SETUP = "nova_setup"
         const val TAB_ALARM = 0
         const val TAB_CLOCK = 1
         const val TAB_TIMER = 2
@@ -47,6 +49,7 @@ class MainActivity : Activity() {
     private var backCallback: Any? = null
 
     private lateinit var alarmTab: AlarmTab
+    private lateinit var timerTab: TimerTab
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +58,8 @@ class MainActivity : Activity() {
 
         val content = findViewById<FrameLayout>(R.id.content)
         alarmTab = AlarmTab(this, content)
-        tabs = listOf(alarmTab, ClockTab(this, content), TimerTab(this, content), StopwatchTab(this, content))
+        timerTab = TimerTab(this, content)
+        tabs = listOf(alarmTab, ClockTab(this, content), timerTab, StopwatchTab(this, content))
         for (t in tabs) {
             t.view.visibility = View.GONE
             content.addView(t.view)
@@ -68,6 +72,7 @@ class MainActivity : Activity() {
             ?: intent.getIntExtra(EXTRA_TAB, -1).takeIf { it >= 0 }
             ?: getPreferences(MODE_PRIVATE).getInt(EXTRA_TAB, TAB_ALARM)
         select(current)
+        openNovaIfAsked(intent)
 
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = OnBackInvokedCallback { handleBack() }
@@ -83,6 +88,14 @@ class MainActivity : Activity() {
             overlay.hide()
             select(it)
         }
+        openNovaIfAsked(intent)
+    }
+
+    private fun openNovaIfAsked(i: Intent) {
+        if (!i.getBooleanExtra(EXTRA_NOVA_SETUP, false)) return
+        i.removeExtra(EXTRA_NOVA_SETUP)
+        select(TAB_TIMER)
+        timerTab.openNovaFromTile()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

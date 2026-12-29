@@ -78,6 +78,18 @@
                 android:value="NovaMode: a study and chores counter the user turns on; it keeps the screen awake and shows the running count until turned off." />
         </service>
 
+        <!-- NovaMode in Control Centre. -->
+        <service
+            android:name=".nova.NovaTile"
+            android:exported="true"
+            android:icon="@drawable/ic_nova"
+            android:label="@string/nova_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".timer.TimerRingActivity"
             android:directBootAware="true"

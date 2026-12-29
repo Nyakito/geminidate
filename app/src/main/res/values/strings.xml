@@ -143,6 +143,9 @@
     </plurals>
     <string name="nova_summary_done">Done</string>
     <string name="nova_summary_total_named">%1$s was on for</string>
+    <string name="nova_tile_label">NovaMode</string>
+    <string name="nova_tile_on">On</string>
+    <string name="nova_tile_off">Off</string>
     <string name="nova_name_label">What is it for</string>
     <string name="nova_name_hint">Training, study, chores…</string>
     <string-array name="nova_name_ideas">

@@ -38,6 +38,7 @@ object NovaControl {
         store.begunWall = System.currentTimeMillis()
         store.save(s)
         NovaService.refresh(c)
+        NovaTile.update(c)
     }
 
     fun toggleBreak(c: Context) {
@@ -48,6 +49,7 @@ object NovaControl {
         store.breakChimed = false
         store.save(s)
         NovaService.refresh(c)
+        NovaTile.update(c)
     }
 
     /** Turns NovaMode off and returns what it added up to, or null if it wasn't on. */
@@ -67,6 +69,7 @@ object NovaControl {
         store.clear()
         c.stopService(Intent(c, NovaService::class.java))
         NovaService.postSummary(c, summary)
+        NovaTile.update(c)
         return summary
     }
 

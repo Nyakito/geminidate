@@ -68,6 +68,7 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             // Turning Nova off while a session runs ends it and shows the summary.
             if (nova.enabled && NovaControl.isOn(a)) NovaControl.endAndShowSummary(a)
             nova.enabled = !nova.enabled
+            if (nova.enabled) com.walkalarm.app.nova.NovaTile.offerToAdd(a)
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             render()
         }
@@ -224,6 +225,15 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         for (k in recent.size until RecentTimers.MAX) {
             recentRow.addView(View(a), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (6 * d).toInt() })
         }
+    }
+
+    /** The Control Centre tile: NovaMode on, then its setup (counting up from 0). Back to the counter if it's already running. */
+    fun openNovaFromTile() {
+        if (NovaControl.isOn(a)) { NovaActivity.open(a); return }
+        nova.enabled = true
+        entry.clear()
+        render()
+        openNovaSetup(0, false)
     }
 
     /** NovaMode's setup: what it's for ("Training") and how long a break lasts. */
