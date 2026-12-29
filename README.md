@@ -11,60 +11,39 @@ Two Android apps that work together, in the same black-and-white dot-matrix styl
   <a href="https://github.com/Nyakito/walk-clock/releases/latest"><b>⬇ Download Walk Clock</b></a>
 </p>
 
-> **Install both.** GeminiDate is Walk Clock's companion and relies on it. Walk Clock keeps your wake alarm, and GeminiDate builds on it: walk reminders ring through the same walk-to-stop idea, and these features need both apps installed: a suggested wake time from your first event, a morning brief after the wake-up walk, a focus timer started from a task, and walk reminders on Walk Clock's walking screen. GeminiDate still opens and works without Walk Clock, but you get the whole thing only with both.
+> **Install both.** GeminiDate works on its own, but walk reminders, the morning brief, focus time and wake times from your calendar need Walk Clock.
 
 ---
 
 ## GeminiDate
 
+**Your calendar, tasks, reminders and notes in one place.** It shows the calendars already on your phone (Google, Samsung, Outlook), with no account of its own.
+
+<p align="center">
+  <img src="docs/screenshots/geminidate/day.png" width="22%" alt="Day view" />
+  <img src="docs/screenshots/geminidate/month.png" width="22%" alt="Month grid" />
+  <img src="docs/screenshots/geminidate/tasks.png" width="22%" alt="Tasks tab" />
+  <img src="docs/screenshots/geminidate/reminders.png" width="22%" alt="Reminders tab" />
+</p>
+
 ### Features
 
-**Day**
-- Shows a day's events, the tasks due that day, and the time of each.
-- Swipe left or right to change day.
-- Tap the heading for a month grid and jump to any date.
-
-**Calendars you already have**
-- Events come from the calendars already on your phone, such as Google, Samsung or Outlook.
-- Duplicate calendars show each event only once.
-
-**Tasks**
-- Quick add understands dates and repeats as you type, such as `rent 1st jan`, `gym every mon` or `dentist fri 3pm`.
-- Tasks are grouped Overdue, Today, Upcoming, Someday and Done.
-- Repeating tasks schedule their next one when you tick them.
-
-**Reminders**
-- Each kind of reminder has its own sound: General, Work, Health, Social, Errand and Event. Tap a sound to hear it.
-- Every reminder has **Done** and **Snooze 10 min**.
-- **Walk to stop:** a reminder about walking can ring like Walk Clock's alarm until you've walked 30 m.
-- Reminders still ring after a restart, even before you unlock the phone.
-
-**Plan your day** (new in 0.3.0)
-- At bedtime (22:00 unless you change it) GeminiDate opens tomorrow's list for you to fill in. **Wake up on time** is already written in first.
-- When you walk off Walk Clock's alarm in the morning, that task is ticked and the day's list comes up on screen.
-- During the day, a few pop-ups with a positive message remind you of tasks still open. You can turn them off.
-- A **Plan** tile for Control Centre shows how many tasks are left today.
-
-**With Walk Clock** (new in 0.3.0)
-- **Wake time from your calendar:** if tomorrow starts with an early event, the Day view offers to make Walk Clock ring earlier, for that day only.
-- **Focus on a task:** long-press a task to start NovaMode named after it. The time you spend is added to the task.
-- **Walk reminders** ring on Walk Clock's walking screen.
-- **Morning brief:** after the wake-up walk, today's events, tasks and reminders.
-
-**Private by design**: no internet permission, no accounts, ads or analytics. Calendars from your accounts still appear because Android syncs them, and GeminiDate only reads them on the phone.
+- **Day:** the day's events and tasks. Swipe to change day; tap the heading for the month grid.
+- **Tasks:** type `rent 1st jan`, `gym every mon` or `dentist fri 3pm` and the date and repeat are understood.
+- **Reminders:** a sound for each kind, with Done and Snooze. A walking reminder can ring until you've walked 30 m.
+- **Plan your day:** at bedtime (22:00 by default) tomorrow's list opens with **Wake up on time** written in first. After Walk Clock's morning alarm the list comes up on screen, and a few friendly pop-ups remind you of open tasks.
+- **With Walk Clock:** an earlier alarm when your day starts early, a NovaMode focus timer from a task, and a morning brief after the wake-up walk.
+- **Private:** no internet permission, no accounts, ads or analytics.
 
 ### Install GeminiDate
 
-You need an Android phone running **Android 8.1 or newer**.
+You need **Android 8.1 or newer**.
 
-1. Install **Walk Clock** first. See [Install Walk Clock](#install-walk-clock) below.
-2. On your phone, open GeminiDate's [latest release](https://github.com/Nyakito/geminidate/releases/latest) and download `GeminiDate-<version>.apk` (for example `GeminiDate-0.3.1.apk`).
-3. Open the downloaded file. Allow installs from your browser or file manager if Android asks, then tap **Install**.
-4. Open **GeminiDate** and tap **Show my calendars** to see your events.
+1. Install **Walk Clock** first (see [below](#install-walk-clock)).
+2. Download `GeminiDate-<version>.apk` from the [latest release](https://github.com/Nyakito/geminidate/releases/latest) and open it to install.
+3. Open **GeminiDate** and tap **Show my calendars**.
 
-**Updating:** install the new APK over the old one. Your tasks and reminders are kept.
-
-The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
+To update, install the new APK over the old one; your data is kept. The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
 
 ---
 
