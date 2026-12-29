@@ -162,7 +162,7 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
 
 ## Data
 - Tasks, reminders and notes go in SQLite (`android.database.sqlite`). Reminders also go in device-protected storage.
-- Backup is an export file the user saves wherever they choose (Phase 4). It's needed because `allowBackup` is off.
+- There is no backup yet: `allowBackup` is off, and the export file is no longer planned.
 
 ## Build order
 1. **Phase 1:** split out `:shared` (done; Walk Clock is unchanged), the GeminiDate shell, the Day and Tasks tabs, phone calendars and the month grid.
