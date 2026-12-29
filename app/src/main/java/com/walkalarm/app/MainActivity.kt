@@ -28,6 +28,8 @@ class MainActivity : Activity() {
         const val EXTRA_TAB = "tab"
         /** From the Control Centre tile: open the Timer tab with NovaMode's setup. */
         const val EXTRA_NOVA_SETUP = "nova_setup"
+        /** With [EXTRA_NOVA_SETUP]: the name to fill in, from a GeminiDate task. */
+        const val EXTRA_NOVA_NAME = "nova_name"
         const val TAB_ALARM = 0
         const val TAB_CLOCK = 1
         const val TAB_TIMER = 2
@@ -93,9 +95,11 @@ class MainActivity : Activity() {
 
     private fun openNovaIfAsked(i: Intent) {
         if (!i.getBooleanExtra(EXTRA_NOVA_SETUP, false)) return
+        val name = i.getStringExtra(EXTRA_NOVA_NAME)
         i.removeExtra(EXTRA_NOVA_SETUP)
+        i.removeExtra(EXTRA_NOVA_NAME)
         select(TAB_TIMER)
-        timerTab.openNovaFromTile()
+        timerTab.openNovaFromTile(name)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

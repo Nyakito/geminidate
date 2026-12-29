@@ -227,21 +227,26 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
     }
 
-    /** The Control Centre tile: NovaMode on, then its setup (counting up from 0). Back to the counter if it's already running. */
-    fun openNovaFromTile() {
+    /**
+     * The Control Centre tile, or a GeminiDate task: NovaMode on, then its setup
+     * (counting up from 0), with [name] filled in if given. Back to the counter
+     * if a session is already running.
+     */
+    fun openNovaFromTile(name: String? = null) {
         if (NovaControl.isOn(a)) { NovaActivity.open(a); return }
         nova.enabled = true
         entry.clear()
         render()
-        openNovaSetup(0, false)
+        openNovaSetup(0, false, name)
     }
 
     /** NovaMode's setup: what it's for ("Training") and how long a break lasts. */
-    private fun openNovaSetup(startMs: Long, countDown: Boolean) {
+    private fun openNovaSetup(startMs: Long, countDown: Boolean, presetName: String? = null) {
         val p = a.overlay.show(R.layout.panel_nova_start)
         val d = a.resources.displayMetrics.density
         p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.heading).text = a.getString(R.string.nova_heading)
         val name = p.findViewById<android.widget.EditText>(R.id.nova_name)
+        if (!presetName.isNullOrBlank()) { name.setText(presetName); name.setSelection(presetName.length) }
         val hint = p.findViewById<TextView>(R.id.nova_break_hint)
 
         fun chip(row: android.widget.LinearLayout, text: String, onTap: () -> Unit): TextView {

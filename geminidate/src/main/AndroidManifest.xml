@@ -3,6 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Reads the phone's existing calendars. No INTERNET permission: Android syncs them. -->
+    <!-- Walk Clock and GeminiDate trust each other through this; both declare it. -->
+    <permission
+        android:name="com.walkalarm.permission.LINK"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.walkalarm.permission.LINK" />
+    <queries>
+        <package android:name="com.walkalarm.app" />
+    </queries>
+
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <!-- Reminders: exact times, after reboot, as notifications. -->

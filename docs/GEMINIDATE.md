@@ -124,10 +124,11 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
 - Android 13+ asks for notification permission the first time a reminder is saved, from the panel or from quick add, so the user doesn't have to find the Reminders tab first.
 
 ## With Walk Clock (Phase 3)
+- **The link:** both apps declare the permission `com.walkalarm.permission.LINK` with `protectionLevel="signature"`, so either can be installed first. Only apps signed with the same key get it. Each app lists the other in `<queries>`. Every feature checks that the other app is installed, new enough to have the entry point, and holds the permission. Otherwise it isn't offered, and GeminiDate keeps its own paths. The constants live in `shared` (`Link`).
+- **Focus on a task (built):** long-press a task that isn't done. Walk Clock opens NovaMode's setup with the task's title as the name (cut to 40 characters). It goes through Walk Clock's `FocusLinkActivity`, which is exported, protected by the link permission and shows nothing itself. Tested on the phone with Walk Clock not running. Without Walk Clock, long-press does nothing.
 - Wake time from your calendar: "First event 9:00. Set Walk Clock to 7:30?"
 - The morning brief opens after the walk-to-dismiss.
 - Walk reminders ring through Walk Clock's walking screen.
-- Long-press a task to start a focus timer.
 - Stopwatch time is saved to tasks.
 - Walk Clock needs these changes:
   - An exported provider and a broadcast, both protected by the signature permission.

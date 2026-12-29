@@ -2,6 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Walk Clock and GeminiDate trust each other through this; both declare it. -->
+    <permission
+        android:name="com.walkalarm.permission.LINK"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.walkalarm.permission.LINK" />
+    <queries>
+        <package android:name="com.geminidate.app" />
+    </queries>
+
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -77,6 +86,20 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="NovaMode: a study and chores counter the user turns on; it keeps the screen awake and shows the running count until turned off." />
         </service>
+
+        <!-- GeminiDate: focus on a task (NovaMode named after it). -->
+        <activity
+            android:name=".link.FocusLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:permission="com.walkalarm.permission.LINK"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="com.walkalarm.app.action.FOCUS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- NovaMode in Control Centre. -->
         <service
