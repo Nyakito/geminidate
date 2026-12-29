@@ -45,6 +45,8 @@ class NovaService : Service() {
         private const val ALERT_ID = 43
         private const val SUMMARY_ID = 44
         private const val ACTION_BREAK = "com.walkalarm.app.nova.BREAK"
+        /** An exact alarm woke us: a countdown hit zero or a break ran out. */
+        private const val ACTION_CHECK = "com.walkalarm.app.nova.CHECK"
 
         /** Starts the service, or updates its notification after a change. */
         fun refresh(c: Context) {
@@ -99,6 +101,7 @@ class NovaService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_BREAK) NovaControl.toggleBreak(this)
+        val woken = intent?.action == ACTION_CHECK
         val store = NovaStore(this)
         val s = store.load()
         if (s == null) {
@@ -109,6 +112,7 @@ class NovaService : Service() {
         }
         startForegroundCompat(build(s, store))
         keepScreenOn()
+        if (woken) { checkZero(); checkBreak() }
         scheduleZero(s)
         scheduleBreak(s, store)
         // Resumed (or the break ended another way): the alert no longer applies.
@@ -119,6 +123,8 @@ class NovaService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(zeroCheck)
         handler.removeCallbacks(breakCheck)
+        cancelWake(REQ_ZERO)
+        cancelWake(REQ_BREAK)
         getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
         keepAwake?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
         keepAwake = null
@@ -149,8 +155,38 @@ class NovaService : Service() {
 
     private fun scheduleZero(s: NovaSession) {
         handler.removeCallbacks(zeroCheck)
-        val left = s.msToZero(SystemClock.elapsedRealtime()) ?: return
+        val left = s.msToZero(SystemClock.elapsedRealtime()) ?: return cancelWake(REQ_ZERO)
         handler.postDelayed(zeroCheck, left + 50)
+        wakeAt(REQ_ZERO, left)
+    }
+
+    /*
+     * The handler covers the screen being on. With the screen locked the CPU
+     * sleeps and a handler waits, so an exact alarm wakes the phone at the
+     * same moment. Alarm-started foreground services are allowed.
+     */
+    private val REQ_ZERO = 47
+    private val REQ_BREAK = 48
+
+    private fun wakePending(req: Int, create: Boolean): PendingIntent? =
+        PendingIntent.getForegroundService(
+            this, req, Intent(this, NovaService::class.java).setAction(ACTION_CHECK),
+            PendingIntent.FLAG_IMMUTABLE or if (create) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE,
+        )
+
+    private fun wakeAt(req: Int, inMs: Long) {
+        val am = getSystemService(android.app.AlarmManager::class.java)
+        val at = SystemClock.elapsedRealtime() + inMs.coerceAtLeast(0) + 100
+        val pi = wakePending(req, true) ?: return
+        try {
+            am.setExactAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
+        }
+    }
+
+    private fun cancelWake(req: Int) {
+        wakePending(req, false)?.let { getSystemService(android.app.AlarmManager::class.java).cancel(it); it.cancel() }
     }
 
     private fun checkZero() {
@@ -167,9 +203,10 @@ class NovaService : Service() {
 
     private fun scheduleBreak(s: NovaSession, store: NovaStore) {
         handler.removeCallbacks(breakCheck)
-        val left = s.breakLeftMs(SystemClock.elapsedRealtime()) ?: return
-        if (store.breakChimed) return
+        val left = s.breakLeftMs(SystemClock.elapsedRealtime()) ?: return cancelWake(REQ_BREAK)
+        if (store.breakChimed) return cancelWake(REQ_BREAK)
         handler.postDelayed(breakCheck, left.coerceAtLeast(0) + 50)
+        wakeAt(REQ_BREAK, left)
     }
 
     /** A timed break has run out: chime, and say so where it can't be missed. */
@@ -233,6 +270,8 @@ class NovaService : Service() {
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
                 setVolume(0.6f, 0.6f)
+                // Keep the CPU up until the chime has played, even with the screen off.
+                setWakeMode(this@NovaService, android.os.PowerManager.PARTIAL_WAKE_LOCK)
                 setOnCompletionListener { it.release(); if (player === it) player = null }
                 prepare()
                 start()
