@@ -44,7 +44,6 @@
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="reopen">Mark not done</string>
-    <string name="repeats">Repeats %1$s</string>
 
     <!-- Reminders -->
     <string name="tab_reminders">Remind</string>

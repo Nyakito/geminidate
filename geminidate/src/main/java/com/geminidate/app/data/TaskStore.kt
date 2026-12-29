@@ -73,7 +73,6 @@ class TaskStore private constructor(context: Context) :
         out
     }
 
-    fun noteById(id: Long): Note? = noteWhere("id=?", id.toString())
     fun noteForDay(d: LocalDate): Note? = noteWhere("day=?", d.toEpochDay().toString())
     fun noteForTask(taskId: Long): Note? = noteWhere("task_id=?", taskId.toString())
 

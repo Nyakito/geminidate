@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Walk Clock</string>
-    <string name="brand">WALK CLOCK</string>
 
     <string name="alarm_on">Alarm on</string>
     <string name="rings_on">Rings on</string>
@@ -29,8 +28,6 @@
     <string name="setup_item">%1$s   %2$s</string>
 
     <string name="ring_still">Get up and walk</string>
-    <string name="ring_walking">Keep walking</string>
-    <string name="ring_done">Good morning!</string>
     <string name="metres_left">Metres left</string>
     <string name="metres_walked">Metres walked</string>
 

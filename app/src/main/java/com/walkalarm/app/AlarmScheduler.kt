@@ -21,16 +21,6 @@ object AlarmScheduler {
     private const val REQ_SHOW = 3
 
     /**
-     * Next time [hour]:[minute] falls on one of [days] after [now], in local time
-     * (handles DST). Null if no day is selected.
-     */
-    fun nextTrigger(hour: Int, minute: Int, days: Int, now: Long = System.currentTimeMillis()): Long? =
-        AlarmDays.next(
-            ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault()),
-            hour, minute, days,
-        )?.toInstant()?.toEpochMilli()
-
-    /**
      * The next ring from stored settings: the daily alarm, or a one-off from
      * GeminiDate on its date. Drops a one-off once its day is over.
      */
