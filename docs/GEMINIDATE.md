@@ -146,9 +146,10 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - GeminiDate's provider is direct-boot aware, so this works before the first unlock after a restart. Adding focus time waits for the unlock, since tasks are in normal storage.
   - GeminiDate's missed-reminder catch-up skips handed-over one-offs, because Walk Clock rings those after a restart itself.
   - A force-stop of Walk Clock clears its alarms, and GeminiDate can't tell. They are set again when Walk Clock is next opened (as its wake alarm is), or when the phone restarts.
-- **Focus time saved to the task (built, not yet tested on the phone):** when a NovaMode session started by long-pressing a task ends, Walk Clock adds its focused time (breaks not counted) to that task. The task's row then shows, for example, "1 h 5 min focused" (under a minute isn't shown). Time adds up across sessions. When a repeating task is ticked, the next occurrence starts from zero.
+- **Focus time saved to the task (built, tested on the phone):** when a NovaMode session started by long-pressing a task ends, Walk Clock adds its focused time (breaks not counted) to that task. The task's row then shows, for example, "1 h 5 min focused" (under a minute isn't shown). Time adds up across sessions. When a repeating task is ticked, the next occurrence starts from zero.
   - Walk Clock calls GeminiDate's provider (`content://com.geminidate.app.link`, method `addFocus`), which checks the link permission itself. It does this off the main thread. Walk Clock's summary notification adds "Added to the task in GeminiDate" only once the call succeeds. If the task was deleted or GeminiDate isn't installed, the time is only in Walk Clock's summary.
   - The time is stored in `tasks.focus_ms` (database version 3). Saving a task from its panel never writes that column, so a panel that was open during the session can't overwrite the time.
+  - Tested: a 1 min 16 s session on a test task showed "1 min focused" on its row, and the notification said "Added to the task in GeminiDate".
   - The link stays even if you rename the session in the setup. A session lost to a phone restart sends nothing.
 
 ## Data
