@@ -117,7 +117,8 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - Notifications.
   - Full-screen alerts on Android 14+, for walk reminders.
   - Battery set to No restrictions.
-  - On Xiaomi, Autostart, and **Show on Lock screen** with **Display pop-up windows while running in the background** (needed by walk reminders). Android can't report either, so each line shows until it has been opened once.
+  - On Xiaomi, **Autostart**. Without it, once HyperOS has killed GeminiDate in the background it silently drops the reminder's alarm (seen on the phone: an alarm fired at its time, the app was never started). The app reads HyperOS's own app-op 10008 through `AppOpsManager.checkOpNoThrow`, so the line stays until Autostart is really on. If that can't be read, it shows until the page has been opened once.
+  - On Xiaomi, **Show on Lock screen** (app-op 10020, read the same way) with **Display pop-up windows while running in the background**, which can't be read: the line shows until the first is on and the page has been opened once. Walk reminders need both.
   - Optionally, notification access for suggestions.
 - Lines for things that stop reminders ringing are red. The optional one is grey.
 - Android 13+ asks for notification permission the first time a reminder is saved, from the panel or from quick add, so the user doesn't have to find the Reminders tab first.

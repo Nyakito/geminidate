@@ -23,6 +23,21 @@ object PhoneSetup {
     enum class Item { NOTIFICATIONS, FULL_SCREEN, BATTERY, AUTOSTART, XIAOMI_LOCK_SCREEN, SUGGESTIONS }
 
     private const val PREFS = "setup"
+    /** HyperOS's own app-ops: Autostart and Show on Lock screen. */
+    private const val OP_AUTOSTART = 10008
+    private const val OP_SHOW_WHEN_LOCKED = 10020
+
+    /**
+     * Whether HyperOS allows one of its own app-ops for this app, or null if it
+     * can't be read (not HyperOS, or the hidden method is blocked).
+     */
+    private fun miuiOp(c: Context, op: Int): Boolean? = runCatching {
+        val ops = c.getSystemService(android.app.AppOpsManager::class.java)
+        val m = android.app.AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java,
+        )
+        (m.invoke(ops, op, android.os.Process.myUid(), c.packageName) as Int) == android.app.AppOpsManager.MODE_ALLOWED
+    }.onFailure { Log.w("GeminiDate", "can't read HyperOS op $op", it) }.getOrNull()
 
     val isXiaomi: Boolean get() = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)
 
@@ -31,10 +46,16 @@ object PhoneSetup {
         if (!c.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) add(Item.NOTIFICATIONS)
         if (Build.VERSION.SDK_INT >= 34 && !c.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()) add(Item.FULL_SCREEN)
         if (!c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)) add(Item.BATTERY)
-        // Android can't tell us whether Autostart is on: ask until it has been opened once.
-        if (isXiaomi && !c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("autostart_opened", false)) add(Item.AUTOSTART)
-        // Walk reminders open over the lock screen; HyperOS blocks that until allowed here.
-        if (isXiaomi && !c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("xiaomi_perms_opened", false)) add(Item.XIAOMI_LOCK_SCREEN)
+        if (isXiaomi) {
+            val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            // Without Autostart, HyperOS silently drops a reminder's alarm once it has
+            // killed the app in the background. Read it where HyperOS allows; if it
+            // can't be read, ask until the page has been opened once.
+            if (miuiOp(c, OP_AUTOSTART) ?: prefs.getBoolean("autostart_opened", false) == false) add(Item.AUTOSTART)
+            // Walk reminders open over the lock screen; HyperOS blocks that until allowed.
+            // Pop-ups from the background can't be read, so that half waits for one visit.
+            if (miuiOp(c, OP_SHOW_WHEN_LOCKED) == false || !prefs.getBoolean("xiaomi_perms_opened", false)) add(Item.XIAOMI_LOCK_SCREEN)
+        }
         if (!listenerOn(c)) add(Item.SUGGESTIONS)
     }
 
