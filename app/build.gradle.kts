@@ -21,8 +21,8 @@ android {
         applicationId = "com.walkalarm.app"
         minSdk = 27
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.3.0"
+        versionCode = 7
+        versionName = "1.3.1"
     }
 
     signingConfigs {
