@@ -82,6 +82,8 @@ The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
 
 **Timer**: keypad entry (type `9` `0` for 1:30), pause and resume, and a countdown notification. Your 5 most recent timers start with one tap. When it's done it shows "Time's up" over the lock screen with a normal Stop button.
 
+**NovaMode**: switch it on in the timer for studying or chores. Name what it's for ("Training") and pick a break length. A big landscape counter counts up from 0, or up or down from a time you set. Tap it for a break, which counts down and tells you when it's over. It keeps the screen awake (allow **Display over other apps** when the timer asks, so this works outside the app too) and keeps counting in the background with a notification, and when you turn it off it shows a summary and a notification of how long you spent ("Training · 1 h 20 min").
+
 **Stopwatch**: laps, with the slowest lap marked. It keeps running if you close the app.
 
 **About**: tap **ⓘ** at the top right to see the version, the developer and a link to this source code.

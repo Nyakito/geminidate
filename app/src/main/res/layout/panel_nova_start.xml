@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Before NovaMode starts: what it's for, and how long breaks last. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <include layout="@layout/heading" />
+
+        <TextView
+            style="@style/Label"
+            android:layout_marginTop="32dp"
+            android:text="@string/nova_name_label" />
+
+        <EditText
+            android:id="@+id/nova_name"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/field_line"
+            android:fontFamily="monospace"
+            android:hint="@string/nova_name_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:letterSpacing="0.04"
+            android:maxLength="40"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="@color/white"
+            android:textColorHint="@color/grey"
+            android:textCursorDrawable="@drawable/cursor_red"
+            android:textSize="15sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/nova_name_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/Label"
+            android:layout_marginTop="32dp"
+            android:text="@string/nova_break_label" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/nova_break_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/nova_break_hint"
+            style="@style/Label"
+            android:layout_marginTop="12dp"
+            android:textSize="10sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="32dp" />
+
+        <Button
+            android:id="@+id/nova_go"
+            style="@style/PillSolid"
+            android:text="@string/nova_start" />
+
+        <Button
+            android:id="@+id/nova_cancel"
+            style="@style/PillOutline"
+            android:layout_marginTop="10dp"
+            android:text="@string/cancel" />
+    </LinearLayout>
+</ScrollView>

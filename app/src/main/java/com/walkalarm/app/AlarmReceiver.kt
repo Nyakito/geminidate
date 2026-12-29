@@ -35,5 +35,9 @@ class SystemEventReceiver : BroadcastReceiver() {
             com.walkalarm.app.tabs.StopwatchStore(context).clear()
         }
         com.walkalarm.app.timer.TimerControl.restore(context)
+        // An app update stops NovaMode's service; bring its notification back.
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && com.walkalarm.app.nova.NovaControl.isOn(context)) {
+            runCatching { com.walkalarm.app.nova.NovaService.refresh(context) }
+        }
     }
 }

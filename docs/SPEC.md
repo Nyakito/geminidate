@@ -48,6 +48,19 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 - Start, pause, resume and cancel. While it counts down, an ongoing notification shows the time left and has a Cancel action.
 - At zero it rings at the current alarm volume, with no torch. It shows a full-screen "Time's up" screen over the lock screen, counting up the time since it finished. A **Stop** button, on screen and in the notification, ends it. No walking is needed.
 
+### NovaMode
+- A **Nova mode** switch on the Timer tab. With it on, Start opens NovaMode instead of a countdown timer:
+  - Nothing typed: it counts up from 0.
+  - A time typed: **Count up** from it, or **Count down** from it. A countdown reaching zero chimes once, turns red and keeps counting overtime ("+02:10").
+- Start first opens a short setup panel:
+  - **What is it for**, such as "Training". Earlier names, or a few ideas, are offered as chips. The name heads the Nova screen, the notification and the summary. It can be left empty.
+  - **Break length**: 5, 10, 15 or 30 min, or Untimed. The last choice is remembered.
+- A timed break **counts down** on the big digits, in grey. At zero it chimes once and posts a heads-up "Break's over · back to Training" with **Resume**. The digits then turn red and count how far over the break has run ("+00:40") until you resume. An untimed break just counts up, with no alert.
+- A full-screen **landscape** screen with huge dot-matrix digits and the system bars hidden. Tap the time, or **Break**, to pause for a break: the digits dim, and a break clock and the break count show.
+- While NovaMode is on, the **screen doesn't sleep**, even outside the app. Android ignores screen wake locks from apps in the background, so the service adds a 1x1 invisible `TYPE_APPLICATION_OVERLAY` window with `FLAG_KEEP_SCREEN_ON`. That needs **Display over other apps** (`SYSTEM_ALERT_WINDOW`): until it's allowed, the timer shows a red "Keep screen on outside the app: allow ›" link, and the screen stays on only while the Nova screen is open. Android shows its own "displaying over other apps" notice while the window is up. After an app update the service is started again if a session is running. An ongoing notification with a dot-matrix N icon shows the live count, with **Break/Resume** and **End**. Back only leaves the big screen; nothing reopens by itself, and the count goes on in the background.
+- Turning NovaMode off (End on the screen or the notification, or the Timer tab switch) shows a **summary**: total time on, focused time and breaks, start → end time, and a dot bar of the focused share. It also posts a notification, for example "Training · 1 h 20 min" with "Focused 1 h 10 min · 2 breaks, 10 min · 09:12 → 10:32". Tapping the notification opens the summary again.
+- The session survives the app closing, but not a phone restart.
+
 ### Stopwatch
 - Start, pause, resume, lap and reset. Laps are listed newest first, each with its lap time and total time.
 - It keeps counting when the app is closed or swiped from recents. A restart of the phone resets it.
@@ -148,7 +161,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 
 ## Permissions
 
-Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`; for NovaMode, `FOREGROUND_SERVICE_SPECIAL_USE` and `SYSTEM_ALERT_WINDOW`.
 
 The "Phone setup" section opens the right settings page for each of these:
 - Notifications (a runtime request on Android 13+), and full-screen alarms on Android 14+

@@ -45,6 +45,49 @@
         android:orientation="horizontal"
         android:visibility="gone" />
 
+    <!-- Shown when Nova is on but can't keep the screen awake outside the app -->
+    <TextView
+        android:id="@+id/timer_nova_overlay"
+        style="@style/Label"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:padding="6dp"
+        android:text="@string/nova_allow_overlay"
+        android:textColor="@color/red"
+        android:visibility="gone" />
+
+    <!-- Nova mode switch, and count up / down when a time is typed -->
+    <LinearLayout
+        android:id="@+id/timer_nova_row"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginBottom="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/timer_nova"
+            style="@style/NovaChip"
+            android:text="@string/nova_toggle" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/timer_nova_up"
+            style="@style/NovaChip"
+            android:layout_marginEnd="8dp"
+            android:text="@string/nova_up" />
+
+        <TextView
+            android:id="@+id/timer_nova_down"
+            style="@style/NovaChip"
+            android:text="@string/nova_down" />
+    </LinearLayout>
+
     <com.walkalarm.app.ui.KeypadView
         android:id="@+id/timer_keypad"
         android:layout_width="match_parent"
