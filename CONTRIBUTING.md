@@ -97,7 +97,7 @@ These keep the app small, private and consistent. Pull requests that break them 
 
 ## Tuning step detection
 
-All thresholds are in [`core/Tuning.kt`](app/src/main/java/com/walkalarm/app/core/Tuning.kt). While the wake alarm rings, every counted step is logged:
+All thresholds are in [`shared/…/core/Tuning.kt`](shared/src/main/java/com/walkalarm/app/core/Tuning.kt). While the wake alarm rings, every counted step is logged:
 
 ```bash
 adb logcat -s WalkAlarm

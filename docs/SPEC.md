@@ -206,7 +206,7 @@ On Linux, if `adb devices` shows `no permissions`, add a udev rule for the phone
 
 ## Tuning
 
-All distance, step and loudness values live in one place: `app/src/main/java/com/walkalarm/app/core/Tuning.kt`. Change them there, re-run the tests, and reinstall.
+All distance, step and loudness values live in one place: `shared/src/main/java/com/walkalarm/app/core/Tuning.kt`. Change them there, re-run the tests, and reinstall.
 
 While ringing, each counted step is logged. Watch it over USB with:
 
