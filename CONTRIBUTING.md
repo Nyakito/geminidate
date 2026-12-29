@@ -49,10 +49,6 @@ A debug build is signed with your own debug key, so it can't install over the re
 ```
 app/src/main/java/com/walkalarm/app/
 ├── core/            Plain Kotlin, no android.* imports, fully unit-tested
-│   ├── Tuning.kt        every step and loudness value in one place
-│   ├── StepDetector.kt  accelerometer → steps
-│   ├── Loudness.kt      volume falls while walking, rises while still
-│   ├── WalkSession.kt   steps + distance + loudness for one ring
 │   ├── AlarmDays.kt     which weekdays ring, next ring time
 │   ├── CountdownTimer.kt, Stopwatch.kt, RecentTimers.kt
 │   └── KeypadEntry.kt, TimeText.kt
@@ -63,9 +59,14 @@ app/src/main/java/com/walkalarm/app/
 ├── tabs/            Alarm, Clock, Timer, Stopwatch tabs
 └── MainActivity.kt  Tab bar and in-app panels
 
-shared/              UI kit used by both apps: DotMatrixView, DotProgressView,
-                     KeypadView, Overlay, colours, pills and text styles
-                     (Kotlin package com.walkalarm.app.ui, resources com.walkalarm.shared.R)
+shared/              Code used by both apps
+├── core/            Walking, plain Kotlin with tests (package com.walkalarm.app.core):
+│   ├── Tuning.kt        every step and loudness value in one place
+│   ├── StepDetector.kt  accelerometer → steps
+│   ├── Loudness.kt      volume falls while walking, rises while still
+│   └── WalkSession.kt   steps + distance + loudness for one ring
+└── ui/              DotMatrixView, DotProgressView, KeypadView, Overlay, plus colours,
+                     pills and text styles (resources com.walkalarm.shared.R)
 
 geminidate/          GeminiDate, the companion calendar and tasks app (docs/GEMINIDATE.md)
 ├── core/            Plain Kotlin, unit-tested: tasks and repeats, agenda, date labels
