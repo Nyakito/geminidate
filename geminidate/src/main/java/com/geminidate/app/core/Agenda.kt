@@ -16,6 +16,10 @@ data class CalEvent(
     val allDay: Boolean,
     val color: Int,
     val calendar: String,
+    /** Shown as free (availability), e.g. a reminder-style event. */
+    val free: Boolean = false,
+    /** You declined it. */
+    val declined: Boolean = false,
 )
 
 object Agenda {

@@ -14,6 +14,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.geminidate.app.MainActivity
+import com.geminidate.app.WalkClockLink
+import com.geminidate.app.core.WakeSuggest
 import com.geminidate.app.R
 import com.geminidate.app.core.Agenda
 import com.geminidate.app.core.CalEvent
@@ -71,6 +73,11 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     }
     private var observing = false
 
+    // Walk Clock's wake time for tomorrow, read off the main thread (it may start Walk Clock).
+    private var wake: WalkClockLink.Wake? = null
+    private var wakeFor: LocalDate? = null
+    private val prefs = a.getSharedPreferences("wake", android.content.Context.MODE_PRIVATE)
+
     init {
         view.findViewById<View>(R.id.day_header).setOnClickListener { Motion.tick(it); toggleMonth() }
         todayPill.setOnClickListener { Motion.tick(it); goTo(LocalDate.now()) }
@@ -100,6 +107,19 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             observing = true
         }
         invalidateEvents()
+        refreshWake()
+    }
+
+    private fun refreshWake() {
+        val tomorrow = LocalDate.now().plusDays(1)
+        io.execute {
+            val w = WalkClockLink.wakeOn(a, tomorrow)
+            main.post {
+                if (wakeFor == tomorrow && w == wake) return@post
+                wake = w; wakeFor = tomorrow
+                if (day == LocalDate.now()) render()
+            }
+        }
     }
 
     override fun onHide() {
@@ -209,6 +229,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         rows.begin()
 
         if (!PhoneCalendar.hasAccess(a)) addCalendarPrompt()
+        if (day == today) addWakeCard(today.plusDays(1))
 
         val events = eventsFor(YearMonth.from(day))?.let { Agenda.forDay(it, day, zone) } ?: emptyList()
         val tasks = TaskLogic.forDay(store.all(), day, today)
@@ -297,6 +318,70 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         v.setOnClickListener { Motion.tick(it); NotePanel.open(a, n) }
         return v
     }
+
+    /**
+     * Today's view: "Tomorrow: Standup at 9:00. Walk Clock rings at 8:00." with
+     * Wake at 7:30 / Not now, or the one-off already set, with Undo.
+     */
+    private fun addWakeCard(tomorrow: LocalDate) {
+        val w = wake?.takeIf { wakeFor == tomorrow } ?: return
+        val is24 = DateFormat.is24HourFormat(a)
+        val d = a.resources.displayMetrics.density
+        fun clock(t: java.time.LocalTime) = DayText.clockLabel(t.hour, t.minute, is24)
+        val box = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, (24 * d).toInt())
+        }
+        box.addView(label(a.getString(R.string.wake_heading), top = 0))
+        if (w.isOnce && w.ringsAt != null) {
+            box.addView(TextView(a, null, 0, SharedR.style.Body).apply { text = a.getString(R.string.wake_set_line, clock(w.ringsAt)) })
+            box.addView(pill(a.getString(R.string.wake_undo), solid = false) {
+                io.execute { WalkClockLink.clearWakeOnce(a); main.post { refreshWake() } }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (52 * d).toInt()).apply { topMargin = (12 * d).toInt() })
+            list.addView(box)
+            return
+        }
+        if (prefs.getLong("dismissed", -1) == tomorrow.toEpochDay()) return
+        val lead = prefs.getInt("lead", WakeSuggest.DEFAULT_LEAD_MINUTES)
+        val events = eventsFor(YearMonth.from(tomorrow)) ?: return
+        val s = WakeSuggest.suggest(tomorrow, events, zone, w.enabled, w.ringsAt, lead) ?: return
+        box.addView(TextView(a, null, 0, SharedR.style.Body).apply {
+            text = if (s.ringsAt != null) a.getString(R.string.wake_text, s.event.title, clock(s.eventAt), clock(s.ringsAt))
+            else a.getString(R.string.wake_text_off, s.event.title, clock(s.eventAt))
+        })
+        box.addView(TextView(a, null, 0, SharedR.style.Label).apply {
+            text = a.getString(R.string.wake_lead, DayText.duration(lead))
+            minHeight = (40 * d).toInt()
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setOnClickListener {
+                Motion.tick(it)
+                val next = WakeSuggest.LEADS[(WakeSuggest.LEADS.indexOf(lead) + 1) % WakeSuggest.LEADS.size]
+                prefs.edit().putInt("lead", next).apply()
+                render()
+            }
+        })
+        val full = { top: Int -> LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (52 * d).toInt()).apply { topMargin = (top * d).toInt() } }
+        box.addView(pill(a.getString(R.string.wake_set, clock(s.wakeAt)), solid = true) {
+            io.execute {
+                WalkClockLink.setWakeOnce(a, tomorrow, s.wakeAt)
+                main.post { refreshWake() }
+            }
+        }, full(4))
+        box.addView(pill(a.getString(R.string.wake_not_now), solid = false) {
+            prefs.edit().putLong("dismissed", tomorrow.toEpochDay()).apply()
+            render()
+        }, full(8))
+        list.addView(box)
+    }
+
+    private fun pill(text: String, solid: Boolean, onTap: () -> Unit): Button =
+        Button(a, null, 0, if (solid) SharedR.style.PillSolid else SharedR.style.PillOutline).apply {
+            this.text = text
+            maxLines = 1
+            minHeight = 0; minimumHeight = 0
+            Motion.pressable(this)
+            setOnClickListener { Motion.tick(it); onTap() }
+        }
 
     private fun label(text: String, top: Int): TextView =
         TextView(a, null, 0, SharedR.style.Label).apply {

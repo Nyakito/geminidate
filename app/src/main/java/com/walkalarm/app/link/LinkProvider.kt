@@ -1,0 +1,65 @@
+package com.walkalarm.app.link
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import com.walkalarm.app.AlarmScheduler
+import com.walkalarm.app.AlarmStore
+import com.walkalarm.app.core.Link
+import com.walkalarm.app.core.WakeOnce
+import com.walkalarm.app.core.WakePlan
+import java.time.LocalDate
+
+/**
+ * GeminiDate asks here when Walk Clock rings on a date, and sets a one-off
+ * wake time for one date. Only callers holding the shared signature
+ * permission get through; there are no tables, only [call].
+ */
+class LinkProvider : ContentProvider() {
+
+    override fun onCreate(): Boolean = true
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        val c = context ?: return null
+        if (c.checkCallingPermission(Link.PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException("needs ${Link.PERMISSION}")
+        }
+        val store = AlarmStore(c)
+        return when (method) {
+            Link.METHOD_RINGS_ON -> {
+                val date = LocalDate.ofEpochDay(extras?.getLong(Link.EXTRA_DAY) ?: return null)
+                val once = store.wakeOnce
+                val t = WakePlan.ringsOn(date, store.enabled, store.hour, store.minute, store.days, once)
+                Bundle().apply {
+                    putBoolean(Link.KEY_ENABLED, store.enabled)
+                    putInt(Link.KEY_MINUTE_OF_DAY, t?.let { it.hour * 60 + it.minute } ?: -1)
+                    putBoolean(Link.KEY_IS_ONCE, once?.date == date)
+                }
+            }
+            Link.METHOD_SET_WAKE_ONCE -> {
+                val e = extras ?: return null
+                val hour = e.getInt(Link.EXTRA_HOUR, -1)
+                val minute = e.getInt(Link.EXTRA_MINUTE, -1)
+                require(hour in 0..23 && minute in 0..59) { "bad time" }
+                store.wakeOnce = WakeOnce(LocalDate.ofEpochDay(e.getLong(Link.EXTRA_DAY)), hour, minute)
+                next(AlarmScheduler.scheduleDaily(c))
+            }
+            Link.METHOD_CLEAR_WAKE_ONCE -> {
+                store.wakeOnce = null
+                next(AlarmScheduler.scheduleDaily(c))
+            }
+            else -> null
+        }
+    }
+
+    private fun next(at: Long?) = Bundle().apply { putLong(Link.KEY_NEXT, at ?: -1L) }
+
+    override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?): Int = 0
+    override fun update(uri: Uri, values: ContentValues?, s: String?, a: Array<out String>?): Int = 0
+}

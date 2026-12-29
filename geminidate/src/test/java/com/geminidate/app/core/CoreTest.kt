@@ -102,6 +102,12 @@ class DayTextTest {
         assertEquals("8 AUG 2027", DayText.due(LocalDate.of(2027, 8, 8), today))
         assertEquals("", DayText.due(null, today))
     }
+
+    @Test fun durations() {
+        assertEquals("45 min", DayText.duration(45))
+        assertEquals("1 h", DayText.duration(60))
+        assertEquals("1 h 30 min", DayText.duration(90))
+    }
 }
 
 class AgendaTest {

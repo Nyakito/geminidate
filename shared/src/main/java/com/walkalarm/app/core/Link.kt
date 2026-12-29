@@ -14,6 +14,27 @@ object Link {
     const val ACTION_FOCUS = "com.walkalarm.app.action.FOCUS"
     const val EXTRA_NAME = "name"
 
+    /**
+     * Walk Clock's provider, for GeminiDate's wake-time suggestion. Methods go
+     * through ContentResolver.call(); each checks [PERMISSION] itself.
+     */
+    const val AUTHORITY = "com.walkalarm.app.link"
+    /** Extras [EXTRA_DAY] (epoch day). Returns [KEY_ENABLED] and [KEY_MINUTE_OF_DAY] (-1 if it doesn't ring that day). */
+    const val METHOD_RINGS_ON = "ringsOn"
+    /** Extras [EXTRA_DAY], [EXTRA_HOUR], [EXTRA_MINUTE]: ring at that time on that date only. Returns [KEY_NEXT]. */
+    const val METHOD_SET_WAKE_ONCE = "setWakeOnce"
+    /** Drops the one-off; the daily alarm is untouched. Returns [KEY_NEXT]. */
+    const val METHOD_CLEAR_WAKE_ONCE = "clearWakeOnce"
+    const val EXTRA_DAY = "day"
+    const val EXTRA_HOUR = "hour"
+    const val EXTRA_MINUTE = "minute"
+    const val KEY_ENABLED = "enabled"
+    const val KEY_MINUTE_OF_DAY = "minuteOfDay"
+    /** Set when the time on that date is a one-off rather than the daily alarm. */
+    const val KEY_IS_ONCE = "isOnce"
+    /** Next ring in epoch ms, or -1. */
+    const val KEY_NEXT = "next"
+
     /** Longest name passed to NovaMode; it heads the Nova screen and the notification. */
     const val MAX_NAME = 40
 

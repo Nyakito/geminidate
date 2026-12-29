@@ -25,6 +25,36 @@ object WalkClockLink {
     fun canFocus(c: Context): Boolean =
         granted(c) && c.packageManager.resolveActivity(focusIntent(""), 0) != null
 
+    /** When Walk Clock rings on a date: [ringsAt] null if it doesn't. [isOnce] if that's a one-off from here. */
+    data class Wake(val enabled: Boolean, val ringsAt: java.time.LocalTime?, val isOnce: Boolean)
+
+    private val linkUri: android.net.Uri = android.net.Uri.parse("content://${Link.AUTHORITY}")
+
+    private fun call(c: Context, method: String, extras: android.os.Bundle): android.os.Bundle? {
+        if (!granted(c)) return null
+        return try {
+            c.contentResolver.call(linkUri, method, null, extras)
+        } catch (e: Exception) {
+            // Not installed, too old to have the provider, or not signed with the same key.
+            Log.w("GeminiDate", "Walk Clock link: $method failed", e); null
+        }
+    }
+
+    /** Off the main thread: it can start Walk Clock's process. Null if Walk Clock can't answer. */
+    fun wakeOn(c: Context, date: java.time.LocalDate): Wake? {
+        val b = call(c, Link.METHOD_RINGS_ON, android.os.Bundle().apply { putLong(Link.EXTRA_DAY, date.toEpochDay()) }) ?: return null
+        val m = b.getInt(Link.KEY_MINUTE_OF_DAY, -1)
+        return Wake(b.getBoolean(Link.KEY_ENABLED), if (m >= 0) java.time.LocalTime.of(m / 60, m % 60) else null, b.getBoolean(Link.KEY_IS_ONCE))
+    }
+
+    /** Walk Clock rings at [time] on [date] only; its daily alarm is untouched. */
+    fun setWakeOnce(c: Context, date: java.time.LocalDate, time: java.time.LocalTime): Boolean =
+        call(c, Link.METHOD_SET_WAKE_ONCE, android.os.Bundle().apply {
+            putLong(Link.EXTRA_DAY, date.toEpochDay()); putInt(Link.EXTRA_HOUR, time.hour); putInt(Link.EXTRA_MINUTE, time.minute)
+        }) != null
+
+    fun clearWakeOnce(c: Context): Boolean = call(c, Link.METHOD_CLEAR_WAKE_ONCE, android.os.Bundle()) != null
+
     /** Opens NovaMode's setup in Walk Clock, named after [title]. */
     fun focus(a: Activity, title: String): Boolean = try {
         a.startActivity(focusIntent(title))

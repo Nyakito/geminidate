@@ -101,6 +101,14 @@
             </intent-filter>
         </activity>
 
+        <!-- GeminiDate: when Walk Clock rings, and one-off wake times. -->
+        <provider
+            android:name=".link.LinkProvider"
+            android:authorities="com.walkalarm.app.link"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="com.walkalarm.permission.LINK" />
+
         <!-- NovaMode in Control Centre. -->
         <service
             android:name=".nova.NovaTile"

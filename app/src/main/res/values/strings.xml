@@ -174,4 +174,8 @@
         <item quantity="other">%1$d breaks, %2$s</item>
     </plurals>
     <string name="since_finished">Since it finished</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <!-- e.g. "Tomorrow only: 07:30, from GeminiDate · tap to cancel" -->
+    <string name="wake_once_line">%1$s only: %2$s, from GeminiDate · tap to cancel</string>
 </resources>

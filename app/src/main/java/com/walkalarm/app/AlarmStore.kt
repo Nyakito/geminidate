@@ -40,6 +40,22 @@ class AlarmStore(context: Context) {
         get() = prefs.getBoolean(KEY_RINGING, false)
         set(v) = prefs.edit().putBoolean(KEY_RINGING, v).commit().let { }
 
+    /** A wake time for one date only, set from GeminiDate; null if none. */
+    var wakeOnce: com.walkalarm.app.core.WakeOnce?
+        get() {
+            val day = prefs.getLong(KEY_ONCE_DAY, -1)
+            if (day < 0) return null
+            return com.walkalarm.app.core.WakeOnce(
+                java.time.LocalDate.ofEpochDay(day), prefs.getInt(KEY_ONCE_HOUR, 7), prefs.getInt(KEY_ONCE_MINUTE, 0),
+            )
+        }
+        set(v) {
+            prefs.edit().apply {
+                if (v == null) remove(KEY_ONCE_DAY).remove(KEY_ONCE_HOUR).remove(KEY_ONCE_MINUTE)
+                else putLong(KEY_ONCE_DAY, v.date.toEpochDay()).putInt(KEY_ONCE_HOUR, v.hour).putInt(KEY_ONCE_MINUTE, v.minute)
+            }.commit()
+        }
+
     /** Xiaomi pages can't be checked, so they count as done once opened. */
     var autostartOpened: Boolean
         get() = prefs.getBoolean(KEY_AUTOSTART, false)
@@ -58,5 +74,8 @@ class AlarmStore(context: Context) {
         const val KEY_ENABLED = "enabled"
         const val KEY_SAVED_VOLUME = "saved_volume"
         const val KEY_RINGING = "ringing"
+        const val KEY_ONCE_DAY = "once_day"
+        const val KEY_ONCE_HOUR = "once_hour"
+        const val KEY_ONCE_MINUTE = "once_minute"
     }
 }

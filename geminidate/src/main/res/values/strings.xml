@@ -122,4 +122,12 @@
     <string name="err_time">That isn\'t a time</string>
     <string name="err_time_passed">That time has passed. Pick a later time or day.</string>
     <string name="notifications_off">Notifications are off, so reminders can\'t ring. Turn on ›</string>
+    <string name="wake_heading">Tomorrow · Walk Clock</string>
+    <string name="wake_text">%1$s at %2$s. Walk Clock rings at %3$s.</string>
+    <string name="wake_text_off">%1$s at %2$s. Walk Clock doesn\'t ring tomorrow.</string>
+    <string name="wake_lead">Wake %1$s before ›</string>
+    <string name="wake_set">Wake at %1$s</string>
+    <string name="wake_not_now">Not now</string>
+    <string name="wake_set_line">Walk Clock rings at %1$s tomorrow, that day only.</string>
+    <string name="wake_undo">Undo</string>
 </resources>

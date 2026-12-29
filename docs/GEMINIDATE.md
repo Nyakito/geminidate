@@ -126,7 +126,12 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
 ## With Walk Clock (Phase 3)
 - **The link:** both apps declare the permission `com.walkalarm.permission.LINK` with `protectionLevel="signature"`, so either can be installed first. Only apps signed with the same key get it. Each app lists the other in `<queries>`. Every feature checks that the other app is installed, new enough to have the entry point, and holds the permission. Otherwise it isn't offered, and GeminiDate keeps its own paths. The constants live in `shared` (`Link`).
 - **Focus on a task (built):** long-press a task that isn't done. Walk Clock opens NovaMode's setup with the task's title as the name (cut to 40 characters). It goes through Walk Clock's `FocusLinkActivity`, which is exported, protected by the link permission and shows nothing itself. Tested on the phone with Walk Clock not running. Without Walk Clock, long-press does nothing.
-- Wake time from your calendar: "First event 9:00. Set Walk Clock to 7:30?"
+- **Wake time from your calendar (built):** today's Day view shows a card for tomorrow, for example "Standup at 7:00. Walk Clock rings at 8:00." with **Wake at 5:30** and **Not now**.
+  - The rule is in `core/WakeSuggest` and has tests. It takes tomorrow's earliest timed event, skipping all-day events, events shown as free and declined ones. The wake time is a lead time before it (1 h, 1 h 30 or 2 h; tap the line to change it; 1 h 30 by default), rounded down to 5 minutes.
+  - It's only offered if Walk Clock's alarm is on and doesn't already ring by then tomorrow. It's never offered to make you wake later, or if the wake time would fall the day before.
+  - Accepting sets a **one-off for tomorrow only** in Walk Clock. The daily alarm's time and days don't change. The card then says "Walk Clock rings at 5:30 tomorrow, that day only." with **Undo**. Not now hides the card for that date.
+  - GeminiDate asks Walk Clock through its provider (`content://com.walkalarm.app.link`, methods `ringsOn`, `setWakeOnce` and `clearWakeOnce` via `ContentResolver.call`), off the main thread. Each method checks the link permission itself, because `call()` isn't covered by the provider's manifest permission. adb's shell is refused.
+  - Tested on the phone with Walk Clock not running, using a temporary phone-only calendar that has since been deleted. HyperOS started Walk Clock for the provider call. Set, Undo and Not now all worked, and the system's next alarm clock moved to 05:30 and back to 06:00.
 - The morning brief opens after the walk-to-dismiss.
 - Walk reminders ring through Walk Clock's walking screen.
 - Stopwatch time is saved to tasks.

@@ -52,4 +52,15 @@ object DayText {
     /** Time with AM/PM in 12-hour mode, for labels: "9:30 PM", "21:30". */
     fun clockLabel(hour: Int, minute: Int, is24: Boolean): String =
         if (is24) clock(hour, minute, true) else clock(hour, minute, false) + if (hour < 12) " AM" else " PM"
+
+    /** "45 min", "1 h", "1 h 30 min". */
+    fun duration(minutes: Int): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h > 0 && m > 0 -> "$h h $m min"
+            h > 0 -> "$h h"
+            else -> "$m min"
+        }
+    }
 }

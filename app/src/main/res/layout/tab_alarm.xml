@@ -70,6 +70,18 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="20dp" />
 
+        <!-- A one-off wake time from GeminiDate; tap to cancel it. -->
+        <TextView
+            android:id="@+id/wake_once"
+            style="@style/Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:visibility="gone" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

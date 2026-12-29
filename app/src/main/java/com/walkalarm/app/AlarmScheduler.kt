@@ -28,12 +28,23 @@ object AlarmScheduler {
             hour, minute, days,
         )?.toInstant()?.toEpochMilli()
 
-    /** Schedules (or cancels) the daily alarm from stored settings. Returns the trigger time or null. */
-    fun scheduleDaily(context: Context): Long? {
+    /**
+     * The next ring from stored settings: the daily alarm, or a one-off from
+     * GeminiDate on its date. Drops a one-off once its day is over.
+     */
+    fun nextRing(context: Context, now: Long = System.currentTimeMillis()): Long? {
         val store = AlarmStore(context)
+        val zNow = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
+        val once = store.wakeOnce?.let { if (com.walkalarm.app.core.WakePlan.isOver(it, zNow.toLocalDate())) { store.wakeOnce = null; null } else it }
+        return com.walkalarm.app.core.WakePlan.next(zNow, store.enabled, store.hour, store.minute, store.days, once)
+            ?.toInstant()?.toEpochMilli()
+    }
+
+    /** Schedules (or cancels) the wake alarm from stored settings. Returns the trigger time or null. */
+    fun scheduleDaily(context: Context): Long? {
         val am = context.getSystemService(AlarmManager::class.java)
         val op = firePendingIntent(context, ACTION_DAILY, REQ_DAILY)
-        val at = if (store.enabled) nextTrigger(store.hour, store.minute, store.days) else null
+        val at = nextRing(context)
         if (at == null) {
             am.cancel(op)
             return null

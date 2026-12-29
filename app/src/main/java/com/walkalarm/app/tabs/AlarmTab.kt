@@ -37,6 +37,7 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val timeView: DotMatrixView = view.findViewById(R.id.time)
     private val amPm: DotMatrixView = view.findViewById(R.id.am_pm)
     private val untilView: TextView = view.findViewById(R.id.until)
+    private val onceView: TextView = view.findViewById(R.id.wake_once)
     private val daysSummary: DotMatrixView = view.findViewById(R.id.days_summary)
     private val dailySwitch: Switch = view.findViewById(R.id.daily)
     private val testNote: View = view.findViewById(R.id.test_note)
@@ -59,6 +60,13 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     }
 
     init {
+        onceView.setOnClickListener {
+            // Cancel the one-off from GeminiDate; the daily alarm is untouched.
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            store.wakeOnce = null
+            AlarmScheduler.scheduleDaily(a)
+            updateUntil()
+        }
         view.findViewById<DotMatrixView>(R.id.heading).text = a.getString(R.string.tab_alarm)
         view.findViewById<View>(R.id.time_box).setOnClickListener { openSetTime() }
 
@@ -241,12 +249,24 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         )
     }
 
+    /** "07:30", or "7:30 AM" when the phone uses 12-hour time. */
+    private fun clockText(h: Int, m: Int): String =
+        if (android.text.format.DateFormat.is24HourFormat(a)) String.format(Locale.US, "%02d:%02d", h, m)
+        else String.format(Locale.US, "%d:%02d %s", if (h % 12 == 0) 12 else h % 12, m, if (h < 12) "AM" else "PM")
+
     private fun updateUntil() {
-        if (!store.enabled) {
-            untilView.setText(R.string.alarm_off)
-            return
+        val once = store.wakeOnce
+        onceView.visibility = if (once != null) View.VISIBLE else View.GONE
+        if (once != null) {
+            val today = java.time.LocalDate.now()
+            val day = when (once.date) {
+                today -> a.getString(R.string.today)
+                today.plusDays(1) -> a.getString(R.string.tomorrow)
+                else -> once.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            }
+            onceView.text = a.getString(R.string.wake_once_line, day, clockText(once.hour, once.minute))
         }
-        val next = AlarmScheduler.nextTrigger(store.hour, store.minute, store.days)
+        val next = AlarmScheduler.nextRing(a)
         if (next == null) {
             untilView.setText(R.string.alarm_off)
             return

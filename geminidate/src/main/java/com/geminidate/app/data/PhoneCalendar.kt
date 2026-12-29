@@ -27,6 +27,8 @@ object PhoneCalendar {
         CalendarContract.Instances.ALL_DAY,
         CalendarContract.Instances.DISPLAY_COLOR,
         CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
+        CalendarContract.Instances.AVAILABILITY,
+        CalendarContract.Instances.SELF_ATTENDEE_STATUS,
     )
 
     /**
@@ -59,6 +61,8 @@ object PhoneCalendar {
                             allDay = c.getInt(4) != 0,
                             color = c.getInt(5),
                             calendar = c.getString(6) ?: "",
+                            free = c.getInt(7) == CalendarContract.Events.AVAILABILITY_FREE,
+                            declined = c.getInt(8) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED,
                         )
                     )
                 }
