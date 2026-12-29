@@ -18,7 +18,13 @@ import com.geminidate.app.R
 import com.geminidate.app.core.Agenda
 import com.geminidate.app.core.CalEvent
 import com.geminidate.app.core.DayText
+import com.geminidate.app.core.Note
+import com.geminidate.app.core.NoteLogic
+import com.geminidate.app.core.Reminder
+import com.geminidate.app.core.ReminderLogic
 import com.geminidate.app.core.TaskLogic
+import com.geminidate.app.reminders.Notifier
+import com.geminidate.app.reminders.ReminderStore
 import com.geminidate.app.data.PhoneCalendar
 import com.geminidate.app.data.TaskStore
 import com.geminidate.app.ui.MonthGridView
@@ -72,6 +78,10 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         view.findViewById<Button>(R.id.day_add).apply {
             Motion.pressable(this)
             setOnClickListener { TaskPanel.open(a, null, day) }
+        }
+        view.findViewById<Button>(R.id.day_note).apply {
+            Motion.pressable(this)
+            setOnClickListener { Motion.tick(it); NotePanel.open(a, null, day = day) }
         }
         view.findViewById<View>(R.id.month_prev).setOnClickListener { Motion.tick(it); showMonth(grid.month.minusMonths(1)) }
         view.findViewById<View>(R.id.month_next).setOnClickListener { Motion.tick(it); showMonth(grid.month.plusMonths(1)) }
@@ -202,13 +212,27 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
         val events = eventsFor(YearMonth.from(day))?.let { Agenda.forDay(it, day, zone) } ?: emptyList()
         val tasks = TaskLogic.forDay(store.all(), day, today)
+        val reminders = ReminderLogic.forDay(ReminderStore.get(a).all(), day)
+        // A reminder made for a task shows as the time on the task's row, not twice.
+        rows.reminderTimes = reminders.filter { it.taskId != null }.associate { it.taskId!! to it.time }
+        val ownReminders = reminders.filter { it.taskId == null || tasks.none { t -> t.id == it.taskId } }
+        val note = store.noteForDay(day)
 
         events.forEach { list.addView(eventRow(it)) }
         if (tasks.isNotEmpty()) {
             if (events.isNotEmpty()) list.addView(label(a.getString(R.string.tab_tasks), top = 24))
             tasks.forEach { list.addView(rows.row(list, it, today, showDue = it.due != day)) }
         }
-        if (events.isEmpty() && tasks.isEmpty() && PhoneCalendar.hasAccess(a)) {
+        if (ownReminders.isNotEmpty()) {
+            list.addView(label(a.getString(R.string.heading_reminders), top = 24))
+            ownReminders.forEach { list.addView(reminderRow(it)) }
+        }
+        if (note != null) {
+            list.addView(label(a.getString(R.string.day_note_label), top = 24))
+            list.addView(noteRow(note))
+        }
+        view.findViewById<Button>(R.id.day_note).setText(if (note != null) R.string.day_note_open else R.string.day_note_add)
+        if (events.isEmpty() && tasks.isEmpty() && ownReminders.isEmpty() && note == null && PhoneCalendar.hasAccess(a)) {
             list.addView(label(a.getString(R.string.nothing_planned), top = 32))
         }
     }
@@ -244,6 +268,33 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                 // No calendar app to open it in; the row already shows everything we have.
             }
         }
+        return v
+    }
+
+    private fun reminderRow(r: Reminder): View {
+        val v = LayoutInflater.from(a).inflate(R.layout.row_reminder, list, false)
+        v.findViewById<DotMatrixView>(R.id.rem_time).text =
+            DayText.clock(r.time.hour, r.time.minute, DateFormat.is24HourFormat(a))
+        v.findViewById<TextView>(R.id.rem_title).text = r.title
+        v.findViewById<TextView>(R.id.rem_meta).text = buildList {
+            add(Notifier.nameFor(a, r.category))
+            if (r.walk) add(a.getString(R.string.walk_meta, ReminderLogic.WALK_METRES.toInt()))
+        }.joinToString(" · ").uppercase()
+        Motion.pressable(v)
+        v.setOnClickListener { Motion.tick(it); ReminderPanel.open(a, r) }
+        return v
+    }
+
+    private fun noteRow(n: Note): View {
+        val v = LayoutInflater.from(a).inflate(R.layout.row_note, list, false)
+        v.findViewById<TextView>(R.id.note_title).text = NoteLogic.title(n)
+        v.findViewById<TextView>(R.id.note_preview).apply {
+            text = NoteLogic.preview(n)
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        }
+        v.findViewById<TextView>(R.id.note_meta).visibility = View.GONE
+        Motion.pressable(v)
+        v.setOnClickListener { Motion.tick(it); NotePanel.open(a, n) }
         return v
     }
 

@@ -133,6 +133,12 @@
             android:text="@string/save" />
 
         <Button
+            android:id="@+id/task_note"
+            style="@style/PillOutline"
+            android:text="@string/task_note_add"
+            android:visibility="gone" />
+
+        <Button
             android:id="@+id/task_reopen"
             style="@style/PillOutline"
             android:text="@string/reopen"

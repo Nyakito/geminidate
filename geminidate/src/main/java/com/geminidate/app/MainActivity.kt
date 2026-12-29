@@ -17,6 +17,7 @@ import android.window.OnBackInvokedDispatcher
 import com.geminidate.app.reminders.Notifier
 import com.geminidate.app.reminders.ReminderScheduler
 import com.geminidate.app.tabs.DayTab
+import com.geminidate.app.tabs.NotesTab
 import com.geminidate.app.tabs.RemindersTab
 import com.geminidate.app.tabs.Tab
 import com.geminidate.app.tabs.TasksTab
@@ -31,6 +32,7 @@ class MainActivity : Activity() {
         const val TAB_DAY = 0
         const val TAB_TASKS = 1
         const val TAB_REMINDERS = 2
+        const val TAB_NOTES = 3
         const val EXTRA_TAB = "tab"
         private const val KEY_TAB = "tab"
         private const val REQ_CALENDAR = 10
@@ -55,7 +57,7 @@ class MainActivity : Activity() {
 
         val content = findViewById<FrameLayout>(R.id.content)
         dayTab = DayTab(this, content)
-        tabs = listOf(dayTab, TasksTab(this, content), RemindersTab(this, content))
+        tabs = listOf(dayTab, TasksTab(this, content), RemindersTab(this, content), NotesTab(this, content))
         for (t in tabs) {
             t.view.visibility = View.GONE
             content.addView(t.view)
@@ -121,9 +123,9 @@ class MainActivity : Activity() {
         return v
     }
 
-    /** Slides the open panel away and refreshes the visible tab. */
-    fun closePanel() {
-        val v = panel ?: return overlay.hide()
+    /** Slides the open panel away and refreshes the visible tab; [then] runs once it's gone. */
+    fun closePanel(then: (() -> Unit)? = null) {
+        val v = panel ?: run { overlay.hide(); then?.invoke(); return }
         panel = null
         currentFocus?.let { f ->
             getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(f.windowToken, 0)
@@ -131,6 +133,7 @@ class MainActivity : Activity() {
         Motion.exitPanel(v) {
             overlay.hide()
             tabs[current].onShow()
+            then?.invoke()
         }
     }
 
@@ -161,7 +164,7 @@ class MainActivity : Activity() {
     private fun buildTabBar() {
         val bar = findViewById<LinearLayout>(R.id.tabbar)
         val d = resources.displayMetrics.density
-        val names = listOf(R.string.tab_day, R.string.tab_tasks, R.string.tab_reminders)
+        val names = listOf(R.string.tab_day, R.string.tab_tasks, R.string.tab_reminders, R.string.tab_notes)
         for ((i, name) in names.withIndex()) {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL

@@ -5,14 +5,20 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.geminidate.app.core.Note
+import com.geminidate.app.core.NoteLogic
 import com.geminidate.app.core.Repeat
 import com.geminidate.app.core.Task
 import com.geminidate.app.core.TaskLogic
 import java.time.LocalDate
 
-/** Tasks in SQLite. Small enough to read whole on the main thread. */
+/**
+ * Tasks and notes in SQLite. Small enough to read whole on the main thread.
+ *
+ * Versions: 1 tasks; 2 adds notes.
+ */
 class TaskStore private constructor(context: Context) :
-    SQLiteOpenHelper(context, "geminidate.db", null, 1) {
+    SQLiteOpenHelper(context, "geminidate.db", null, 2) {
 
     companion object {
         @Volatile private var instance: TaskStore? = null
@@ -35,9 +41,79 @@ class TaskStore private constructor(context: Context) :
             )"""
         )
         db.execSQL("CREATE INDEX tasks_due ON tasks(due)")
+        createNotes(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Each step brings one version up to the next; tasks are never touched.
+        if (oldVersion < 2) createNotes(db)
+    }
+
+    private fun createNotes(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                body TEXT NOT NULL,
+                day INTEGER,
+                task_id INTEGER,
+                updated INTEGER NOT NULL,
+                created INTEGER NOT NULL
+            )"""
+        )
+        db.execSQL("CREATE UNIQUE INDEX notes_day ON notes(day) WHERE day IS NOT NULL")
+    }
+
+    // ---------------------------------------------------------------- notes
+
+    fun notes(): List<Note> = readableDatabase.query("notes", null, null, null, null, null, null).use { c ->
+        val out = ArrayList<Note>(c.count)
+        while (c.moveToNext()) out.add(c.toNote())
+        out
+    }
+
+    fun noteById(id: Long): Note? = noteWhere("id=?", id.toString())
+    fun noteForDay(d: LocalDate): Note? = noteWhere("day=?", d.toEpochDay().toString())
+    fun noteForTask(taskId: Long): Note? = noteWhere("task_id=?", taskId.toString())
+
+    private fun noteWhere(where: String, arg: String): Note? =
+        readableDatabase.query("notes", null, where, arrayOf(arg), null, null, null).use { c ->
+            if (c.moveToFirst()) c.toNote() else null
+        }
+
+    /** Saves [n]; an emptied note is deleted instead. Returns its id, or 0 if deleted. */
+    fun saveNote(n: Note): Long {
+        if (NoteLogic.isEmpty(n.body)) {
+            if (n.id != 0L) deleteNote(n.id)
+            return 0
+        }
+        val now = System.currentTimeMillis()
+        val v = ContentValues().apply {
+            put("body", n.body)
+            if (n.day != null) put("day", n.day.toEpochDay()) else putNull("day")
+            if (n.taskId != null) put("task_id", n.taskId) else putNull("task_id")
+            put("updated", now)
+            put("created", if (n.created != 0L) n.created else now)
+        }
+        return if (n.id == 0L) writableDatabase.insert("notes", null, v)
+        else { writableDatabase.update("notes", v, "id=?", arrayOf(n.id.toString())); n.id }
+    }
+
+    fun deleteNote(id: Long) { writableDatabase.delete("notes", "id=?", arrayOf(id.toString())) }
+
+    private fun Cursor.toNote(): Note {
+        val day = getColumnIndexOrThrow("day")
+        val task = getColumnIndexOrThrow("task_id")
+        return Note(
+            id = getLong(getColumnIndexOrThrow("id")),
+            body = getString(getColumnIndexOrThrow("body")),
+            day = if (isNull(day)) null else LocalDate.ofEpochDay(getLong(day)),
+            taskId = if (isNull(task)) null else getLong(task),
+            updated = getLong(getColumnIndexOrThrow("updated")),
+            created = getLong(getColumnIndexOrThrow("created")),
+        )
+    }
+
+    // ---------------------------------------------------------------- tasks
 
     fun all(): List<Task> = readableDatabase.query("tasks", null, null, null, null, null, null).use { c ->
         val out = ArrayList<Task>(c.count)
@@ -69,14 +145,20 @@ class TaskStore private constructor(context: Context) :
     }
 
     /** Ticks a task; a repeating one gets its next occurrence, in one transaction. */
-    fun complete(t: Task) {
+    /** Ticks [t]. Returns the id of the next occurrence for a repeating task, else null. */
+    fun complete(t: Task): Long? {
         val (done, next) = TaskLogic.complete(t, System.currentTimeMillis())
         val db = writableDatabase
         db.beginTransaction()
         try {
             save(done)
-            next?.let { save(it) }
+            val nextId = next?.let { save(it) }
+            // The task's note follows it to the next occurrence.
+            if (nextId != null) {
+                db.execSQL("UPDATE notes SET task_id=? WHERE task_id=?", arrayOf<Any>(nextId, t.id))
+            }
             db.setTransactionSuccessful()
+            return nextId
         } finally {
             db.endTransaction()
         }
@@ -84,7 +166,11 @@ class TaskStore private constructor(context: Context) :
 
     fun reopen(t: Task) { save(t.copy(doneAt = null)) }
 
-    fun delete(id: Long) { writableDatabase.delete("tasks", "id=?", arrayOf(id.toString())) }
+    /** Deletes the task and its note. */
+    fun delete(id: Long) {
+        writableDatabase.delete("tasks", "id=?", arrayOf(id.toString()))
+        writableDatabase.delete("notes", "task_id=?", arrayOf(id.toString()))
+    }
 
     fun clearDone() { writableDatabase.delete("tasks", "done_at IS NOT NULL", null) }
 

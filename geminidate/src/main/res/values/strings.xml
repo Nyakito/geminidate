@@ -70,6 +70,25 @@
     <string name="walk_metres_walked">Metres walked</string>
     <string name="cd_walk_metres_left">%1$.0f metres left</string>
     <string name="heading_reminders">Reminders</string>
+    <!-- Notes -->
+    <string name="tab_notes">Notes</string>
+    <string name="heading_notes">Notes</string>
+    <string name="heading_note">Note</string>
+    <string name="add_note">+ Note</string>
+    <string name="note_hint">Write anything. The first line is its title.</string>
+    <string name="note_for_day">Note for %1$s</string>
+    <string name="note_for_task">Note for %1$s</string>
+    <string name="notes_search_hint">Search notes</string>
+    <string name="no_notes">No notes yet</string>
+    <string name="no_notes_found">No notes match</string>
+    <string name="note_meta_day">Day note · %1$s</string>
+    <string name="note_meta_task">Task · %1$s</string>
+    <string name="note_meta_edited">Edited %1$s</string>
+    <string name="day_note_label">Note</string>
+    <string name="day_note_add">+ Note</string>
+    <string name="day_note_open">Day note</string>
+    <string name="task_note_add">+ Note</string>
+    <string name="task_note_open">Open note</string>
     <string name="heading_reminder">Reminder</string>
     <string name="heading_new_reminder">New reminder</string>
     <string name="add_reminder">+ Reminder</string>

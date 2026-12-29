@@ -56,7 +56,21 @@ object Reminders {
         // Tasks live in normal storage, which can't be opened before the first unlock.
         if (!c.getSystemService(UserManager::class.java).isUserUnlocked) return
         val tasks = TaskStore.get(c)
-        tasks.byId(taskId)?.let { if (!it.isDone) tasks.complete(it) }
+        tasks.byId(taskId)?.let { if (!it.isDone) onTaskCompleted(c, taskId, tasks.complete(it)) }
+    }
+
+    /**
+     * A task was ticked. Its one-off reminder is no longer needed; a repeating
+     * one follows the task to its next occurrence ([nextTaskId]).
+     */
+    fun onTaskCompleted(c: Context, taskId: Long, nextTaskId: Long?) {
+        val store = ReminderStore.get(c)
+        for (r in forTask(c, taskId)) {
+            when {
+                r.repeat != Repeat.NONE && nextTaskId != null -> store.save(r.copy(taskId = nextTaskId))
+                r.repeat == Repeat.NONE -> delete(c, r.id)
+            }
+        }
     }
 
     fun snooze(c: Context, id: Long) {

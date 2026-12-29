@@ -128,11 +128,28 @@
     </ScrollView>
     </com.geminidate.app.ui.SwipeFrame>
 
-    <Button
-        android:id="@+id/day_add"
-        style="@style/PillOutline"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="16dp"
-        android:text="@string/add_task" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/day_add"
+            style="@style/PillOutline"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/add_task" />
+
+        <Button
+            android:id="@+id/day_note"
+            style="@style/PillOutline"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/day_note_add" />
+    </LinearLayout>
 </LinearLayout>

@@ -143,6 +143,12 @@ object TaskPanel {
         p.findViewById<View>(R.id.task_cancel).setOnClickListener { a.closePanel() }
 
         if (existing != null) {
+            p.findViewById<android.widget.Button>(R.id.task_note).apply {
+                visibility = View.VISIBLE
+                setText(if (store.noteForTask(existing.id) != null) R.string.task_note_open else R.string.task_note_add)
+                // Closing this panel first; the note opens in its place.
+                setOnClickListener { a.closePanel { NotePanel.open(a, null, task = existing) } }
+            }
             p.findViewById<View>(R.id.task_delete).apply {
                 visibility = View.VISIBLE
                 setOnClickListener {

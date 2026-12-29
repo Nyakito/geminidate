@@ -26,6 +26,9 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
     private val cache = HashMap<Long, View>()
     private var used = HashSet<Long>()
 
+    /** Reminder times for tasks made with a time ("dentist fri 3pm"), shown first on the row. */
+    var reminderTimes: Map<Long, java.time.LocalTime> = emptyMap()
+
     /** Call before adding rows for a fresh build; drops views not used last time. */
     fun begin() {
         cache.keys.retainAll(used)
@@ -53,6 +56,9 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
         else title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
 
         val parts = ArrayList<String>()
+        reminderTimes[t.id]?.let {
+            parts.add(DayText.clock(it.hour, it.minute, android.text.format.DateFormat.is24HourFormat(a)))
+        }
         if (showDue && t.due != null) parts.add(DayText.due(t.due, today))
         if (t.repeat != Repeat.NONE) parts.add("↻ " + t.repeat.name)
         meta.text = parts.joinToString(" · ")
@@ -69,7 +75,11 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
                 Motion.confirm(tick)
                 tick.setChecked(true, animate = true)
                 // Let the dot fill before the row moves to Done.
-                tick.postDelayed({ store.complete(t); onChanged() }, 280)
+                tick.postDelayed({
+                    val next = store.complete(t)
+                    com.geminidate.app.reminders.Reminders.onTaskCompleted(a, t.id, next)
+                    onChanged()
+                }, 280)
             } else {
                 Motion.tick(tick)
                 tick.setChecked(false, animate = true)
