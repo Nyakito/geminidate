@@ -45,14 +45,17 @@ class TickDot @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val s = (24 * d).toInt()
+        val s = (24 * d).toInt() + maxOf(paddingLeft + paddingRight, paddingTop + paddingBottom)
         setMeasuredDimension(resolveSize(s, widthMeasureSpec), resolveSize(s, heightMeasureSpec))
     }
 
     override fun onDraw(canvas: Canvas) {
-        val cx = width / 2f
-        val cy = height / 2f
-        val r = min(width, height) / 2f - ring.strokeWidth
+        // Draw inside the padding: the padding only widens the touch target.
+        val w = width - paddingLeft - paddingRight
+        val h = height - paddingTop - paddingBottom
+        val cx = paddingLeft + w / 2f
+        val cy = paddingTop + h / 2f
+        val r = min(w, h) / 2f - ring.strokeWidth
         canvas.drawCircle(cx, cy, r, ring)
         if (amount > 0f) canvas.drawCircle(cx, cy, (r - 3 * d) * amount, fill)
     }

@@ -26,7 +26,10 @@ object DayText {
         else -> null
     }
 
-    /** Short due label for a task row: TODAY, TOMORROW, 3 DAYS LATE, FRI, 2 JAN, 2 JAN 2028. */
+    /**
+     * Short due label for a task row: TODAY, TOMORROW, 3 DAYS LATE, FRI, 2 JAN,
+     * and 2 JAN 2028 only when it's far enough off for the year to matter.
+     */
     fun due(d: LocalDate?, today: LocalDate, locale: Locale = Locale.US): String {
         if (d == null) return ""
         val days = ChronoUnit.DAYS.between(today, d)
@@ -34,7 +37,7 @@ object DayText {
         if (days < 0) return "${-days} DAYS LATE"
         if (days < 7) return d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
         val short = "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}".uppercase(locale)
-        return if (d.year == today.year) short else "$short ${d.year}"
+        return if (d.year == today.year || days < 180) short else "$short ${d.year}"
     }
 
     /** Month title for the grid, e.g. "DEC 2026". */

@@ -98,7 +98,8 @@ class DayTextTest {
         assertEquals("3 DAYS LATE", DayText.due(today.minusDays(3), today))
         assertEquals("FRI", DayText.due(LocalDate.of(2027, 1, 1), today))
         assertEquals("15 DEC", DayText.due(LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 1)))
-        assertEquals("8 JAN 2027", DayText.due(LocalDate.of(2027, 1, 8), today))
+        assertEquals("8 JAN", DayText.due(LocalDate.of(2027, 1, 8), today))
+        assertEquals("8 AUG 2027", DayText.due(LocalDate.of(2027, 8, 8), today))
         assertEquals("", DayText.due(null, today))
     }
 }

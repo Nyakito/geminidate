@@ -73,8 +73,13 @@ class MonthGridView @JvmOverloads constructor(context: Context, attrs: Attribute
             val cx = colW * (i % 7 + 0.5f)
             val cy = headH + rowH * (i / 7) + rowH * 0.45f
             val isSel = date == selected
-            if (isSel) canvas.drawCircle(cx, cy, 16 * d, disc)
+            // Selected today keeps its red, as a red disc.
+            if (isSel) {
+                disc.color = if (date == today) RED else WHITE
+                canvas.drawCircle(cx, cy, 16 * d, disc)
+            }
             num.color = when {
+                isSel && date == today -> WHITE
                 isSel -> BLACK
                 date == today -> RED
                 date.isBefore(today) -> GREY
@@ -82,7 +87,7 @@ class MonthGridView @JvmOverloads constructor(context: Context, attrs: Attribute
             }
             canvas.drawText(date.dayOfMonth.toString(), cx, cy - textOff, num)
             if (date in busy) {
-                dot.color = if (isSel) BLACK else if (date == today) RED else WHITE
+                dot.color = if (isSel && date == today) WHITE else if (isSel) BLACK else if (date == today) RED else WHITE
                 canvas.drawCircle(cx, cy + (if (isSel) 10 else 13) * d, 1.8f * d, dot)
             }
         }
