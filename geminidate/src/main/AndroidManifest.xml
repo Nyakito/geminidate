@@ -92,5 +92,12 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Walk Clock adds NovaMode focus time to tasks here. -->
+        <provider
+            android:name=".LinkProvider"
+            android:authorities="com.geminidate.app.link"
+            android:exported="true"
+            android:permission="com.walkalarm.permission.LINK" />
     </application>
 </manifest>

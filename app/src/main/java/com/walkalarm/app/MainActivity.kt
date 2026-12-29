@@ -30,6 +30,8 @@ class MainActivity : Activity() {
         const val EXTRA_NOVA_SETUP = "nova_setup"
         /** With [EXTRA_NOVA_SETUP]: the name to fill in, from a GeminiDate task. */
         const val EXTRA_NOVA_NAME = "nova_name"
+        /** With [EXTRA_NOVA_SETUP]: that GeminiDate task's id, to send its focused time back. */
+        const val EXTRA_NOVA_TASK = "nova_task"
         const val TAB_ALARM = 0
         const val TAB_CLOCK = 1
         const val TAB_TIMER = 2
@@ -97,9 +99,11 @@ class MainActivity : Activity() {
         if (!i.getBooleanExtra(EXTRA_NOVA_SETUP, false)) return
         val name = i.getStringExtra(EXTRA_NOVA_NAME)
         i.removeExtra(EXTRA_NOVA_SETUP)
+        val task = i.getLongExtra(EXTRA_NOVA_TASK, -1)
         i.removeExtra(EXTRA_NOVA_NAME)
+        i.removeExtra(EXTRA_NOVA_TASK)
         select(TAB_TIMER)
-        timerTab.openNovaFromTile(name)
+        timerTab.openNovaFromTile(name, task)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

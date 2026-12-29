@@ -230,18 +230,19 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     /**
      * The Control Centre tile, or a GeminiDate task: NovaMode on, then its setup
      * (counting up from 0), with [name] filled in if given. Back to the counter
-     * if a session is already running.
+     * if a session is already running. [taskId] links the session to that
+     * GeminiDate task, which gets its focused time when it ends.
      */
-    fun openNovaFromTile(name: String? = null) {
+    fun openNovaFromTile(name: String? = null, taskId: Long = -1) {
         if (NovaControl.isOn(a)) { NovaActivity.open(a); return }
         nova.enabled = true
         entry.clear()
         render()
-        openNovaSetup(0, false, name)
+        openNovaSetup(0, false, name, taskId)
     }
 
     /** NovaMode's setup: what it's for ("Training") and how long a break lasts. */
-    private fun openNovaSetup(startMs: Long, countDown: Boolean, presetName: String? = null) {
+    private fun openNovaSetup(startMs: Long, countDown: Boolean, presetName: String? = null, taskId: Long = -1) {
         val p = a.overlay.show(R.layout.panel_nova_start)
         val d = a.resources.displayMetrics.density
         p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.heading).text = a.getString(R.string.nova_heading)
@@ -286,7 +287,7 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             a.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                 .hideSoftInputFromWindow(name.windowToken, 0)
             a.overlay.hide()
-            NovaControl.start(a, startMs, countDown, name.text.toString(), breakMs)
+            NovaControl.start(a, startMs, countDown, name.text.toString(), breakMs, taskId)
             entry.clear()
             NovaActivity.open(a)
             render()

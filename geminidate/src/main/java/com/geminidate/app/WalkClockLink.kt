@@ -18,8 +18,10 @@ object WalkClockLink {
     private fun granted(c: Context): Boolean =
         c.checkSelfPermission(Link.PERMISSION) == PackageManager.PERMISSION_GRANTED
 
-    private fun focusIntent(name: String): Intent =
-        Intent(Link.ACTION_FOCUS).setPackage(Link.WALK_CLOCK).putExtra(Link.EXTRA_NAME, Link.focusName(name))
+    private fun focusIntent(name: String, taskId: Long = -1): Intent =
+        Intent(Link.ACTION_FOCUS).setPackage(Link.WALK_CLOCK)
+            .putExtra(Link.EXTRA_NAME, Link.focusName(name))
+            .putExtra(Link.EXTRA_TASK_ID, taskId)
 
     /** Walk Clock is here and can start a focus timer. */
     fun canFocus(c: Context): Boolean =
@@ -55,9 +57,9 @@ object WalkClockLink {
 
     fun clearWakeOnce(c: Context): Boolean = call(c, Link.METHOD_CLEAR_WAKE_ONCE, android.os.Bundle()) != null
 
-    /** Opens NovaMode's setup in Walk Clock, named after [title]. */
-    fun focus(a: Activity, title: String): Boolean = try {
-        a.startActivity(focusIntent(title))
+    /** Opens NovaMode's setup in Walk Clock, named after [title]; the focused time comes back to task [taskId]. */
+    fun focus(a: Activity, title: String, taskId: Long = -1): Boolean = try {
+        a.startActivity(focusIntent(title, taskId))
         true
     } catch (e: ActivityNotFoundException) {
         Log.w("GeminiDate", "Walk Clock can't start a focus timer", e); false

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import com.walkalarm.app.core.NovaSession
+import com.walkalarm.app.link.GeminiDateLink
 
 /** Starts, breaks and ends NovaMode. The screen, the service and the Timer tab all go through here. */
 object NovaControl {
@@ -17,6 +18,8 @@ object NovaControl {
         val begunWall: Long,
         val endedWall: Long,
         val name: String = "",
+        /** The time was added to a GeminiDate task. */
+        val savedToTask: Boolean = false,
     )
 
     fun isOn(c: Context): Boolean = NovaStore(c).load() != null
@@ -24,8 +27,9 @@ object NovaControl {
     /**
      * A new session named [name] ("Training"): count up from [startMs] (0 for a
      * plain count-up), or down from it. Breaks last [breakMs] (0 = untimed).
+     * [taskId]: the GeminiDate task it's for, or -1.
      */
-    fun start(c: Context, startMs: Long, countDown: Boolean, name: String = "", breakMs: Long = 0) {
+    fun start(c: Context, startMs: Long, countDown: Boolean, name: String = "", breakMs: Long = 0, taskId: Long = -1) {
         val store = NovaStore(c)
         store.clear()
         store.rememberName(name.trim())
@@ -36,6 +40,7 @@ object NovaControl {
         )
         s.start(SystemClock.elapsedRealtime())
         store.begunWall = System.currentTimeMillis()
+        store.taskId = taskId
         store.save(s)
         NovaService.refresh(c)
         NovaTile.update(c)
@@ -66,10 +71,21 @@ object NovaControl {
             endedWall = System.currentTimeMillis(),
             name = s.name,
         )
+        val taskId = store.taskId
         store.clear()
         c.stopService(Intent(c, NovaService::class.java))
-        NovaService.postSummary(c, summary)
         NovaTile.update(c)
+        if (taskId > 0 && summary.workedMs >= 1000) {
+            // GeminiDate may have to start, so not on the main thread; the summary
+            // notification waits for it so it can say whether the time was saved.
+            val app = c.applicationContext
+            Thread {
+                val saved = GeminiDateLink.addFocus(app, taskId, summary.workedMs)
+                NovaService.postSummary(app, summary.copy(savedToTask = saved))
+            }.start()
+        } else {
+            NovaService.postSummary(c, summary)
+        }
         return summary
     }
 

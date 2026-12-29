@@ -15,10 +15,10 @@ import java.time.LocalDate
 /**
  * Tasks and notes in SQLite. Small enough to read whole on the main thread.
  *
- * Versions: 1 tasks; 2 adds notes.
+ * Versions: 1 tasks; 2 adds notes; 3 adds tasks.focus_ms.
  */
 class TaskStore private constructor(context: Context) :
-    SQLiteOpenHelper(context, "geminidate.db", null, 2) {
+    SQLiteOpenHelper(context, "geminidate.db", null, 3) {
 
     companion object {
         @Volatile private var instance: TaskStore? = null
@@ -37,7 +37,8 @@ class TaskStore private constructor(context: Context) :
                 repeat TEXT NOT NULL DEFAULT 'NONE',
                 priority INTEGER NOT NULL DEFAULT 0,
                 done_at INTEGER,
-                created INTEGER NOT NULL
+                created INTEGER NOT NULL,
+                focus_ms INTEGER NOT NULL DEFAULT 0
             )"""
         )
         db.execSQL("CREATE INDEX tasks_due ON tasks(due)")
@@ -47,6 +48,7 @@ class TaskStore private constructor(context: Context) :
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Each step brings one version up to the next; tasks are never touched.
         if (oldVersion < 2) createNotes(db)
+        if (oldVersion < 3) db.execSQL("ALTER TABLE tasks ADD COLUMN focus_ms INTEGER NOT NULL DEFAULT 0")
     }
 
     private fun createNotes(db: SQLiteDatabase) {
@@ -126,7 +128,17 @@ class TaskStore private constructor(context: Context) :
             if (c.moveToFirst()) c.toTask() else null
         }
 
-    /** Inserts when id is 0, otherwise updates. Returns the id. */
+    /**
+     * Adds [ms] of focused time to task [id], from Walk Clock. Returns the new
+     * total, or null if there's no such task. save() never writes focus_ms, so
+     * an open panel can't overwrite time added meanwhile.
+     */
+    fun addFocus(id: Long, ms: Long): Long? {
+        writableDatabase.execSQL("UPDATE tasks SET focus_ms = focus_ms + ? WHERE id = ?", arrayOf<Any>(ms.coerceAtLeast(0), id))
+        return byId(id)?.focusMs
+    }
+
+    /** Inserts when id is 0, otherwise updates (focus time aside). Returns the id. */
     fun save(t: Task): Long {
         val v = ContentValues().apply {
             put("title", t.title)
@@ -185,6 +197,7 @@ class TaskStore private constructor(context: Context) :
             priority = getInt(getColumnIndexOrThrow("priority")) != 0,
             doneAt = if (isNull(doneIdx)) null else getLong(doneIdx),
             created = getLong(getColumnIndexOrThrow("created")),
+            focusMs = getLong(getColumnIndexOrThrow("focus_ms")),
         )
     }
 }

@@ -167,6 +167,7 @@
     <string name="nova_channel_alert">NovaMode break alerts</string>
     <string name="nova_channel_summary">NovaMode summaries</string>
     <string name="nova_summary_notif_title">%1$s · %2$s</string>
+    <string name="nova_saved_to_task">Added to the task in GeminiDate</string>
     <string name="nova_summary_notif_text">Focused %1$s · %2$s · %3$s → %4$s</string>
     <string name="nova_summary_notif_no_breaks">no breaks</string>
     <plurals name="nova_summary_notif_breaks">

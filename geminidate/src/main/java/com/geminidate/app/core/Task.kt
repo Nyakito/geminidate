@@ -31,6 +31,8 @@ data class Task(
     /** When it was ticked (epoch ms), or null while it is open. */
     val doneAt: Long? = null,
     val created: Long = 0,
+    /** Focused time from Walk Clock's NovaMode sessions on this task (ms). */
+    val focusMs: Long = 0,
 ) {
     val isDone: Boolean get() = doneAt != null
 }
@@ -40,9 +42,10 @@ object TaskLogic {
     /** Ticks [task]: the ticked copy, plus the next occurrence for a repeating task. */
     fun complete(task: Task, now: Long): Pair<Task, Task?> {
         val done = task.copy(doneAt = now)
+        // The next occurrence starts its own focus count.
         // A repeating task with no date starts from today's position: treat it as one-off.
         val nextDue = task.due?.let { task.repeat.next(it) } ?: return done to null
-        return done to task.copy(id = 0, due = nextDue, doneAt = null, created = now)
+        return done to task.copy(id = 0, due = nextDue, doneAt = null, created = now, focusMs = 0)
     }
 
     data class Groups(

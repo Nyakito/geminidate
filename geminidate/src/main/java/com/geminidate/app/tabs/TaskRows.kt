@@ -61,6 +61,7 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
         }
         if (showDue && t.due != null) parts.add(DayText.due(t.due, today))
         if (t.repeat != Repeat.NONE) parts.add("↻ " + t.repeat.name)
+        DayText.focused(t.focusMs)?.let { parts.add(a.getString(R.string.task_focused, it)) }
         meta.text = parts.joinToString(" · ")
         meta.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
         val late = !t.isDone && t.due != null && t.due < today
@@ -91,7 +92,7 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
         if (!t.isDone && com.geminidate.app.WalkClockLink.canFocus(a)) {
             v.setOnLongClickListener {
                 it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                com.geminidate.app.WalkClockLink.focus(a, t.title)
+                com.geminidate.app.WalkClockLink.focus(a, t.title, t.id)
             }
         } else {
             v.setOnLongClickListener(null)

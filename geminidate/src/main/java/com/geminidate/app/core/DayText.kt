@@ -53,6 +53,9 @@ object DayText {
     fun clockLabel(hour: Int, minute: Int, is24: Boolean): String =
         if (is24) clock(hour, minute, true) else clock(hour, minute, false) + if (hour < 12) " AM" else " PM"
 
+    /** Focused time on a task row: "25 min", "1 h 5 min"; null under a minute. */
+    fun focused(ms: Long): String? = if (ms < 60_000) null else duration((ms / 60_000).toInt())
+
     /** "45 min", "1 h", "1 h 30 min". */
     fun duration(minutes: Int): String {
         val h = minutes / 60

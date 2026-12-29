@@ -7,7 +7,7 @@ import com.walkalarm.app.core.Link
 
 /**
  * GeminiDate's way in: "focus on this task" opens NovaMode's setup with the
- * task's title as its name. Protected by the shared signature permission;
+ * task's title as its name; the session's focused time goes back to the task. Protected by the shared signature permission;
  * shows nothing itself.
  */
 class FocusLinkActivity : Activity() {
@@ -18,6 +18,7 @@ class FocusLinkActivity : Activity() {
             MainActivity.intent(this, MainActivity.TAB_TIMER)
                 .putExtra(MainActivity.EXTRA_NOVA_SETUP, true)
                 .putExtra(MainActivity.EXTRA_NOVA_NAME, name)
+                .putExtra(MainActivity.EXTRA_NOVA_TASK, intent.getLongExtra(Link.EXTRA_TASK_ID, -1))
         )
         finish()
     }

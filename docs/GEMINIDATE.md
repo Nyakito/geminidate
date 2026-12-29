@@ -134,7 +134,10 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - Tested on the phone with Walk Clock not running, using a temporary phone-only calendar that has since been deleted. HyperOS started Walk Clock for the provider call. Set, Undo and Not now all worked, and the system's next alarm clock moved to 05:30 and back to 06:00.
 - The morning brief opens after the walk-to-dismiss.
 - Walk reminders ring through Walk Clock's walking screen.
-- Stopwatch time is saved to tasks.
+- **Focus time saved to the task (built, not yet tested on the phone):** when a NovaMode session started by long-pressing a task ends, Walk Clock adds its focused time (breaks not counted) to that task. The task's row then shows, for example, "1 h 5 min focused" (under a minute isn't shown). Time adds up across sessions. When a repeating task is ticked, the next occurrence starts from zero.
+  - Walk Clock calls GeminiDate's provider (`content://com.geminidate.app.link`, method `addFocus`), which checks the link permission itself. It does this off the main thread. Walk Clock's summary notification adds "Added to the task in GeminiDate" only once the call succeeds. If the task was deleted or GeminiDate isn't installed, the time is only in Walk Clock's summary.
+  - The time is stored in `tasks.focus_ms` (database version 3). Saving a task from its panel never writes that column, so a panel that was open during the session can't overwrite the time.
+  - The link stays even if you rename the session in the setup. A session lost to a phone restart sends nothing.
 - Walk Clock needs these changes:
   - An exported provider and a broadcast, both protected by the signature permission.
   - Support for more than one alarm.

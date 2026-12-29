@@ -25,6 +25,8 @@
     <string name="heading_task">Task</string>
     <string name="heading_new_task">New task</string>
     <string name="task_title_hint">What needs doing</string>
+    <!-- Task row: NovaMode time from Walk Clock, e.g. "1 h 5 min focused". -->
+    <string name="task_focused">%1$s focused</string>
     <string name="label_due">Due</string>
     <string name="label_repeat">Repeat</string>
     <string name="due_today">Today</string>

@@ -74,6 +74,11 @@ class NovaStore(context: Context) {
         get() = prefs.getBoolean("break_chimed", false)
         set(v) = prefs.edit().putBoolean("break_chimed", v).apply()
 
+    /** The GeminiDate task this session is for, or -1. */
+    var taskId: Long
+        get() = prefs.getLong("task_id", -1)
+        set(v) = prefs.edit().putLong("task_id", v).apply()
+
     /** Last break length picked, offered next time (0 = untimed). */
     var lastBreakMs: Long
         get() = prefs.getLong("last_break", 5 * 60_000L)
@@ -90,7 +95,7 @@ class NovaStore(context: Context) {
     }
 
     fun clear() {
-        prefs.edit().putBoolean("active", false).putBoolean("chimed", false).putBoolean("break_chimed", false).apply()
+        prefs.edit().putBoolean("active", false).putLong("task_id", -1).putBoolean("chimed", false).putBoolean("break_chimed", false).apply()
     }
 
     /** When the phone last started (wall clock), to notice restarts. */

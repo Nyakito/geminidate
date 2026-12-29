@@ -66,7 +66,7 @@ class NovaService : Service() {
             }
             val name = s.name.ifEmpty { c.getString(R.string.nova_channel) }
             val fmt = android.text.format.DateFormat.getTimeFormat(c)
-            val text = c.getString(
+            val counted = c.getString(
                 R.string.nova_summary_notif_text,
                 NovaSession.spoken(s.workedMs),
                 if (s.breaks == 0) c.getString(R.string.nova_summary_notif_no_breaks)
@@ -74,6 +74,7 @@ class NovaService : Service() {
                 fmt.format(java.util.Date(s.begunWall)),
                 fmt.format(java.util.Date(s.endedWall)),
             )
+            val text = if (s.savedToTask) counted + "\n" + c.getString(R.string.nova_saved_to_task) else counted
             val open = PendingIntent.getActivity(
                 c, 44, NovaSummaryActivity.intent(c, s).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

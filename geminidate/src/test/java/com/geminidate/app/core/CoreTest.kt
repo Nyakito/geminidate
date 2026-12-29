@@ -40,6 +40,13 @@ class TaskLogicTest {
         assertNull(next)
     }
 
+    @Test fun nextOccurrenceStartsItsOwnFocusCount() {
+        val t = Task(id = 3, title = "Study", due = today, repeat = Repeat.DAILY, focusMs = 50 * 60_000L)
+        val (done, next) = TaskLogic.complete(t, now = 1)
+        assertEquals(50 * 60_000L, done.focusMs)
+        assertEquals(0L, next!!.focusMs)
+    }
+
     @Test fun repeatingWithoutDateHasNoNext() {
         val (_, next) = TaskLogic.complete(Task(title = "x", repeat = Repeat.DAILY), 1)
         assertNull(next)
@@ -107,6 +114,12 @@ class DayTextTest {
         assertEquals("45 min", DayText.duration(45))
         assertEquals("1 h", DayText.duration(60))
         assertEquals("1 h 30 min", DayText.duration(90))
+    }
+
+    @Test fun focusedTime() {
+        assertNull(DayText.focused(59_999))
+        assertEquals("1 min", DayText.focused(60_000))
+        assertEquals("1 h 5 min", DayText.focused(65 * 60_000L + 59_000))
     }
 }
 

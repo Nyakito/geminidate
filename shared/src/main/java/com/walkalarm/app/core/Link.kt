@@ -13,6 +13,8 @@ object Link {
     /** Walk Clock: open NovaMode's setup with [EXTRA_NAME] filled in ("Write report"). */
     const val ACTION_FOCUS = "com.walkalarm.app.action.FOCUS"
     const val EXTRA_NAME = "name"
+    /** With [ACTION_FOCUS]: the GeminiDate task the session is for; its focused time goes back there. */
+    const val EXTRA_TASK_ID = "taskId"
 
     /**
      * Walk Clock's provider, for GeminiDate's wake-time suggestion. Methods go
@@ -34,6 +36,16 @@ object Link {
     const val KEY_IS_ONCE = "isOnce"
     /** Next ring in epoch ms, or -1. */
     const val KEY_NEXT = "next"
+
+    /**
+     * GeminiDate's provider, for Walk Clock. [METHOD_ADD_FOCUS] adds [EXTRA_MS]
+     * of focused time to task [EXTRA_TASK_ID] and returns [KEY_TOTAL], or null
+     * if the task is gone.
+     */
+    const val GEMINIDATE_AUTHORITY = "com.geminidate.app.link"
+    const val METHOD_ADD_FOCUS = "addFocus"
+    const val EXTRA_MS = "ms"
+    const val KEY_TOTAL = "total"
 
     /** Longest name passed to NovaMode; it heads the Nova screen and the notification. */
     const val MAX_NAME = 40
