@@ -211,13 +211,13 @@ object TimeParser {
         else -> LocalTime.of(h, 0)
     }
 
+    /** One-time codes and passwords mention times ("valid till 10:30") but are never reminders. */
+    fun looksLikeCode(text: String): Boolean = codeLike.containsMatchIn(text.lowercase())
+
     /**
      * A reminder worth offering for a notification, or null. Needs an explicit
      * time, in the future and within [horizon]; skips one-time codes.
      */
-    /** One-time codes and passwords mention times ("valid till 10:30") but are never reminders. */
-    fun looksLikeCode(text: String): Boolean = codeLike.containsMatchIn(text.lowercase())
-
     fun reminderIn(text: String, now: LocalDateTime, horizon: Duration = Duration.ofDays(60)): Result? {
         val low = text.lowercase()
         if (codeLike.containsMatchIn(low)) return null

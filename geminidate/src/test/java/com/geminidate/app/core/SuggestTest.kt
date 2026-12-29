@@ -37,6 +37,14 @@ class SuggestTest {
         assertNull(Suggest.offer("Sam", "", now))
     }
 
+    @Test fun onlyWithinTwoMonths() {
+        val soon = now.toLocalDate().plusDays(50)
+        val far = now.toLocalDate().plusDays(70)
+        fun msg(d: java.time.LocalDate) = "Party on ${d.dayOfMonth} ${d.month.name.lowercase().take(3)} at 7pm"
+        assertEquals(soon, Suggest.offer("Sam", msg(soon), now)?.date)
+        assertNull(Suggest.offer("Sam", msg(far), now))
+    }
+
     @Test fun longTitlesAreCut() {
         val o = Suggest.offer(null, "Reminder ".repeat(12) + "tomorrow at 9am", now)
         assertNotNull(o)
