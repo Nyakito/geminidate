@@ -130,9 +130,13 @@ class NovaActivity : Activity() {
         }
         wasOnBreak = session.onBreak
 
-        time.text = NovaSession.text(value, session.countDown)
+        // A timed break shows its own countdown on the big digits, red once it's over.
+        val breakLeft = session.breakLeftMs(now)
+        val breakOver = session.isBreakOver(now)
+        time.text = if (breakLeft != null) NovaSession.text(breakLeft, true) else NovaSession.text(value, session.countDown)
         time.litColor = getColor(
             when {
+                breakOver -> SharedR.color.red
                 session.onBreak -> SharedR.color.grey
                 over -> SharedR.color.red
                 else -> SharedR.color.white
@@ -141,13 +145,18 @@ class NovaActivity : Activity() {
         progress.visibility = if (session.countDown) View.VISIBLE else View.INVISIBLE
         progress.progress = session.progress(now)
 
-        status.text = when {
+        val what = when {
+            breakOver && session.name.isNotEmpty() -> getString(R.string.nova_break_over_back_to, session.name)
+            breakOver -> getString(R.string.nova_break_over)
+            breakLeft != null -> getString(R.string.nova_break_left, NovaSession.text(value, session.countDown))
             session.onBreak -> getString(R.string.nova_on_break, NovaSession.text(session.breakMs(now), false))
             over -> getString(R.string.nova_overtime)
             session.countDown -> getString(R.string.nova_counting_down, NovaSession.text(session.startMs, true))
             session.startMs > 0 -> getString(R.string.nova_counting_up_from, NovaSession.text(session.startMs, false))
             else -> getString(R.string.nova_counting_up)
         }
+        // "Training · Counting up"; the name stays out of break-over, which already says it.
+        status.text = if (session.name.isNotEmpty() && !breakOver) "${session.name} · $what" else what
         status.setTextColor(getColor(if (session.onBreak || over) SharedR.color.red else SharedR.color.grey))
 
         val n = session.breaks + if (session.onBreak) 1 else 0

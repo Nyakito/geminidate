@@ -93,12 +93,12 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         startBtn.setOnClickListener {
             if (nova.enabled) {
                 // NovaMode: an empty keypad counts up from 0; a typed time counts up or down from it.
-                if (!(NovaControl.isOn(a) && entry.isEmpty)) {
-                    NovaControl.start(a, KeypadEntry.timerMillis(entry), nova.countDown)
-                    entry.clear()
+                if (NovaControl.isOn(a) && entry.isEmpty) {
+                    NovaActivity.open(a)
+                } else {
+                    // Name it and set the break length first.
+                    openNovaSetup(KeypadEntry.timerMillis(entry), nova.countDown)
                 }
-                NovaActivity.open(a)
-                render()
                 return@setOnClickListener
             }
             val ms = KeypadEntry.timerMillis(entry)
@@ -223,6 +223,65 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         // Keep chips a sensible width when there are only one or two.
         for (k in recent.size until RecentTimers.MAX) {
             recentRow.addView(View(a), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (6 * d).toInt() })
+        }
+    }
+
+    /** NovaMode's setup: what it's for ("Training") and how long a break lasts. */
+    private fun openNovaSetup(startMs: Long, countDown: Boolean) {
+        val p = a.overlay.show(R.layout.panel_nova_start)
+        val d = a.resources.displayMetrics.density
+        p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.heading).text = a.getString(R.string.nova_heading)
+        val name = p.findViewById<android.widget.EditText>(R.id.nova_name)
+        val hint = p.findViewById<TextView>(R.id.nova_break_hint)
+
+        fun chip(row: android.widget.LinearLayout, text: String, onTap: () -> Unit): TextView {
+            val tv = TextView(a, null, 0, R.style.NovaChip).apply {
+                this.text = text
+                setOnClickListener {
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    onTap()
+                }
+            }
+            row.addView(tv, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, (36 * d).toInt(),
+            ).apply { marginEnd = (8 * d).toInt() })
+            return tv
+        }
+
+        // Names used before, or a few to start with.
+        val names = nova.recentNames.ifEmpty { a.resources.getStringArray(R.array.nova_name_ideas).toList() }
+        val nameRow = p.findViewById<android.widget.LinearLayout>(R.id.nova_name_chips)
+        for (n in names) chip(nameRow, n) { name.setText(n); name.setSelection(n.length) }
+
+        val lengths = listOf(5L, 10L, 15L, 30L, 0L).map { it * 60_000 }
+        var breakMs = nova.lastBreakMs.takeIf { it in lengths } ?: 5 * 60_000L
+        val breakRow = p.findViewById<android.widget.LinearLayout>(R.id.nova_break_chips)
+        val breakChips = lengths.associateWith { ms ->
+            chip(breakRow, if (ms == 0L) a.getString(R.string.nova_break_untimed) else a.getString(R.string.nova_break_minutes, ms / 60_000)) {}
+        }
+        fun renderBreak() {
+            breakChips.forEach { (ms, c) -> c.isSelected = ms == breakMs }
+            hint.text = if (breakMs == 0L) a.getString(R.string.nova_break_hint_untimed)
+            else a.getString(R.string.nova_break_hint, breakMs / 60_000)
+        }
+        breakChips.forEach { (ms, c) -> c.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); breakMs = ms; renderBreak() } }
+        renderBreak()
+
+        fun go() {
+            a.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(name.windowToken, 0)
+            a.overlay.hide()
+            NovaControl.start(a, startMs, countDown, name.text.toString(), breakMs)
+            entry.clear()
+            NovaActivity.open(a)
+            render()
+        }
+        name.setOnEditorActionListener { _, _, _ -> go(); true }
+        p.findViewById<View>(R.id.nova_go).setOnClickListener { go() }
+        p.findViewById<View>(R.id.nova_cancel).setOnClickListener {
+            a.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(name.windowToken, 0)
+            a.overlay.hide()
         }
     }
 }

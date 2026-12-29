@@ -23,6 +23,10 @@ class NovaSession(
     var breakTotal: Long = 0,
     /** When the session began; null before the start. */
     var begunAt: Long? = null,
+    /** What it's for, e.g. "Training"; shown on screen and in the summary. */
+    val name: String = "",
+    /** How long a break lasts before the alert; 0 means breaks aren't timed. */
+    val breakLengthMs: Long = 0,
 ) {
     val onBreak: Boolean get() = breakSince != null
 
@@ -69,6 +73,13 @@ class NovaSession(
     /** Length of the current break. */
     fun breakMs(now: Long): Long = breakSince?.let { (now - it).coerceAtLeast(0) } ?: 0
 
+    /** Time left on the current timed break; negative once it's over. Null if not on a timed break. */
+    fun breakLeftMs(now: Long): Long? =
+        if (onBreak && breakLengthMs > 0) breakLengthMs - breakMs(now) else null
+
+    /** On a timed break that has run out. */
+    fun isBreakOver(now: Long): Boolean = (breakLeftMs(now) ?: 1) <= 0
+
     /** All break time, including a break still going. */
     fun breakTotalMs(now: Long): Long = breakTotal + breakMs(now)
 
@@ -81,6 +92,19 @@ class NovaSession(
             if (ms < 0) return "+" + hms((-ms) / 1000)
             val secs = if (countDown) (ms + 999) / 1000 else ms / 1000
             return hms(secs)
+        }
+
+        /** "1 h 20 min", "25 min", "40 s": for the summary notification. */
+        fun spoken(ms: Long): String {
+            val total = ms / 1000
+            val h = total / 3600
+            val m = (total / 60) % 60
+            return when {
+                h > 0 && m > 0 -> "$h h $m min"
+                h > 0 -> "$h h"
+                m > 0 -> "$m min"
+                else -> "${total % 60} s"
+            }
         }
 
         private fun hms(total: Long): String {

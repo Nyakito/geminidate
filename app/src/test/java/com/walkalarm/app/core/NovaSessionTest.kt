@@ -3,6 +3,7 @@ package com.walkalarm.app.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NovaSessionTest {
@@ -75,5 +76,33 @@ class NovaSessionTest {
         assertFalse(s.onBreak)
         s.resume(20)
         assertEquals(0, s.breaks)
+    }
+
+    @Test fun timedBreakCountsDownThenRunsOver() {
+        val s = NovaSession(breakLengthMs = 5 * 60_000)
+        s.start(0)
+        s.takeBreak(10_000)
+        assertEquals(5 * 60_000L, s.breakLeftMs(10_000))
+        assertEquals(60_000L, s.breakLeftMs(10_000 + 4 * 60_000))
+        assertFalse(s.isBreakOver(10_000 + 4 * 60_000))
+        assertTrue(s.isBreakOver(10_000 + 5 * 60_000))
+        assertEquals(-30_000L, s.breakLeftMs(10_000 + 5 * 60_000 + 30_000))
+        s.resume(400_000)
+        assertNull(s.breakLeftMs(400_000))
+    }
+
+    @Test fun untimedBreakHasNoCountdown() {
+        val s = NovaSession()
+        s.start(0)
+        s.takeBreak(1000)
+        assertNull(s.breakLeftMs(5000))
+        assertFalse(s.isBreakOver(10_000_000))
+    }
+
+    @Test fun spokenDuration() {
+        assertEquals("1 h 20 min", NovaSession.spoken(80 * 60_000L))
+        assertEquals("2 h", NovaSession.spoken(120 * 60_000L))
+        assertEquals("25 min", NovaSession.spoken(25 * 60_000L + 59_000))
+        assertEquals("40 s", NovaSession.spoken(40_000))
     }
 }

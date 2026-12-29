@@ -142,5 +142,33 @@
         <item quantity="other">%1$d breaks</item>
     </plurals>
     <string name="nova_summary_done">Done</string>
+    <string name="nova_summary_total_named">%1$s was on for</string>
+    <string name="nova_name_label">What is it for</string>
+    <string name="nova_name_hint">Training, study, chores…</string>
+    <string-array name="nova_name_ideas">
+        <item>Study</item>
+        <item>Training</item>
+        <item>Chores</item>
+        <item>Reading</item>
+    </string-array>
+    <string name="nova_break_label">Break length</string>
+    <string name="nova_break_minutes">%1$d min</string>
+    <string name="nova_break_untimed">Untimed</string>
+    <string name="nova_break_hint">Each break counts down from %1$d min and tells you when it\'s over.</string>
+    <string name="nova_break_hint_untimed">Breaks count up with no alert.</string>
+    <string name="nova_break_left">Break · paused at %1$s</string>
+    <string name="nova_break_over">Break\'s over</string>
+    <string name="nova_break_over_back_to">Break\'s over · back to %1$s</string>
+    <string name="nova_break_over_text">Time to get back to it</string>
+    <string name="nova_notif_break_left">Break · back in</string>
+    <string name="nova_channel_alert">NovaMode break alerts</string>
+    <string name="nova_channel_summary">NovaMode summaries</string>
+    <string name="nova_summary_notif_title">%1$s · %2$s</string>
+    <string name="nova_summary_notif_text">Focused %1$s · %2$s · %3$s → %4$s</string>
+    <string name="nova_summary_notif_no_breaks">no breaks</string>
+    <plurals name="nova_summary_notif_breaks">
+        <item quantity="one">%1$d break, %2$s</item>
+        <item quantity="other">%1$d breaks, %2$s</item>
+    </plurals>
     <string name="since_finished">Since it finished</string>
 </resources>

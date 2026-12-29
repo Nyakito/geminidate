@@ -26,6 +26,7 @@ class NovaSummaryActivity : Activity() {
                 .putExtra("break_ms", s.breakMs)
                 .putExtra("begun", s.begunWall)
                 .putExtra("ended", s.endedWall)
+                .putExtra("name", s.name)
 
         /** From the notification's End: ends the session here, then shows it. */
         fun endIntent(c: Context): Intent = Intent(c, NovaSummaryActivity::class.java).putExtra(EXTRA_END, true)
@@ -43,11 +44,15 @@ class NovaSummaryActivity : Activity() {
                 breakMs = intent.getLongExtra("break_ms", 0),
                 begunWall = intent.getLongExtra("begun", 0),
                 endedWall = intent.getLongExtra("ended", 0),
+                name = intent.getStringExtra("name") ?: "",
             )
         }
         setContentView(R.layout.activity_nova_summary)
 
         findViewById<DotMatrixView>(R.id.heading).text = getString(R.string.nova_summary_heading)
+        if (summary.name.isNotEmpty()) {
+            findViewById<TextView>(R.id.summary_total_label).text = getString(R.string.nova_summary_total_named, summary.name)
+        }
         val total = findViewById<DotMatrixView>(R.id.summary_total)
         total.text = NovaSession.text(summary.totalOnMs, false)
         findViewById<DotMatrixView>(R.id.summary_focused).text = NovaSession.text(summary.workedMs, false)

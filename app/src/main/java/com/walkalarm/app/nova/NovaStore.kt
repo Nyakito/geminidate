@@ -42,6 +42,8 @@ class NovaStore(context: Context) {
             breaks = prefs.getInt("breaks", 0),
             breakTotal = prefs.getLong("break_total", 0),
             begunAt = prefs.getLong("begun", -1).takeIf { it >= 0 },
+            name = prefs.getString("name", "") ?: "",
+            breakLengthMs = prefs.getLong("break_len", 0),
         )
     }
 
@@ -57,6 +59,8 @@ class NovaStore(context: Context) {
             .putInt("breaks", s.breaks)
             .putLong("break_total", s.breakTotal)
             .putLong("begun", s.begunAt ?: -1)
+            .putString("name", s.name)
+            .putLong("break_len", s.breakLengthMs)
             .apply()
     }
 
@@ -65,8 +69,28 @@ class NovaStore(context: Context) {
         get() = prefs.getLong("begun_wall", 0)
         set(v) = prefs.edit().putLong("begun_wall", v).apply()
 
+    /** The "break's over" alert has played for the current break. */
+    var breakChimed: Boolean
+        get() = prefs.getBoolean("break_chimed", false)
+        set(v) = prefs.edit().putBoolean("break_chimed", v).apply()
+
+    /** Last break length picked, offered next time (0 = untimed). */
+    var lastBreakMs: Long
+        get() = prefs.getLong("last_break", 5 * 60_000L)
+        set(v) = prefs.edit().putLong("last_break", v).apply()
+
+    /** Activity names used before, most recent first. */
+    var recentNames: List<String>
+        get() = (prefs.getString("recent_names", null) ?: "").split('\n').filter { it.isNotBlank() }
+        set(v) = prefs.edit().putString("recent_names", v.joinToString("\n")).apply()
+
+    fun rememberName(name: String) {
+        if (name.isBlank()) return
+        recentNames = (listOf(name) + recentNames.filter { !it.equals(name, ignoreCase = true) }).take(4)
+    }
+
     fun clear() {
-        prefs.edit().putBoolean("active", false).putBoolean("chimed", false).apply()
+        prefs.edit().putBoolean("active", false).putBoolean("chimed", false).putBoolean("break_chimed", false).apply()
     }
 
     /** When the phone last started (wall clock), to notice restarts. */

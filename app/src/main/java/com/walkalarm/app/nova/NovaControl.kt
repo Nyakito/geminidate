@@ -16,15 +16,24 @@ object NovaControl {
         val breakMs: Long,
         val begunWall: Long,
         val endedWall: Long,
+        val name: String = "",
     )
 
     fun isOn(c: Context): Boolean = NovaStore(c).load() != null
 
-    /** A new session: count up from [startMs] (0 for a plain count-up), or down from it. */
-    fun start(c: Context, startMs: Long, countDown: Boolean) {
+    /**
+     * A new session named [name] ("Training"): count up from [startMs] (0 for a
+     * plain count-up), or down from it. Breaks last [breakMs] (0 = untimed).
+     */
+    fun start(c: Context, startMs: Long, countDown: Boolean, name: String = "", breakMs: Long = 0) {
         val store = NovaStore(c)
         store.clear()
-        val s = NovaSession(startMs = startMs, countDown = countDown && startMs > 0)
+        store.rememberName(name.trim())
+        store.lastBreakMs = breakMs
+        val s = NovaSession(
+            startMs = startMs, countDown = countDown && startMs > 0,
+            name = name.trim(), breakLengthMs = breakMs,
+        )
         s.start(SystemClock.elapsedRealtime())
         store.begunWall = System.currentTimeMillis()
         store.save(s)
@@ -36,6 +45,7 @@ object NovaControl {
         val s = store.load() ?: return
         val now = SystemClock.elapsedRealtime()
         if (s.onBreak) s.resume(now) else s.takeBreak(now)
+        store.breakChimed = false
         store.save(s)
         NovaService.refresh(c)
     }
@@ -52,9 +62,11 @@ object NovaControl {
             breakMs = s.breakTotalMs(now),
             begunWall = store.begunWall,
             endedWall = System.currentTimeMillis(),
+            name = s.name,
         )
         store.clear()
         c.stopService(Intent(c, NovaService::class.java))
+        NovaService.postSummary(c, summary)
         return summary
     }
 

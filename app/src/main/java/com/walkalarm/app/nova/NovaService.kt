@@ -37,12 +37,55 @@ class NovaService : Service() {
 
     companion object {
         private const val CHANNEL = "nova"
+        /** Break's over: a heads-up with sound. */
+        private const val CHANNEL_ALERT = "nova_alert"
+        /** "Training · 1 h 20 min" when a session ends. */
+        private const val CHANNEL_SUMMARY = "nova_summary"
         private const val NOTIFY_ID = 41
+        private const val ALERT_ID = 43
+        private const val SUMMARY_ID = 44
         private const val ACTION_BREAK = "com.walkalarm.app.nova.BREAK"
 
         /** Starts the service, or updates its notification after a change. */
         fun refresh(c: Context) {
             c.startForegroundService(Intent(c, NovaService::class.java))
+        }
+
+        /** After End: how long the session (named, e.g. "Training") lasted. Tap for the summary screen. */
+        fun postSummary(c: Context, s: NovaControl.Summary) {
+            val nm = c.getSystemService(NotificationManager::class.java)
+            nm.cancel(ALERT_ID)
+            if (nm.getNotificationChannel(CHANNEL_SUMMARY) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(CHANNEL_SUMMARY, c.getString(R.string.nova_channel_summary), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                        setSound(null, null)
+                    }
+                )
+            }
+            val name = s.name.ifEmpty { c.getString(R.string.nova_channel) }
+            val fmt = android.text.format.DateFormat.getTimeFormat(c)
+            val text = c.getString(
+                R.string.nova_summary_notif_text,
+                NovaSession.spoken(s.workedMs),
+                if (s.breaks == 0) c.getString(R.string.nova_summary_notif_no_breaks)
+                else c.resources.getQuantityString(R.plurals.nova_summary_notif_breaks, s.breaks, s.breaks, NovaSession.spoken(s.breakMs)),
+                fmt.format(java.util.Date(s.begunWall)),
+                fmt.format(java.util.Date(s.endedWall)),
+            )
+            val open = PendingIntent.getActivity(
+                c, 44, NovaSummaryActivity.intent(c, s).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val n = Notification.Builder(c, CHANNEL_SUMMARY)
+                .setSmallIcon(R.drawable.ic_nova)
+                .setColor(c.getColor(com.walkalarm.shared.R.color.red))
+                .setContentTitle(c.getString(R.string.nova_summary_notif_title, name, NovaSession.spoken(s.totalOnMs)))
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            nm.notify(SUMMARY_ID, n)
         }
     }
 
@@ -50,6 +93,7 @@ class NovaService : Service() {
     private var keepAwake: View? = null
     private var player: MediaPlayer? = null
     private val zeroCheck = Runnable { checkZero() }
+    private val breakCheck = Runnable { checkBreak() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -66,11 +110,16 @@ class NovaService : Service() {
         startForegroundCompat(build(s, store))
         keepScreenOn()
         scheduleZero(s)
+        scheduleBreak(s, store)
+        // Resumed (or the break ended another way): the alert no longer applies.
+        if (!s.onBreak) getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
         return START_STICKY
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(zeroCheck)
+        handler.removeCallbacks(breakCheck)
+        getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
         keepAwake?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
         keepAwake = null
         player?.release()
@@ -114,6 +163,60 @@ class NovaService : Service() {
         } else {
             scheduleZero(s)
         }
+    }
+
+    private fun scheduleBreak(s: NovaSession, store: NovaStore) {
+        handler.removeCallbacks(breakCheck)
+        val left = s.breakLeftMs(SystemClock.elapsedRealtime()) ?: return
+        if (store.breakChimed) return
+        handler.postDelayed(breakCheck, left.coerceAtLeast(0) + 50)
+    }
+
+    /** A timed break has run out: chime, and say so where it can't be missed. */
+    private fun checkBreak() {
+        val store = NovaStore(this)
+        val s = store.load() ?: return
+        if (!s.isBreakOver(SystemClock.elapsedRealtime())) { scheduleBreak(s, store); return }
+        if (store.breakChimed) return
+        store.breakChimed = true
+        chime()
+        postBreakOver(s)
+        startForegroundCompat(build(s, store)) // the ongoing notification switches to "break's over"
+    }
+
+    private fun postBreakOver(s: NovaSession) {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL_ALERT) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL_ALERT, getString(R.string.nova_channel_alert), NotificationManager.IMPORTANCE_HIGH).apply {
+                    setSound(null, null) // the service plays the chime itself
+                    enableVibration(true)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+            )
+        }
+        val resume = PendingIntent.getService(
+            this, 45, Intent(this, NovaService::class.java).setAction(ACTION_BREAK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val open = PendingIntent.getActivity(
+            this, 46, Intent(this, NovaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = Notification.Builder(this, CHANNEL_ALERT)
+            .setSmallIcon(R.drawable.ic_nova)
+            .setColor(getColor(com.walkalarm.shared.R.color.red))
+            .setContentTitle(getString(R.string.nova_break_over))
+            .setContentText(
+                if (s.name.isNotEmpty()) getString(R.string.nova_break_over_back_to, s.name)
+                else getString(R.string.nova_break_over_text)
+            )
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .addAction(Notification.Action.Builder(null, getString(R.string.nova_resume), resume).build())
+            .build()
+        nm.notify(ALERT_ID, n)
     }
 
     private fun chime() {
@@ -178,6 +281,12 @@ class NovaService : Service() {
 
         val value = s.valueMs(now)
         when {
+            s.breakLeftMs(now)?.let { it > 0 } == true -> b.setContentTitle(getString(R.string.nova_notif_break_left))
+                .setContentText(getString(R.string.nova_notif_paused_at, NovaSession.text(value, s.countDown)))
+                .setUsesChronometer(true).setChronometerCountDown(true).setWhen(wallNow + s.breakLeftMs(now)!!)
+            s.breakLeftMs(now) != null -> b.setContentTitle(getString(R.string.nova_break_over))
+                .setContentText(getString(R.string.nova_notif_paused_at, NovaSession.text(value, s.countDown)))
+                .setUsesChronometer(true).setWhen(wallNow + s.breakLeftMs(now)!!) // counts up past the end
             s.onBreak -> b.setContentTitle(getString(R.string.nova_notif_break))
                 .setContentText(getString(R.string.nova_notif_paused_at, NovaSession.text(value, s.countDown)))
                 .setUsesChronometer(true).setWhen(wallNow - s.breakMs(now))
@@ -188,6 +297,8 @@ class NovaService : Service() {
             else -> b.setContentTitle(getString(R.string.nova_notif_up))
                 .setUsesChronometer(true).setWhen(wallNow - value)
         }
+        // The activity's name heads the notification: "Training".
+        if (s.name.isNotEmpty()) b.setSubText(s.name)
         if (store.load() == null) b.setContentTitle(getString(R.string.nova_heading)).setUsesChronometer(false)
         return b.build()
     }
