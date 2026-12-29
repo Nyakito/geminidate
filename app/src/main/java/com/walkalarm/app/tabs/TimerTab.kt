@@ -45,6 +45,7 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val novaUp: TextView = view.findViewById(R.id.timer_nova_up)
     private val novaDown: TextView = view.findViewById(R.id.timer_nova_down)
     private val unitsText: TextView = view.findViewById(R.id.timer_units)
+    private val novaOverlay: View = view.findViewById(R.id.timer_nova_overlay)
     private var shownRecent: List<Long>? = null
 
     private val entry = KeypadEntry(6)
@@ -69,6 +70,23 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             nova.enabled = !nova.enabled
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             render()
+        }
+        novaOverlay.setOnClickListener {
+            try {
+                a.startActivity(
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:${a.packageName}"),
+                    )
+                )
+            } catch (e: android.content.ActivityNotFoundException) {
+                a.startActivity(
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:${a.packageName}"),
+                    )
+                )
+            }
         }
         novaUp.setOnClickListener { nova.countDown = false; render() }
         novaDown.setOnClickListener { nova.countDown = true; render() }
@@ -126,6 +144,8 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         renderRecent(idle && !novaOn)
         novaRow.visibility = if (idle) View.VISIBLE else View.GONE
         novaToggle.isSelected = novaOn
+        novaOverlay.visibility =
+            if (novaOn && !android.provider.Settings.canDrawOverlays(a)) View.VISIBLE else View.GONE
         val showDirection = novaOn && !entry.isEmpty
         novaUp.visibility = if (showDirection) View.VISIBLE else View.GONE
         novaDown.visibility = if (showDirection) View.VISIBLE else View.GONE

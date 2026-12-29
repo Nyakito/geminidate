@@ -45,6 +45,18 @@
         android:orientation="horizontal"
         android:visibility="gone" />
 
+    <!-- Shown when Nova is on but can't keep the screen awake outside the app -->
+    <TextView
+        android:id="@+id/timer_nova_overlay"
+        style="@style/Label"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:padding="6dp"
+        android:text="@string/nova_allow_overlay"
+        android:textColor="@color/red"
+        android:visibility="gone" />
+
     <!-- Nova mode switch, and count up / down when a time is typed -->
     <LinearLayout
         android:id="@+id/timer_nova_row"

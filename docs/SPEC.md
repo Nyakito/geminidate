@@ -53,7 +53,7 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
   - Nothing typed: it counts up from 0.
   - A time typed: **Count up** from it, or **Count down** from it. A countdown reaching zero chimes once, turns red and keeps counting overtime ("+02:10").
 - A full-screen **landscape** screen with huge dot-matrix digits and the system bars hidden. Tap the time, or **Break**, to pause for a break: the digits dim, and a break clock and the break count show.
-- While NovaMode is on, the **screen doesn't sleep**, even outside the app. An ongoing notification with a dot-matrix N icon shows the live count, with **Break/Resume** and **End**. Back only leaves the big screen; nothing reopens by itself, and the count goes on in the background.
+- While NovaMode is on, the **screen doesn't sleep**, even outside the app. Android ignores screen wake locks from apps in the background, so the service adds a 1x1 invisible `TYPE_APPLICATION_OVERLAY` window with `FLAG_KEEP_SCREEN_ON`. That needs **Display over other apps** (`SYSTEM_ALERT_WINDOW`): until it's allowed, the timer shows a red "Keep screen on outside the app: allow ›" link, and the screen stays on only while the Nova screen is open. Android shows its own "displaying over other apps" notice while the window is up. After an app update the service is started again if a session is running. An ongoing notification with a dot-matrix N icon shows the live count, with **Break/Resume** and **End**. Back only leaves the big screen; nothing reopens by itself, and the count goes on in the background.
 - Turning NovaMode off (End on the screen or the notification, or the Timer tab switch) shows a **summary**: total time on, focused time and breaks, start → end time, and a dot bar of the focused share.
 - The session survives the app closing, but not a phone restart.
 
@@ -157,7 +157,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 
 ## Permissions
 
-Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`; for NovaMode, `FOREGROUND_SERVICE_SPECIAL_USE` and `SYSTEM_ALERT_WINDOW`.
 
 The "Phone setup" section opens the right settings page for each of these:
 - Notifications (a runtime request on Android 13+), and full-screen alarms on Android 14+

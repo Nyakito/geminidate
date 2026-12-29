@@ -107,7 +107,8 @@
     <string name="nova_toggle">Nova mode</string>
     <string name="nova_up">Count up</string>
     <string name="nova_down">Count down</string>
-    <string name="nova_units_zero">Nova · counts up from 0 · or type a time</string>
+    <string name="nova_units_zero">Nova · counts up from 0</string>
+    <string name="nova_allow_overlay">Keep screen on outside the app: allow ›</string>
     <string name="nova_units_up">Nova · counts up from this time</string>
     <string name="nova_units_down">Nova · counts down from this time</string>
     <string name="nova_start">Start Nova</string>

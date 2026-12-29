@@ -87,6 +87,8 @@ class NovaActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (store.load() == null) { finish(); return }
+        // Make sure the service (notification, screen kept on) is running.
+        NovaService.refresh(this)
         hideSystemBars()
         handler.post(ticker)
     }

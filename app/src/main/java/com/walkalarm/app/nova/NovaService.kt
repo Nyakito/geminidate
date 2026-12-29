@@ -14,16 +14,24 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
+import android.graphics.PixelFormat
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
 import android.os.SystemClock
 import com.walkalarm.app.R
 import com.walkalarm.app.core.NovaSession
 
 /**
  * Keeps NovaMode going while it's on: an ongoing notification with a live
- * count, a wake lock that keeps the screen from sleeping, and the chime when
- * a countdown reaches zero. Nothing opens by itself; tap the notification to
- * get back to the big screen.
+ * count, the screen kept awake, and the chime when a countdown reaches zero.
+ *
+ * Android ignores screen wake locks from apps that aren't on screen, so outside
+ * the Nova screen the screen is kept on by an invisible 1-pixel overlay window
+ * with FLAG_KEEP_SCREEN_ON. That needs "Display over other apps"; without it,
+ * the screen stays on only while the Nova screen is open. Nothing opens by
+ * itself; tap the notification to get back to the big screen.
  */
 class NovaService : Service() {
 
@@ -39,7 +47,7 @@ class NovaService : Service() {
     }
 
     private val handler = Handler(Looper.getMainLooper())
-    private var screenLock: PowerManager.WakeLock? = null
+    private var keepAwake: View? = null
     private var player: MediaPlayer? = null
     private val zeroCheck = Runnable { checkZero() }
 
@@ -63,20 +71,31 @@ class NovaService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(zeroCheck)
-        screenLock?.let { if (it.isHeld) it.release() }
-        screenLock = null
+        keepAwake?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
+        keepAwake = null
         player?.release()
         player = null
         super.onDestroy()
     }
 
-    /** NovaMode keeps the screen from sleeping, in or out of the app. */
-    @Suppress("DEPRECATION")
+    /** NovaMode keeps the screen from sleeping, in or out of the app (see the class note). */
     private fun keepScreenOn() {
-        if (screenLock?.isHeld == true) return
-        screenLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ON_AFTER_RELEASE, "WalkAlarm:nova")
-            .apply { setReferenceCounted(false); acquire(12 * 60 * 60 * 1000L) }
+        if (keepAwake != null || !Settings.canDrawOverlays(this)) return
+        val v = View(this)
+        val lp = WindowManager.LayoutParams(
+            1, 1,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.TOP or Gravity.START }
+        try {
+            getSystemService(WindowManager::class.java).addView(v, lp)
+            keepAwake = v
+        } catch (e: Exception) {
+            // Overlay refused: the Nova screen still keeps the screen on while it's open.
+        }
     }
 
     private fun scheduleZero(s: NovaSession) {
