@@ -94,7 +94,7 @@ The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
 
 You need an Android phone running **Android 8.1 or newer**.
 
-1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.2.0.apk`).
+1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.2.1.apk`).
 2. Open the downloaded file. Android will ask you to allow installs from your browser or file manager ("Install unknown apps"). Allow it, then tap **Install**.
 3. Open **Walk Clock**. On the Alarm tab, tap each item under **Phone setup** and allow it. The section disappears when everything is set.
 4. Tap **Test: ring in 10 seconds**, lock the phone, and walk to turn it off.
