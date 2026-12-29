@@ -27,6 +27,18 @@ object Link {
     const val METHOD_SET_WAKE_ONCE = "setWakeOnce"
     /** Drops the one-off; the daily alarm is untouched. Returns [KEY_NEXT]. */
     const val METHOD_CLEAR_WAKE_ONCE = "clearWakeOnce"
+    /**
+     * Extras [EXTRA_ID], [EXTRA_AT] (epoch ms), [EXTRA_TITLE]: ring this walk
+     * reminder occurrence on Walk Clock's walking screen, replacing any with the
+     * same id. Returns [KEY_OK]; false if the time is already past.
+     */
+    const val METHOD_SET_WALK_REMINDER = "setWalkReminder"
+    /** Extra [EXTRA_ID]: don't ring it after all. One already ringing goes on. */
+    const val METHOD_CANCEL_WALK_REMINDER = "cancelWalkReminder"
+    const val EXTRA_ID = "id"
+    const val EXTRA_AT = "at"
+    const val EXTRA_TITLE = "title"
+    const val KEY_OK = "ok"
     const val EXTRA_DAY = "day"
     const val EXTRA_HOUR = "hour"
     const val EXTRA_MINUTE = "minute"
@@ -48,6 +60,10 @@ object Link {
     const val GEMINIDATE_AUTHORITY = "com.geminidate.app.link"
     const val METHOD_ADD_FOCUS = "addFocus"
     const val EXTRA_MS = "ms"
+    /** Extras [EXTRA_ID], [EXTRA_AT]: Walk Clock started ringing that walk reminder; GeminiDate moves it on. */
+    const val METHOD_WALK_RANG = "walkRang"
+    /** Extra [EXTRA_ID]: its walk was done; GeminiDate finishes it (and ticks its task). */
+    const val METHOD_WALK_DONE = "walkDone"
     const val KEY_TOTAL = "total"
 
     /** Longest name passed to NovaMode; it heads the Nova screen and the notification. */

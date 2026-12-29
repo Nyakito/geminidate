@@ -91,6 +91,11 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_DATA_CLEARED" />
+                <data android:scheme="package" />
+            </intent-filter>
         </receiver>
 
         <!-- Walk Clock opens this once its wake alarm is walked off. -->
@@ -113,6 +118,7 @@
         <provider
             android:name=".LinkProvider"
             android:authorities="com.geminidate.app.link"
+            android:directBootAware="true"
             android:exported="true"
             android:permission="com.walkalarm.permission.LINK" />
     </application>

@@ -43,6 +43,19 @@ class AlarmStore(context: Context) {
         get() = prefs.getLong("walk_done_at", 0)
         set(v) = prefs.edit().putLong("walk_done_at", v).commit().let { }
 
+    /** GeminiDate walk reminders to ring, one occurrence each. */
+    var walkReminders: List<com.walkalarm.app.core.WalkReminder>
+        get() = com.walkalarm.app.core.WalkReminders.decode(prefs.getString("walk_reminders", null))
+        set(v) = prefs.edit().putString("walk_reminders", com.walkalarm.app.core.WalkReminders.encode(v)).commit().let { }
+
+    /** The walk reminder ringing now, so a restart mid-ring can bring it back; null for the wake alarm. */
+    var ringingReminder: com.walkalarm.app.core.WalkReminder?
+        get() = prefs.getLong("rr_id", -1).takeIf { it > 0 }?.let {
+            com.walkalarm.app.core.WalkReminder(it, prefs.getLong("rr_at", 0), prefs.getString("rr_title", "") ?: "")
+        }
+        set(v) = prefs.edit().putLong("rr_id", v?.id ?: -1).putLong("rr_at", v?.at ?: 0)
+            .putString("rr_title", v?.title ?: "").commit().let { }
+
     /** True while an alarm should be ringing, so a restarted service resumes it. */
     var ringing: Boolean
         get() = prefs.getBoolean(KEY_RINGING, false)

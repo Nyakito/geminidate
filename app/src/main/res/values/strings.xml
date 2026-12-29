@@ -37,6 +37,9 @@
     <string name="channel_name">Alarm</string>
     <string name="channel_desc">Shown while the alarm is ringing</string>
     <string name="notification_text">Walk %1$d metres to stop the alarm</string>
+    <string name="notification_text_reminder">Walk %1$d metres to stop this reminder</string>
+    <string name="dm_reminder">Reminder</string>
+    <string name="dm_ring_done_reminder">Done!</string>
 
     <string name="cd_time">Alarm time %1$s. Tap to change.</string>
     <string name="cd_metres_left">%1$.1f metres left</string>

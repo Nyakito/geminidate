@@ -95,8 +95,9 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
         btnBattery.setOnClickListener { PhoneSetup.openBattery(a) }
 
-        // Make sure the stored alarm is actually scheduled.
+        // Make sure the stored alarm, and GeminiDate's walk reminders, are actually scheduled.
         AlarmScheduler.scheduleDaily(a)
+        AlarmScheduler.scheduleReminders(a)
     }
 
     override fun onShow() {

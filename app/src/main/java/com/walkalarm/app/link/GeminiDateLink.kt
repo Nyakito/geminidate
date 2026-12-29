@@ -31,6 +31,25 @@ object GeminiDateLink {
         }
     }
 
+    private fun call(c: Context, method: String, extras: Bundle): Bundle? {
+        if (c.checkSelfPermission(Link.PERMISSION) != PackageManager.PERMISSION_GRANTED) return null
+        return try {
+            c.contentResolver.call(uri, method, null, extras)
+        } catch (e: Exception) {
+            Log.w("WalkClock", "GeminiDate link: $method failed", e); null
+        }
+    }
+
+    /** Off the main thread: Walk Clock started ringing walk reminder [id], due at [at]. */
+    fun walkRang(c: Context, id: Long, at: Long) {
+        call(c, Link.METHOD_WALK_RANG, Bundle().apply { putLong(Link.EXTRA_ID, id); putLong(Link.EXTRA_AT, at) })
+    }
+
+    /** Off the main thread: walk reminder [id] was walked off. */
+    fun walkDone(c: Context, id: Long) {
+        call(c, Link.METHOD_WALK_DONE, Bundle().apply { putLong(Link.EXTRA_ID, id) })
+    }
+
     /**
      * Adds [ms] of focused time to GeminiDate task [taskId]. Off the main
      * thread. False if GeminiDate isn't there, isn't signed with the same key,

@@ -13,6 +13,12 @@ class AlarmReceiver : BroadcastReceiver() {
                 AlarmService.start(context)
             }
             AlarmScheduler.ACTION_TEST -> AlarmService.start(context)
+            AlarmScheduler.ACTION_REMINDER -> {
+                val id = intent.getLongExtra(AlarmScheduler.EXTRA_REMINDER_ID, -1)
+                // Gone if GeminiDate cancelled it after the alarm was set.
+                val r = AlarmStore(context).walkReminders.firstOrNull { it.id == id } ?: return
+                AlarmService.startReminder(context, r)
+            }
         }
     }
 }
@@ -28,12 +34,28 @@ class SystemEventReceiver : BroadcastReceiver() {
             intent.action == Intent.ACTION_BOOT_COMPLETED ||
             intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
-            if (AlarmStore(context).ringing) AlarmScheduler.scheduleTest(context, 3_000)
+            val store = AlarmStore(context)
+            val ringingReminder = store.ringingReminder
+            if (store.ringing && ringingReminder != null) {
+                // A walk reminder was ringing: ring it again, as a reminder.
+                store.ringingReminder = null
+                store.walkReminders = com.walkalarm.app.core.WalkReminders.put(
+                    store.walkReminders, ringingReminder.copy(at = System.currentTimeMillis() + 3_000),
+                )
+            } else if (store.ringing) {
+                AlarmScheduler.scheduleTest(context, 3_000)
+            }
         }
         if (intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED || intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            // Walk reminders missed while the phone was off ring once, a few seconds apart.
+            val store = AlarmStore(context)
+            val now = System.currentTimeMillis()
+            val split = com.walkalarm.app.core.WalkReminders.afterRestart(store.walkReminders, now)
+            store.walkReminders = split.keep + split.ring.mapIndexed { i, r -> r.copy(at = now + 5_000 + i * 2_000L) }
             // The stopwatch runs on the since-boot clock, which restarts at zero.
             com.walkalarm.app.tabs.StopwatchStore(context).clear()
         }
+        AlarmScheduler.scheduleReminders(context)
         com.walkalarm.app.timer.TimerControl.restore(context)
         // An app update stops NovaMode's service; bring its notification back.
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && com.walkalarm.app.nova.NovaControl.isOn(context)) {

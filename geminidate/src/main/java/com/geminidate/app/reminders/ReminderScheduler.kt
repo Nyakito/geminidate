@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import com.geminidate.app.MainActivity
+import com.geminidate.app.WalkClockLink
 import com.geminidate.app.core.Reminder
 import com.geminidate.app.core.ReminderLogic
 import java.time.LocalDateTime
@@ -18,6 +19,11 @@ import java.time.ZoneId
  * Normal reminders use setExactAndAllowWhileIdle, so they don't become the
  * phone's "next alarm" (Walk Clock shows that, and its wake alarm must own it).
  * Walk reminders ring like alarms, so they use setAlarmClock.
+ *
+ * With Walk Clock installed, a walk reminder's next time is handed to it
+ * instead ([WalkHandover]): Walk Clock rings it on its walking screen and
+ * reports back (LinkProvider), and GeminiDate sets no alarm of its own for it.
+ * If Walk Clock can't take it, GeminiDate rings it itself as before.
  */
 object ReminderScheduler {
 
@@ -30,7 +36,9 @@ object ReminderScheduler {
             var r = r0
             // A repeating reminder whose time passed while nothing ran moves on silently.
             ReminderLogic.catchUp(r, now)?.let { r = it; store.save(it) }
-            // A one-off missed while the phone was off rings now, once.
+            // A one-off missed while the phone was off rings now, once. Walk
+            // Clock rings the ones it was handed itself, and reports back.
+            if (ReminderLogic.missed(r, now) && WalkHandover.isHanded(c, r.id)) continue
             if (ReminderLogic.missed(r, now)) {
                 Log.i(TAG, "missed reminder ${r.id}, ringing now")
                 if (r.walk) {
@@ -49,12 +57,16 @@ object ReminderScheduler {
 
     fun schedule(c: Context, r: Reminder) {
         val am = c.getSystemService(AlarmManager::class.java)
-        cancel(c, r.id)
+        cancelLocal(c, r.id)
         val now = LocalDateTime.now()
+        var handed = false
         if (ReminderLogic.pending(r, now)) {
             val at = r.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            set(c, am, at, fireIntent(c, r.id, snooze = false), r.walk)
+            handed = r.walk && WalkClockLink.setWalkReminder(c, r.id, at, r.title)
+            if (handed) WalkHandover.mark(c, r.id, true)
+            else set(c, am, at, fireIntent(c, r.id, snooze = false), r.walk)
         }
+        if (!handed) takeBack(c, r.id)
         val snooze = r.snoozeUntil
         if (snooze != null && snooze > System.currentTimeMillis()) {
             set(c, am, snooze, fireIntent(c, r.id, snooze = true), r.walk)
@@ -62,6 +74,18 @@ object ReminderScheduler {
     }
 
     fun cancel(c: Context, id: Long) {
+        cancelLocal(c, id)
+        takeBack(c, id)
+    }
+
+    /** Walk Clock won't ring [id] after all (one it's ringing now goes on). */
+    private fun takeBack(c: Context, id: Long) {
+        if (!WalkHandover.isHanded(c, id)) return
+        WalkClockLink.cancelWalkReminder(c, id)
+        WalkHandover.mark(c, id, false)
+    }
+
+    private fun cancelLocal(c: Context, id: Long) {
         val am = c.getSystemService(AlarmManager::class.java)
         am.cancel(fireIntent(c, id, snooze = false))
         am.cancel(fireIntent(c, id, snooze = true))

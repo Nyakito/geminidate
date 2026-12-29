@@ -152,9 +152,14 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 - Each time it fires, schedule the next ring on the next selected day (every day by default). With "Alarm on" off, no alarm is scheduled.
 - The test alarm uses its own request code and doesn't change the daily alarm.
 - Use `USE_EXACT_ALARM` on Android 13+, and `SCHEDULE_EXACT_ALARM` with `maxSdkVersion="32"`.
-- The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire while it is already ringing is ignored.
+- The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire of the wake alarm while it is already ringing is ignored.
 - The service posts a high-priority alarm notification with a full-screen intent that opens the ringing screen. Use `FOREGROUND_SERVICE_IMMEDIATE`, so Android 12+ shows it without delay.
 - Reschedule after a reboot (including before the first unlock), app update, clock change or time zone change.
+- **GeminiDate walk reminders.** GeminiDate hands over one occurrence of each walk reminder (id, time, title) through the link provider (`setWalkReminder`, `cancelWalkReminder`). They're kept in device-protected storage (`core/WalkReminders`, with tests), and each gets its own `setAlarmClock` alarm. Times more than a minute in the past are refused.
+  - It rings through the same service and ringing screen: "REMINDER", the title, and **30 m** to walk instead of 50 (the dot bar keeps 2 m a dot). It doesn't open the morning brief.
+  - When it starts ringing, Walk Clock tells GeminiDate (`walkRang`), which moves the reminder on and hands over the next time for a repeating one. When it's walked off, Walk Clock tells GeminiDate (`walkDone`), which finishes it and ticks its task.
+  - A reminder that comes while something is already ringing rings a minute later. If the wake alarm comes during a reminder, the reminder counts as done and the ring becomes the wake alarm (50 m, from the start).
+  - A restart mid-reminder rings it again as a reminder. Reminders missed while the phone was off ring once after it starts, if they're less than 12 hours late; older ones are dropped.
 
 ### Timer
 - Keep the timer state in storage (end time while running, time left while paused), so the tab rebuilds itself after the app is closed.

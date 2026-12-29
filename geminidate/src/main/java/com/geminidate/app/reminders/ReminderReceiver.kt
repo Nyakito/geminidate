@@ -50,6 +50,14 @@ class SystemEventReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             -> ReminderScheduler.scheduleAll(context)
+            // Walk Clock removed or its data cleared: it no longer has our walk
+            // reminders, so set them here (or hand them over again).
+            Intent.ACTION_PACKAGE_FULLY_REMOVED,
+            Intent.ACTION_PACKAGE_DATA_CLEARED,
+            -> if (intent.data?.schemeSpecificPart == com.walkalarm.app.core.Link.WALK_CLOCK) {
+                WalkHandover.clear(context)
+                ReminderScheduler.scheduleAll(context)
+            }
         }
     }
 }

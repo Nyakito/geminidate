@@ -57,6 +57,20 @@ object WalkClockLink {
 
     fun clearWakeOnce(c: Context): Boolean = call(c, Link.METHOD_CLEAR_WAKE_ONCE, android.os.Bundle()) != null
 
+    /**
+     * Walk Clock rings this occurrence of walk reminder [id] at [at] on its own
+     * walking screen. False if it can't (not installed, too old, not signed
+     * with the same key, or the time is past): then GeminiDate rings it itself.
+     */
+    fun setWalkReminder(c: Context, id: Long, at: Long, title: String): Boolean =
+        call(c, Link.METHOD_SET_WALK_REMINDER, android.os.Bundle().apply {
+            putLong(Link.EXTRA_ID, id); putLong(Link.EXTRA_AT, at); putString(Link.EXTRA_TITLE, title)
+        })?.getBoolean(Link.KEY_OK) == true
+
+    fun cancelWalkReminder(c: Context, id: Long) {
+        call(c, Link.METHOD_CANCEL_WALK_REMINDER, android.os.Bundle().apply { putLong(Link.EXTRA_ID, id) })
+    }
+
     /** Opens NovaMode's setup in Walk Clock, named after [title]; the focused time comes back to task [taskId]. */
     fun focus(a: Activity, title: String, taskId: Long = -1): Boolean = try {
         a.startActivity(focusIntent(title, taskId))

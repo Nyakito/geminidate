@@ -14,8 +14,8 @@ import com.walkalarm.app.core.WakePlan
 import java.time.LocalDate
 
 /**
- * GeminiDate asks here when Walk Clock rings on a date, and sets a one-off
- * wake time for one date. Only callers holding the shared signature
+ * GeminiDate asks here when Walk Clock rings on a date, sets a one-off
+ * wake time for one date, and hands over walk reminders to ring. Only callers holding the shared signature
  * permission get through; there are no tables, only [call].
  */
 class LinkProvider : ContentProvider() {
@@ -46,6 +46,23 @@ class LinkProvider : ContentProvider() {
                 require(hour in 0..23 && minute in 0..59) { "bad time" }
                 store.wakeOnce = WakeOnce(LocalDate.ofEpochDay(e.getLong(Link.EXTRA_DAY)), hour, minute)
                 next(AlarmScheduler.scheduleDaily(c))
+            }
+            Link.METHOD_SET_WALK_REMINDER -> {
+                val e = extras ?: return null
+                val r = com.walkalarm.app.core.WalkReminder(e.getLong(Link.EXTRA_ID, -1), e.getLong(Link.EXTRA_AT, 0), e.getString(Link.EXTRA_TITLE).orEmpty())
+                require(r.id > 0) { "bad id" }
+                val ok = com.walkalarm.app.core.WalkReminders.accepts(r.at, System.currentTimeMillis())
+                if (ok) {
+                    store.walkReminders = com.walkalarm.app.core.WalkReminders.put(store.walkReminders, r)
+                    AlarmScheduler.scheduleReminders(c)
+                }
+                Bundle().apply { putBoolean(Link.KEY_OK, ok) }
+            }
+            Link.METHOD_CANCEL_WALK_REMINDER -> {
+                val id = extras?.getLong(Link.EXTRA_ID, -1) ?: return null
+                store.walkReminders = com.walkalarm.app.core.WalkReminders.remove(store.walkReminders, id)
+                AlarmScheduler.cancelReminder(c, id)
+                Bundle().apply { putBoolean(Link.KEY_OK, true) }
             }
             Link.METHOD_CLEAR_WAKE_ONCE -> {
                 store.wakeOnce = null

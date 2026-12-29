@@ -7,11 +7,13 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import com.geminidate.app.data.TaskStore
+import com.geminidate.app.reminders.Reminders
 import com.walkalarm.app.core.Link
 
 /**
- * Walk Clock reports here when a NovaMode session started from a task ends,
- * and its focused time is added to the task. Only callers holding the shared
+ * Walk Clock reports here when a NovaMode session started from a task ends
+ * (its focused time is added to the task), and when a walk reminder it was
+ * handed rings and is walked off. Only callers holding the shared
  * signature permission get through; there are no tables, only [call].
  */
 class LinkProvider : ContentProvider() {
@@ -24,7 +26,18 @@ class LinkProvider : ContentProvider() {
             throw SecurityException("needs ${Link.PERMISSION}")
         }
         return when (method) {
+            Link.METHOD_WALK_RANG -> {
+                val e = extras ?: return null
+                Reminders.rangInWalkClock(c, e.getLong(Link.EXTRA_ID, -1), e.getLong(Link.EXTRA_AT, 0))
+                Bundle()
+            }
+            Link.METHOD_WALK_DONE -> {
+                Reminders.done(c, extras?.getLong(Link.EXTRA_ID, -1) ?: return null)
+                Bundle()
+            }
             Link.METHOD_ADD_FOCUS -> {
+                // Tasks are in normal storage, closed until the first unlock after a restart.
+                if (!c.getSystemService(android.os.UserManager::class.java).isUserUnlocked) return null
                 val e = extras ?: return null
                 val id = e.getLong(Link.EXTRA_TASK_ID, -1)
                 val ms = e.getLong(Link.EXTRA_MS, 0)

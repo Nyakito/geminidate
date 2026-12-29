@@ -137,14 +137,19 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - It can show over the lock screen, but then only the date and "Unlock to see your day". It asks to unlock, and fills in the rows once the phone is unlocked. Event and task titles never show on the lock screen.
   - **Open GeminiDate** goes to the app; **Done** closes it.
   - Walk reminders will not open it.
-- Walk reminders ring through Walk Clock's walking screen.
+- **Walk reminders through Walk Clock (built, not yet tested on the phone):** when Walk Clock is installed and signed with the same key, a walk reminder's next time is handed to it, and GeminiDate sets no alarm of its own for it. Walk Clock rings it on its walking screen (30 m) and reports back:
+  - `walkRang`: GeminiDate moves it on, as if it had rung here, and hands over the next time of a repeating one. A report of a ring before the stored time means the reminder was moved meanwhile, so it's ignored. So is a second report for a one-off.
+  - `walkDone`: GeminiDate finishes it and ticks its task, like Done.
+  - Which reminders are handed over is kept in device-protected storage (`WalkHandover`). Editing, deleting or turning walking off takes the reminder back.
+  - If Walk Clock can't take a reminder (not installed, too old, the call fails), GeminiDate rings it itself, as before.
+  - If Walk Clock is uninstalled or its data is cleared, GeminiDate hears of it (`PACKAGE_FULLY_REMOVED`, `PACKAGE_DATA_CLEARED`) and sets its own alarms again.
+  - GeminiDate's provider is direct-boot aware, so this works before the first unlock after a restart. Adding focus time waits for the unlock, since tasks are in normal storage.
+  - GeminiDate's missed-reminder catch-up skips handed-over one-offs, because Walk Clock rings those after a restart itself.
+  - A force-stop of Walk Clock clears its alarms, and GeminiDate can't tell. They are set again when Walk Clock is next opened (as its wake alarm is), or when the phone restarts.
 - **Focus time saved to the task (built, not yet tested on the phone):** when a NovaMode session started by long-pressing a task ends, Walk Clock adds its focused time (breaks not counted) to that task. The task's row then shows, for example, "1 h 5 min focused" (under a minute isn't shown). Time adds up across sessions. When a repeating task is ticked, the next occurrence starts from zero.
   - Walk Clock calls GeminiDate's provider (`content://com.geminidate.app.link`, method `addFocus`), which checks the link permission itself. It does this off the main thread. Walk Clock's summary notification adds "Added to the task in GeminiDate" only once the call succeeds. If the task was deleted or GeminiDate isn't installed, the time is only in Walk Clock's summary.
   - The time is stored in `tasks.focus_ms` (database version 3). Saving a task from its panel never writes that column, so a panel that was open during the session can't overwrite the time.
   - The link stays even if you rename the session in the setup. A session lost to a phone restart sends nothing.
-- Walk Clock needs these changes:
-  - An exported provider and a broadcast, both protected by the signature permission.
-  - Support for more than one alarm.
 
 ## Data
 - Tasks, reminders and notes go in SQLite (`android.database.sqlite`). Reminders also go in device-protected storage.

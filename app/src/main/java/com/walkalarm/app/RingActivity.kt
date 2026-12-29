@@ -11,7 +11,6 @@ import android.view.WindowManager
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
-import com.walkalarm.app.core.Tuning
 import com.walkalarm.app.link.GeminiDateLink
 import com.walkalarm.app.ui.DotMatrixView
 import com.walkalarm.app.ui.DotProgressView
@@ -79,11 +78,22 @@ class RingActivity : Activity() {
     }
 
     private fun render(s: AlarmService.State) {
+        val title = findViewById<TextView>(R.id.reminder_title)
+        if (s.reminderTitle != null) {
+            findViewById<DotMatrixView>(R.id.heading).text = getString(R.string.dm_reminder)
+            title.text = s.reminderTitle
+            title.visibility = android.view.View.VISIBLE
+        } else {
+            findViewById<DotMatrixView>(R.id.heading).text = getString(R.string.tab_alarm)
+            title.visibility = android.view.View.GONE
+        }
+        // 2 m a dot for the wake alarm (25 dots), the same spacing for a shorter walk.
+        progress.dots = (s.targetMetres / 2).toInt().coerceAtLeast(1)
         progress.progress = s.progress
         if (s.done) {
-            status.text = getString(R.string.dm_ring_done)
+            status.text = getString(if (s.reminderTitle != null) R.string.dm_ring_done_reminder else R.string.dm_ring_done)
             status.litColor = getColor(SharedR.color.red)
-            metres.text = String.format(Locale.US, "%.0f", Tuning.TARGET_METRES)
+            metres.text = String.format(Locale.US, "%.0f", s.targetMetres)
             metresLabel.setText(R.string.metres_walked)
             if (!finishing) {
                 finishing = true

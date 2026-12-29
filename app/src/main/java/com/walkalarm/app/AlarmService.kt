@@ -25,6 +25,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import com.walkalarm.app.core.Tuning
+import com.walkalarm.app.core.WalkReminder
+import com.walkalarm.app.core.WalkReminders
+import com.walkalarm.app.link.GeminiDateLink
 import com.walkalarm.app.core.WalkSession
 
 /**
@@ -39,6 +42,9 @@ class AlarmService : Service(), SensorEventListener {
         val progress: Double,
         val walking: Boolean,
         val done: Boolean,
+        val targetMetres: Double = Tuning.TARGET_METRES,
+        /** A GeminiDate walk reminder's title; null for the wake alarm. */
+        val reminderTitle: String? = null,
     )
 
     companion object {
@@ -57,6 +63,24 @@ class AlarmService : Service(), SensorEventListener {
         }
 
         fun isRinging(): Boolean = instance?.ringing == true
+
+        private const val EXTRA_REM_ID = "rem_id"
+        private const val EXTRA_REM_AT = "rem_at"
+        private const val EXTRA_REM_TITLE = "rem_title"
+
+        /** Rings a GeminiDate walk reminder: walk 30 m to stop it. */
+        fun startReminder(context: Context, r: WalkReminder) {
+            context.startForegroundService(
+                Intent(context, AlarmService::class.java)
+                    .putExtra(EXTRA_REM_ID, r.id).putExtra(EXTRA_REM_AT, r.at).putExtra(EXTRA_REM_TITLE, r.title),
+            )
+        }
+
+        private fun reminderFrom(i: Intent?): WalkReminder? {
+            val id = i?.getLongExtra(EXTRA_REM_ID, -1) ?: return null
+            if (id <= 0) return null
+            return WalkReminder(id, i.getLongExtra(EXTRA_REM_AT, 0), i.getStringExtra(EXTRA_REM_TITLE).orEmpty())
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -64,6 +88,8 @@ class AlarmService : Service(), SensorEventListener {
     private lateinit var audio: AudioManager
 
     private var ringing = false
+    /** The walk reminder ringing, or null for the wake alarm. */
+    private var reminder: WalkReminder? = null
     private var session = WalkSession()
     private var player: MediaPlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -94,10 +120,37 @@ class AlarmService : Service(), SensorEventListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Always enter the foreground first, so Android doesn't kill us for being slow.
+        val incoming = reminderFrom(intent)
+        if (!ringing) reminder = incoming
         enterForeground()
         if (ringing) {
-            Log.i(TAG, "Already ringing; ignoring a second fire")
+            when {
+                incoming != null -> {
+                    // Something is ringing already: this reminder rings a minute after.
+                    Log.i(TAG, "Already ringing; walk reminder ${incoming.id} waits a minute")
+                    store.walkReminders = WalkReminders.put(store.walkReminders, incoming.copy(at = System.currentTimeMillis() + 60_000))
+                    AlarmScheduler.scheduleReminders(this)
+                }
+                reminder != null -> {
+                    // The wake alarm came during a walk reminder: it becomes the wake alarm.
+                    Log.i(TAG, "Wake alarm during walk reminder ${reminder?.id}; switching")
+                    reportDone(reminder!!)
+                    reminder = null
+                    store.ringingReminder = null
+                    session = WalkSession()
+                    enterForeground()
+                    publish()
+                }
+                else -> Log.i(TAG, "Already ringing; ignoring a second fire")
+            }
             return START_STICKY
+        }
+        val r = reminder
+        if (r != null) {
+            store.walkReminders = WalkReminders.remove(store.walkReminders, r.id)
+            store.ringingReminder = r
+            val app = applicationContext
+            Thread { GeminiDateLink.walkRang(app, r.id, r.at) }.start()
         }
         startRinging()
         return START_STICKY
@@ -127,8 +180,11 @@ class AlarmService : Service(), SensorEventListener {
 
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.ring_still))
-            .setContentText(getString(R.string.notification_text, Tuning.TARGET_METRES.toInt()))
+            .setContentTitle(reminder?.title?.ifEmpty { null } ?: getString(R.string.ring_still))
+            .setContentText(
+                if (reminder != null) getString(R.string.notification_text_reminder, WalkReminders.METRES.toInt())
+                else getString(R.string.notification_text, Tuning.TARGET_METRES.toInt()),
+            )
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -152,7 +208,7 @@ class AlarmService : Service(), SensorEventListener {
     private fun startRinging() {
         ringing = true
         store.ringing = true
-        session = WalkSession()
+        session = if (reminder != null) WalkSession(WalkReminders.METRES) else WalkSession()
         loggedSteps = -1
 
         wakeLock = getSystemService(PowerManager::class.java)
@@ -244,7 +300,7 @@ class AlarmService : Service(), SensorEventListener {
     }
 
     private fun publish() {
-        val s = State(session.metresLeft, session.progress, session.isWalking, session.isDone)
+        val s = State(session.metresLeft, session.progress, session.isWalking, session.isDone, session.targetMetres, reminder?.title)
         lastState = s
         listener?.invoke(s)
     }
@@ -252,12 +308,24 @@ class AlarmService : Service(), SensorEventListener {
     private fun finishRinging() {
         ringing = false
         store.ringing = false
-        // The ringing screen opens the morning brief, even if it's only shown again later.
-        store.walkDoneAt = System.currentTimeMillis()
+        val r = reminder
+        if (r != null) {
+            store.ringingReminder = null
+            reportDone(r)
+        } else {
+            // The ringing screen opens the morning brief, even if it's only shown again later.
+            store.walkDoneAt = System.currentTimeMillis()
+        }
         stopEverything()
         publish()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    /** Tells GeminiDate the walk reminder was walked off. */
+    private fun reportDone(r: WalkReminder) {
+        val app = applicationContext
+        Thread { GeminiDateLink.walkDone(app, r.id) }.start()
     }
 
     private fun stopEverything() {

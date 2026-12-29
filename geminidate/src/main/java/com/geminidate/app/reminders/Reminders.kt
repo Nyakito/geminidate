@@ -36,6 +36,25 @@ object Reminders {
     }
 
     /**
+     * Walk Clock started ringing walk reminder [id] at [atMs]: move it on as
+     * if it had rung here (a repeating one is handed over again for its next
+     * time). Walk Clock may ring late (something else was ringing, or after a
+     * restart), never early, so a ring before the stored time means the
+     * reminder was moved since and it's ignored; so is a deleted one, or a
+     * one-off that already rang.
+     */
+    fun rangInWalkClock(c: Context, id: Long, atMs: Long) {
+        val store = ReminderStore.get(c)
+        val r = store.byId(id) ?: return
+        val due = r.at.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        if (!r.walk || atMs + 60_000 < due || (r.repeat == Repeat.NONE && r.firedAt != null)) return
+        Log.i(TAG, "reminder $id rang in Walk Clock")
+        val next = ReminderLogic.afterFiring(r, LocalDateTime.now(), System.currentTimeMillis())
+        store.save(next)
+        ReminderScheduler.schedule(c, next)
+    }
+
+    /**
      * Done: a one-off is finished and goes away; a repeating one has already
      * moved to its next time, so only the notification goes. A reminder made
      * for a task also ticks the task.

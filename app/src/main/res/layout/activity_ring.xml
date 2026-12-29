@@ -10,6 +10,16 @@
 
     <include layout="@layout/heading" />
 
+    <!-- A GeminiDate walk reminder's title; hidden for the wake alarm. -->
+    <TextView
+        android:id="@+id/reminder_title"
+        style="@style/Body"
+        android:layout_marginTop="20dp"
+        android:textAllCaps="false"
+        android:letterSpacing="0.02"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"

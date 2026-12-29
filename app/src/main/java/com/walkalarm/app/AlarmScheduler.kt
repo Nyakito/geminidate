@@ -13,6 +13,8 @@ object AlarmScheduler {
 
     const val ACTION_DAILY = "com.walkalarm.app.action.DAILY"
     const val ACTION_TEST = "com.walkalarm.app.action.TEST"
+    const val ACTION_REMINDER = "com.walkalarm.app.action.REMINDER"
+    const val EXTRA_REMINDER_ID = "reminder_id"
 
     private const val REQ_DAILY = 1
     private const val REQ_TEST = 2
@@ -52,6 +54,26 @@ object AlarmScheduler {
         setAlarmClock(context, am, at, op)
         return at
     }
+
+    /** Sets an alarm for every walk reminder GeminiDate handed over. */
+    fun scheduleReminders(context: Context) {
+        val am = context.getSystemService(AlarmManager::class.java)
+        for (r in AlarmStore(context).walkReminders) setAlarmClock(context, am, r.at, reminderIntent(context, r.id))
+    }
+
+    fun cancelReminder(context: Context, id: Long) {
+        context.getSystemService(AlarmManager::class.java).cancel(reminderIntent(context, id))
+    }
+
+    private fun reminderIntent(context: Context, id: Long): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, 0,
+            Intent(context, AlarmReceiver::class.java).setAction(ACTION_REMINDER)
+                // The data keeps each reminder's intent distinct.
+                .setData(android.net.Uri.parse("walkclock://reminder/$id"))
+                .putExtra(EXTRA_REMINDER_ID, id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     /** Rings in [delayMs] using the same path as the real alarm, without touching the daily one. */
     fun scheduleTest(context: Context, delayMs: Long = 10_000) {
