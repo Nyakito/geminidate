@@ -13,14 +13,22 @@ import com.walkalarm.app.MainActivity
 import com.walkalarm.app.R
 
 /**
- * NovaMode in Control Centre (Quick Settings). Off: a tap opens the Nova setup
- * (name and break length). On: it shows what's running ("Training", "Break")
- * and a tap goes back to the counter, where End and Break are.
+ * NovaMode in Control Centre (Quick Settings). A tap turns NovaMode on or off
+ * right there, without opening Walk Clock: on, it counts up and keeps the
+ * screen awake; off, it ends the session and posts the summary notification.
+ * While on, the tile shows what's running ("Training", "Break").
+ *
+ * A long-press opens Walk Clock ([NovaTileLongPress]): the counter if a
+ * session is running, otherwise the Nova setup.
  */
 class NovaTile : TileService() {
 
     companion object {
         private const val PREFS = "nova_tile"
+
+        /** Walk Clock's Nova setup on the Timer tab. */
+        fun setupIntent(c: Context): Intent =
+            MainActivity.intent(c, MainActivity.TAB_TIMER).putExtra(MainActivity.EXTRA_NOVA_SETUP, true)
 
         /** Asks the tile to redraw; call whenever NovaMode starts, pauses or ends. */
         fun update(c: Context) {
@@ -76,13 +84,23 @@ class NovaTile : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val open = if (NovaControl.isOn(this)) {
-            Intent(this, NovaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        } else {
-            MainActivity.intent(this, MainActivity.TAB_TIMER).putExtra(MainActivity.EXTRA_NOVA_SETUP, true)
+        if (NovaControl.isOn(this)) {
+            NovaControl.end(this)
+            render()
+            return
         }
-        val go = Runnable { launch(open) }
-        if (isLocked) unlockAndRun(go) else go.run()
+        val store = NovaStore(this)
+        try {
+            // A plain count-up, with the last break length picked.
+            NovaControl.start(this, 0, false, "", store.lastBreakMs)
+            render()
+        } catch (e: IllegalStateException) {
+            // Android wouldn't start the service from here: open the setup instead.
+            store.clear()
+            NovaTile.update(this)
+            val go = Runnable { launch(setupIntent(this)) }
+            if (isLocked) unlockAndRun(go) else go.run()
+        }
     }
 
     @Suppress("DEPRECATION")

@@ -121,6 +121,17 @@
             </intent-filter>
         </service>
 
+        <!-- Long-press on the NovaMode tile opens Walk Clock. -->
+        <activity
+            android:name=".nova.NovaTileLongPress"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".timer.TimerRingActivity"
             android:directBootAware="true"
