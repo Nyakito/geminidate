@@ -1,53 +1,4 @@
-# GeminiDate and Walk Clock
-
-Two Android apps that work together, in the same black-and-white dot-matrix style:
-
-- **GeminiDate**: your calendar, tasks, reminders and notes in one place.
-- **Walk Clock**: an alarm clock you can't sleep through. You stop it by walking 50 metres.
-
-<p align="center">
-  <a href="https://github.com/Nyakito/geminidate/releases/latest"><b>⬇ Download GeminiDate</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Nyakito/walk-clock/releases/latest"><b>⬇ Download Walk Clock</b></a>
-</p>
-
-> **Install both.** GeminiDate works on its own, but walk reminders, the morning brief, focus time and wake times from your calendar need Walk Clock.
-
----
-
-## GeminiDate
-
-**Your calendar, tasks, reminders and notes in one place.** It shows the calendars already on your phone (Google, Samsung, Outlook), with no account of its own.
-
-<p align="center">
-  <img src="docs/screenshots/geminidate/day.png" width="22%" alt="Day view" />
-  <img src="docs/screenshots/geminidate/month.png" width="22%" alt="Month grid" />
-  <img src="docs/screenshots/geminidate/tasks.png" width="22%" alt="Tasks tab" />
-  <img src="docs/screenshots/geminidate/reminders.png" width="22%" alt="Reminders tab" />
-</p>
-
-### Features
-
-- **Day:** the day's events and tasks. Swipe to change day; tap the heading for the month grid.
-- **Tasks:** type `rent 1st jan`, `gym every mon` or `dentist fri 3pm` and the date and repeat are understood.
-- **Reminders:** a sound for each kind, with Done and Snooze. A walking reminder can ring until you've walked 30 m.
-- **Plan your day:** at bedtime (22:00 by default) tomorrow's list opens with **Wake up on time** written in first. After Walk Clock's morning alarm the list comes up on screen, and a few friendly pop-ups remind you of open tasks.
-- **With Walk Clock:** an earlier alarm when your day starts early, a NovaMode focus timer from a task, and a morning brief after the wake-up walk.
-- **Private:** no internet permission, no accounts, ads or analytics.
-
-### Install GeminiDate
-
-You need **Android 8.1 or newer**.
-
-1. Install **Walk Clock** first (see [below](#install-walk-clock)).
-2. Download `GeminiDate-<version>.apk` from the [latest release](https://github.com/Nyakito/geminidate/releases/latest) and open it to install.
-3. Open **GeminiDate** and tap **Show my calendars**.
-
-To update, install the new APK over the old one; your data is kept. The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
-
----
-
-## Walk Clock
+# Walk Clock
 
 **An Android alarm clock you can't sleep through.** The wake alarm rings and turns on the torch until you've walked **50 metres** with your phone. There is no snooze and no stop button. Walk Clock also has a world clock, a timer and a stopwatch, all in a minimal black-and-white dot-matrix style.
 
@@ -58,7 +9,9 @@ To update, install the new APK over the old one; your data is kept. The full spe
   <img src="docs/screenshots/stopwatch.png" width="22%" alt="Stopwatch tab" />
 </p>
 
-### Features
+The companion app **[GeminiDate](https://github.com/Nyakito/geminidate)** adds a calendar, tasks and reminders that work with your alarm.
+
+## Features
 
 **Wake alarm**
 - Rings loudly and lights the rear torch, even when the phone is locked.
@@ -81,7 +34,7 @@ To update, install the new APK over the old one; your data is kept. The full spe
 
 **Private by design**: no internet permission, no accounts, ads or analytics. Nothing leaves your phone.
 
-### Install Walk Clock
+## Install
 
 You need an Android phone running **Android 8.1 or newer**.
 
@@ -94,7 +47,7 @@ You need an Android phone running **Android 8.1 or newer**.
 
 **Updating:** install the new APK over the old one. Your settings are kept.
 
-### Known limits
+## Known limits
 
 - It counts steps, so walking on the spot also counts.
 - Android doesn't let any app block switching the phone off. If you switch it off or force-stop the app, the alarm won't ring, though a ring in progress resumes after a restart.
@@ -124,4 +77,4 @@ The full guide is in [**CONTRIBUTING.md**](CONTRIBUTING.md). The complete specif
 
 ## License
 
-Walk Clock and GeminiDate are free software under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. If you distribute a modified version, you must also publish its source under the GPL.
+Walk Clock is free software under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. If you distribute a modified version, you must also publish its source under the GPL.
