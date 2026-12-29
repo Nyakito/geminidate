@@ -14,7 +14,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import com.geminidate.app.reminders.Notifier
+import com.geminidate.app.reminders.ReminderScheduler
 import com.geminidate.app.tabs.DayTab
+import com.geminidate.app.tabs.RemindersTab
 import com.geminidate.app.tabs.Tab
 import com.geminidate.app.tabs.TasksTab
 import com.geminidate.app.ui.Motion
@@ -27,8 +30,11 @@ class MainActivity : Activity() {
     companion object {
         const val TAB_DAY = 0
         const val TAB_TASKS = 1
+        const val TAB_REMINDERS = 2
+        const val EXTRA_TAB = "tab"
         private const val KEY_TAB = "tab"
         private const val REQ_CALENDAR = 10
+        private const val REQ_NOTIFICATIONS = 11
     }
 
     lateinit var overlay: Overlay
@@ -49,21 +55,36 @@ class MainActivity : Activity() {
 
         val content = findViewById<FrameLayout>(R.id.content)
         dayTab = DayTab(this, content)
-        tabs = listOf(dayTab, TasksTab(this, content))
+        tabs = listOf(dayTab, TasksTab(this, content), RemindersTab(this, content))
         for (t in tabs) {
             t.view.visibility = View.GONE
             content.addView(t.view)
         }
         buildTabBar()
 
-        current = savedInstanceState?.getInt(KEY_TAB)
+        current = intent.getIntExtra(EXTRA_TAB, -1).takeIf { it >= 0 }
+            ?: savedInstanceState?.getInt(KEY_TAB)
             ?: getPreferences(MODE_PRIVATE).getInt(KEY_TAB, TAB_DAY)
         select(current, animate = false)
+
+        // A fresh install or a force-stop gets no boot broadcast: set the alarms here too.
+        Notifier.ensureChannels(this)
+        ReminderScheduler.scheduleAll(this)
 
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = OnBackInvokedCallback { handleBack() }
             backCallback = cb
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val tab = intent.getIntExtra(EXTRA_TAB, -1)
+        if (tab >= 0) {
+            if (overlay.isShowing) closePanel()
+            select(tab)
         }
     }
 
@@ -140,7 +161,7 @@ class MainActivity : Activity() {
     private fun buildTabBar() {
         val bar = findViewById<LinearLayout>(R.id.tabbar)
         val d = resources.displayMetrics.density
-        val names = listOf(R.string.tab_day, R.string.tab_tasks)
+        val names = listOf(R.string.tab_day, R.string.tab_tasks, R.string.tab_reminders)
         for ((i, name) in names.withIndex()) {
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -186,9 +207,29 @@ class MainActivity : Activity() {
             !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR) &&
             checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED
 
+    /** Android 13+ asks at runtime; without it reminders are dropped silently. */
+    fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !getPreferences(MODE_PRIVATE).getBoolean("notifications_asked", false)
+        ) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_asked", true).apply()
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
+        } else {
+            // Asked before, or switched off later: only Settings can turn it back on.
+            try {
+                startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            } catch (e: android.content.ActivityNotFoundException) {}
+        }
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_CALENDAR) dayTab.onCalendarAccessChanged()
+        if (requestCode == REQ_NOTIFICATIONS) tabs[current].onShow()
     }
 
     private fun handleBack() {

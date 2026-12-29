@@ -145,7 +145,14 @@ object TaskPanel {
         if (existing != null) {
             p.findViewById<View>(R.id.task_delete).apply {
                 visibility = View.VISIBLE
-                setOnClickListener { Motion.confirm(it); store.delete(existing.id); a.closePanel() }
+                setOnClickListener {
+                    Motion.confirm(it)
+                    store.delete(existing.id)
+                    // Its reminder (from quick add) goes with it.
+                    com.geminidate.app.reminders.Reminders.forTask(a, existing.id)
+                        .forEach { r -> com.geminidate.app.reminders.Reminders.delete(a, r.id) }
+                    a.closePanel()
+                }
             }
             if (existing.isDone) {
                 p.findViewById<View>(R.id.task_reopen).apply {

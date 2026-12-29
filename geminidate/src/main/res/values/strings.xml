@@ -13,7 +13,7 @@
     <string name="nothing_planned">Nothing planned</string>
     <string name="all_day">All day</string>
 
-    <string name="quick_add_hint">Add a task for today</string>
+    <string name="quick_add_hint">Add a task · e.g. rent 1st jan</string>
     <string name="group_overdue">Overdue</string>
     <string name="group_today">Today</string>
     <string name="group_upcoming">Upcoming</string>
@@ -43,4 +43,48 @@
     <string name="cancel">Cancel</string>
     <string name="reopen">Mark not done</string>
     <string name="repeats">Repeats %1$s</string>
+
+    <!-- Reminders -->
+    <string name="tab_reminders">Remind</string>
+    <string name="cat_general">General</string>
+    <string name="cat_work">Work</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_social">Social</string>
+    <string name="cat_errand">Errand</string>
+    <string name="cat_event">Event</string>
+    <string name="channel_reminders">%1$s reminders</string>
+    <string name="channel_walk">Walk reminders</string>
+    <string name="channel_walk_desc">Rings until you walk. Its sound is played by the app.</string>
+    <string name="channel_suggest">Reminder suggestions</string>
+    <string name="channel_suggest_desc">When a notification mentions a time, asks whether to add a reminder.</string>
+    <string name="reminder_text">%1$s · %2$s</string>
+    <string name="action_done">Done</string>
+    <string name="action_snooze">Snooze 10 min</string>
+    <string name="walk_ring_title">Walk reminder</string>
+    <string name="walk_ring_text">Walk %1$d m to stop it</string>
+    <string name="dm_walk">Walk</string>
+    <string name="dm_walk_still">Start walking</string>
+    <string name="dm_walk_walking">Keep going</string>
+    <string name="dm_walk_done">Done</string>
+    <string name="walk_metres_left">Metres left</string>
+    <string name="walk_metres_walked">Metres walked</string>
+    <string name="cd_walk_metres_left">%1$.0f metres left</string>
+    <string name="heading_reminders">Reminders</string>
+    <string name="heading_reminder">Reminder</string>
+    <string name="heading_new_reminder">New reminder</string>
+    <string name="add_reminder">+ Reminder</string>
+    <string name="no_reminders">No reminders yet</string>
+    <string name="group_earlier">Earlier · not done</string>
+    <string name="snoozed">Snoozed</string>
+    <string name="walk_meta">Walk %1$d m</string>
+    <string name="reminder_title_hint">Remind me to…</string>
+    <string name="label_time">Time · tap to change</string>
+    <string name="label_day">Day</string>
+    <string name="label_sound">Sound · tap to hear</string>
+    <string name="walk_toggle">Walk to stop</string>
+    <string name="walk_hint_on">Rings until you walk %1$d m, like Walk Clock</string>
+    <string name="walk_hint_off">Stops with Done or Snooze. For walks, turn on Walk to stop (%1$d m).</string>
+    <string name="err_time">That isn\'t a time</string>
+    <string name="err_time_passed">That time has passed. Pick a later time or day.</string>
+    <string name="notifications_off">Notifications are off, so reminders can\'t ring. Turn on ›</string>
 </resources>

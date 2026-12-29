@@ -15,7 +15,11 @@ import com.geminidate.app.core.TaskLogic
 import com.geminidate.app.data.TaskStore
 import com.geminidate.app.ui.Motion
 import com.walkalarm.app.ui.DotMatrixView
+import com.geminidate.app.core.ReminderLogic
+import com.geminidate.app.core.TimeParser
+import com.geminidate.app.reminders.Reminders
 import java.time.LocalDate
+import java.time.LocalDateTime
 import com.walkalarm.shared.R as SharedR
 
 /** All tasks, grouped Overdue, Today, Upcoming, Someday and Done, with quick add. */
@@ -38,7 +42,14 @@ class TasksTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             if (!enter) return@setOnEditorActionListener false
             val text = quick.text.toString().trim()
             if (text.isNotEmpty()) {
-                store.save(Task(title = text, due = LocalDate.now()))
+                // "Pay rent 1st jan", "gym every mon": dates and repeats come out of the title.
+                val r = TimeParser.parse(text, LocalDateTime.now())
+                val title = r.title.ifBlank { text }
+                // "3pm" with no day means the next 3pm, which may be tomorrow.
+                val due = r.time?.let { ReminderLogic.resolve(r.date, it, r.repeat, LocalDateTime.now()) }
+                    ?: r.date ?: LocalDate.now()
+                val id = store.save(Task(title = title, due = due, repeat = r.repeat))
+                if (r.time != null) Reminders.addFromQuickAdd(a, title, r, taskId = id)
                 quick.setText("")
                 Motion.confirm(quick)
                 render(animate = true)
