@@ -58,7 +58,7 @@ Two Android apps that work together, in the same black-and-white dot-matrix styl
 You need an Android phone running **Android 8.1 or newer**.
 
 1. Install **Walk Clock** first. See [Install Walk Clock](#install-walk-clock) below.
-2. On your phone, open GeminiDate's [latest release](https://github.com/Nyakito/geminidate/releases/latest) and download `GeminiDate-<version>.apk` (for example `GeminiDate-0.3.0.apk`).
+2. On your phone, open GeminiDate's [latest release](https://github.com/Nyakito/geminidate/releases/latest) and download `GeminiDate-<version>.apk` (for example `GeminiDate-0.3.1.apk`).
 3. Open the downloaded file. Allow installs from your browser or file manager if Android asks, then tap **Install**.
 4. Open **GeminiDate** and tap **Show my calendars** to see your events.
 
