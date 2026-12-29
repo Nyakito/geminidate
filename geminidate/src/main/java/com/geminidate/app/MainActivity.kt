@@ -34,6 +34,13 @@ class MainActivity : Activity() {
         const val TAB_REMINDERS = 2
         const val TAB_NOTES = 3
         const val EXTRA_TAB = "tab"
+        /** Open the plan panel (tomorrow's list at bedtime). */
+        const val EXTRA_PLAN = "plan"
+
+        fun planIntent(c: android.content.Context): android.content.Intent =
+            android.content.Intent(c, MainActivity::class.java)
+                .putExtra(EXTRA_PLAN, true)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         private const val KEY_TAB = "tab"
         private const val REQ_CALENDAR = 10
         private const val REQ_NOTIFICATIONS = 11
@@ -70,12 +77,13 @@ class MainActivity : Activity() {
         select(current, animate = false)
 
         handleOffer(intent)
+        openPlanIfAsked(intent)
 
         // A fresh install or a force-stop gets no boot broadcast: set the alarms here too.
         Notifier.ensureChannels(this)
         // Off the main thread: walk reminders are handed to Walk Clock, which may have to start.
         val app = applicationContext
-        Thread { ReminderScheduler.scheduleAll(app) }.start()
+        Thread { ReminderScheduler.scheduleAll(app); com.geminidate.app.plan.PlanAlarms.schedule(app) }.start()
 
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = OnBackInvokedCallback { handleBack() }
@@ -93,6 +101,14 @@ class MainActivity : Activity() {
             select(tab)
         }
         handleOffer(intent)
+        openPlanIfAsked(intent)
+    }
+
+    private fun openPlanIfAsked(i: android.content.Intent) {
+        if (!i.getBooleanExtra(EXTRA_PLAN, false)) return
+        i.removeExtra(EXTRA_PLAN)
+        if (overlay.isShowing) closePanel { com.geminidate.app.plan.PlanPanel.open(this) }
+        else com.geminidate.app.plan.PlanPanel.open(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

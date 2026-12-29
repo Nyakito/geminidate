@@ -152,6 +152,14 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
   - Tested: a 1 min 16 s session on a test task showed "1 min focused" on its row, and the notification said "Added to the task in GeminiDate".
   - The link stays even if you rename the session in the setup. A session lost to a phone restart sends nothing.
 
+## Plan and nudges (Phase 4)
+- **Bedtime plan:** at bedtime (22:00 by default; 21:00 to 23:00, or off), GeminiDate opens tomorrow's list to fill in. It's a full-screen notification, so it opens on its own when the phone isn't in use, and shows as a pop-up when it is. The panel (`plan/PlanPanel`) has a field (type a task, press Enter, it's added for that day), the day's tasks, the bedtime chips and the pop-up switch.
+  - "Wake up on time" is written in first for every day ahead that hasn't got one (as a priority task), when bedtime comes or the plan for tomorrow is opened. The rules are in `core/Plan`, with tests.
+  - When Walk Clock's wake alarm is walked off, Walk Clock tells GeminiDate (`wokeUp`), which ticks today's "Wake up on time". The morning brief then shows the rest of the day's list.
+- **Pop-ups for open tasks:** three a day at random times between 09:00 and 20:00, one in each third of that window. They're the same times for the same day, so a restart doesn't add more. Each one has a positive line ("Small steps still count.") and the open tasks ("2 left today: Gym and Report. Pick one and commit to it."), and shows only while today's tasks are open. "Wake up on time" doesn't count. They can be turned off in the plan panel. The rules are in `core/Nudge`, with tests.
+- **Control Centre tile ("Plan"):** shows how many of today's tasks are left. A tap opens the plan: today's before 15:00, tomorrow's from then on. A long-press opens GeminiDate.
+- Settings are kept in device-protected storage. The alarms are set again at boot, after an update, on clock changes and when the app opens.
+
 ## Data
 - Tasks, reminders and notes go in SQLite (`android.database.sqlite`). Reminders also go in device-protected storage.
 - Backup is an export file the user saves wherever they choose (Phase 4). It's needed because `allowBackup` is off.
@@ -160,4 +168,4 @@ These are the Walk Clock design rules (see CONTRIBUTING.md), plus:
 1. **Phase 1:** split out `:shared` (done; Walk Clock is unchanged), the GeminiDate shell, the Day and Tasks tabs, phone calendars and the month grid.
 2. **Phase 2:** Reminders and sounds, Notes, the time parser, and time-aware notifications.
 3. **Phase 3:** the connection to Walk Clock.
-4. **Phase 4:** widget, Quick Settings tile, backup, end-of-day review and bedtime nudge.
+4. **Phase 4:** Quick Settings tile and the bedtime plan with pop-ups (built). The widget, backup and end-of-day review were dropped.

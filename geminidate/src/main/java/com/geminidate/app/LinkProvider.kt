@@ -31,6 +31,14 @@ class LinkProvider : ContentProvider() {
                 Reminders.rangInWalkClock(c, e.getLong(Link.EXTRA_ID, -1), e.getLong(Link.EXTRA_AT, 0))
                 Bundle()
             }
+            Link.METHOD_WOKE_UP -> {
+                // Walk Clock's wake alarm was walked off: tick today's "Wake up on time".
+                if (!c.getSystemService(android.os.UserManager::class.java).isUserUnlocked) return null
+                val store = TaskStore.get(c)
+                val t = com.geminidate.app.core.Plan.wakeTaskToTick(store.all(), java.time.LocalDate.now()) ?: return Bundle()
+                Reminders.onTaskCompleted(c, t.id, store.complete(t))
+                Bundle()
+            }
             Link.METHOD_WALK_DONE -> {
                 Reminders.done(c, extras?.getLong(Link.EXTRA_ID, -1) ?: return null)
                 Bundle()

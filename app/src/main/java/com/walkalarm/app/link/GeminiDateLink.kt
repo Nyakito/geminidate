@@ -45,6 +45,9 @@ object GeminiDateLink {
         call(c, Link.METHOD_WALK_RANG, Bundle().apply { putLong(Link.EXTRA_ID, id); putLong(Link.EXTRA_AT, at) })
     }
 
+    /** Off the main thread: the wake alarm was walked off. */
+    fun wokeUp(c: Context) { call(c, Link.METHOD_WOKE_UP, Bundle()) }
+
     /** Off the main thread: walk reminder [id] was walked off. */
     fun walkDone(c: Context, id: Long) {
         call(c, Link.METHOD_WALK_DONE, Bundle().apply { putLong(Link.EXTRA_ID, id) })

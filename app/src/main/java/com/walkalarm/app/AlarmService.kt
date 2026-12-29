@@ -323,6 +323,8 @@ class AlarmService : Service(), SensorEventListener {
         } else {
             // The ringing screen opens the morning brief, even if it's only shown again later.
             store.walkDoneAt = System.currentTimeMillis()
+            val app = applicationContext
+            Thread { GeminiDateLink.wokeUp(app) }.start()
         }
         stopEverything()
         publish()

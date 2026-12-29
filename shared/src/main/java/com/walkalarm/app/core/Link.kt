@@ -64,6 +64,8 @@ object Link {
     const val METHOD_WALK_RANG = "walkRang"
     /** Extra [EXTRA_ID]: its walk was done; GeminiDate finishes it (and ticks its task). */
     const val METHOD_WALK_DONE = "walkDone"
+    /** Walk Clock's wake alarm was walked off: GeminiDate ticks today's "Wake up on time". */
+    const val METHOD_WOKE_UP = "wokeUp"
     const val KEY_TOTAL = "total"
 
     /** Longest name passed to NovaMode; it heads the Nova screen and the notification. */

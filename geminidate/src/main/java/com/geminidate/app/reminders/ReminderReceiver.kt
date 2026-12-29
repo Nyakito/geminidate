@@ -49,7 +49,10 @@ class SystemEventReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
-            -> ReminderScheduler.scheduleAll(context)
+            -> {
+                ReminderScheduler.scheduleAll(context)
+                com.geminidate.app.plan.PlanAlarms.schedule(context)
+            }
             // Walk Clock removed or its data cleared: it no longer has our walk
             // reminders, so set them here (or hand them over again).
             Intent.ACTION_PACKAGE_FULLY_REMOVED,

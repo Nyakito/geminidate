@@ -146,4 +146,22 @@
     <string name="brief_reminders">Reminders</string>
     <string name="brief_more">+ %1$d more</string>
     <string name="brief_no_calendar">Calendar access is off, so events aren\'t shown.</string>
+
+    <!-- Bedtime plan and nudges. -->
+    <string name="plan_tomorrow">TOMORROW</string>
+    <string name="plan_today">TODAY</string>
+    <string name="plan_add_hint">What will you do? ⏎ adds it</string>
+    <string name="plan_bedtime_label">Bedtime · opens this list</string>
+    <string name="plan_bedtime_off">Off</string>
+    <string name="plan_nudges_on">Pop-ups for open tasks: on · tap to turn off</string>
+    <string name="plan_nudges_off">Pop-ups for open tasks: off · tap to turn on</string>
+    <string name="plan_done">Done</string>
+    <string name="plan_empty">Nothing yet.</string>
+    <string name="channel_bedtime">Bedtime plan</string>
+    <string name="channel_nudge">Task pop-ups</string>
+    <string name="bedtime_title">Plan tomorrow</string>
+    <string name="bedtime_text">\"Wake up on time\" is already on the list. What else will you do?</string>
+    <string name="tile_plan">Plan</string>
+    <string name="tile_left">%1$d left today</string>
+    <string name="tile_all_done">All done today</string>
 </resources>
