@@ -11,7 +11,7 @@ Two Android apps that work together, in the same black-and-white dot-matrix styl
   <a href="https://github.com/Nyakito/walk-clock/releases/latest"><b>⬇ Download Walk Clock</b></a>
 </p>
 
-> **Install both.** GeminiDate is Walk Clock's companion and relies on it. Walk Clock keeps your wake alarm, and GeminiDate builds on it: walk reminders ring through the same walk-to-stop idea, and the next features need both apps installed. They include a suggested wake time from your first event, a morning brief after the wake-up walk, and a focus timer started from a task. GeminiDate still opens and works without Walk Clock, but you get the whole thing only with both.
+> **Install both.** GeminiDate is Walk Clock's companion and relies on it. Walk Clock keeps your wake alarm, and GeminiDate builds on it: walk reminders ring through the same walk-to-stop idea, and these features need both apps installed: a suggested wake time from your first event, a morning brief after the wake-up walk, a focus timer started from a task, and walk reminders on Walk Clock's walking screen. GeminiDate still opens and works without Walk Clock, but you get the whole thing only with both.
 
 ---
 
@@ -33,11 +33,23 @@ Two Android apps that work together, in the same black-and-white dot-matrix styl
 - Tasks are grouped Overdue, Today, Upcoming, Someday and Done.
 - Repeating tasks schedule their next one when you tick them.
 
-**Reminders** (new in 0.2.0)
+**Reminders**
 - Each kind of reminder has its own sound: General, Work, Health, Social, Errand and Event. Tap a sound to hear it.
 - Every reminder has **Done** and **Snooze 10 min**.
 - **Walk to stop:** a reminder about walking can ring like Walk Clock's alarm until you've walked 30 m.
 - Reminders still ring after a restart, even before you unlock the phone.
+
+**Plan your day** (new in 0.3.0)
+- At bedtime (22:00 unless you change it) GeminiDate opens tomorrow's list for you to fill in. **Wake up on time** is already written in first.
+- When you walk off Walk Clock's alarm in the morning, that task is ticked and the day's list comes up on screen.
+- During the day, a few pop-ups with a positive message remind you of tasks still open. You can turn them off.
+- A **Plan** tile for Control Centre shows how many tasks are left today.
+
+**With Walk Clock** (new in 0.3.0)
+- **Wake time from your calendar:** if tomorrow starts with an early event, the Day view offers to make Walk Clock ring earlier, for that day only.
+- **Focus on a task:** long-press a task to start NovaMode named after it. The time you spend is added to the task.
+- **Walk reminders** ring on Walk Clock's walking screen.
+- **Morning brief:** after the wake-up walk, today's events, tasks and reminders.
 
 **Private by design**: no internet permission, no accounts, ads or analytics. Calendars from your accounts still appear because Android syncs them, and GeminiDate only reads them on the phone.
 
@@ -46,7 +58,7 @@ Two Android apps that work together, in the same black-and-white dot-matrix styl
 You need an Android phone running **Android 8.1 or newer**.
 
 1. Install **Walk Clock** first. See [Install Walk Clock](#install-walk-clock) below.
-2. On your phone, open GeminiDate's [latest release](https://github.com/Nyakito/geminidate/releases/latest) and download `GeminiDate-<version>.apk` (for example `GeminiDate-0.2.0.apk`).
+2. On your phone, open GeminiDate's [latest release](https://github.com/Nyakito/geminidate/releases/latest) and download `GeminiDate-<version>.apk` (for example `GeminiDate-0.3.0.apk`).
 3. Open the downloaded file. Allow installs from your browser or file manager if Android asks, then tap **Install**.
 4. Open **GeminiDate** and tap **Show my calendars** to see your events.
 
@@ -82,7 +94,7 @@ The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
 
 **Timer**: keypad entry (type `9` `0` for 1:30), pause and resume, and a countdown notification. Your 5 most recent timers start with one tap. When it's done it shows "Time's up" over the lock screen with a normal Stop button.
 
-**NovaMode**: switch it on in the timer for studying or chores. Name what it's for ("Training") and pick a break length. A big landscape counter counts up from 0, or up or down from a time you set. Tap it for a break, which counts down and tells you when it's over. It keeps the screen awake (allow **Display over other apps** when the timer asks, so this works outside the app too) and keeps counting in the background with a notification, and when you turn it off it shows a summary and a notification of how long you spent ("Training · 1 h 20 min"). Add the **NovaMode** tile to Control Centre to start it or get back to it in one tap.
+**NovaMode**: switch it on in the timer for studying or chores. Name what it's for ("Training") and pick a break length. A big landscape counter counts up from 0, or up or down from a time you set. Tap it for a break, which counts down and tells you when it's over. It keeps the screen awake (allow **Display over other apps** when the timer asks, so this works outside the app too) and keeps counting in the background with a notification, and when you turn it off it shows a summary and a notification of how long you spent ("Training · 1 h 20 min"). Add the **NovaMode** tile to Control Centre: a tap turns it on or off without opening the app, and a long-press opens it.
 
 **Stopwatch**: laps, with the slowest lap marked. It keeps running if you close the app.
 
@@ -94,7 +106,7 @@ The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
 
 You need an Android phone running **Android 8.1 or newer**.
 
-1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.2.1.apk`).
+1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.3.0.apk`).
 2. Open the downloaded file. Android will ask you to allow installs from your browser or file manager ("Install unknown apps"). Allow it, then tap **Install**.
 3. Open **Walk Clock**. On the Alarm tab, tap each item under **Phone setup** and allow it. The section disappears when everything is set.
 4. Tap **Test: ring in 10 seconds**, lock the phone, and walk to turn it off.
