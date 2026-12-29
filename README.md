@@ -30,6 +30,8 @@
 
 **Timer**: keypad entry (type `9` `0` for 1:30), pause and resume, and a countdown notification. Your 5 most recent timers start with one tap. When it's done it shows "Time's up" over the lock screen with a normal Stop button.
 
+**NovaMode**: switch it on in the timer for studying or chores. A big landscape counter counts up from 0, or up or down from a time you set. Tap it for breaks. It keeps the screen awake and keeps counting in the background with a notification, and shows a summary of your time when you turn it off.
+
 **Stopwatch**: laps, with the slowest lap marked. It keeps running if you close the app.
 
 **About**: tap **ⓘ** at the top right to see the version, the developer and a link to this source code.

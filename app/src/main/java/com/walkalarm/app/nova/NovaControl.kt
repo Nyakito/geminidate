@@ -1,0 +1,66 @@
+package com.walkalarm.app.nova
+
+import android.content.Context
+import android.content.Intent
+import android.os.SystemClock
+import com.walkalarm.app.core.NovaSession
+
+/** Starts, breaks and ends NovaMode. The screen, the service and the Timer tab all go through here. */
+object NovaControl {
+
+    /** What a finished session looked like, for the summary screen. */
+    data class Summary(
+        val totalOnMs: Long,
+        val workedMs: Long,
+        val breaks: Int,
+        val breakMs: Long,
+        val begunWall: Long,
+        val endedWall: Long,
+    )
+
+    fun isOn(c: Context): Boolean = NovaStore(c).load() != null
+
+    /** A new session: count up from [startMs] (0 for a plain count-up), or down from it. */
+    fun start(c: Context, startMs: Long, countDown: Boolean) {
+        val store = NovaStore(c)
+        store.clear()
+        val s = NovaSession(startMs = startMs, countDown = countDown && startMs > 0)
+        s.start(SystemClock.elapsedRealtime())
+        store.begunWall = System.currentTimeMillis()
+        store.save(s)
+        NovaService.refresh(c)
+    }
+
+    fun toggleBreak(c: Context) {
+        val store = NovaStore(c)
+        val s = store.load() ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (s.onBreak) s.resume(now) else s.takeBreak(now)
+        store.save(s)
+        NovaService.refresh(c)
+    }
+
+    /** Turns NovaMode off and returns what it added up to, or null if it wasn't on. */
+    fun end(c: Context): Summary? {
+        val store = NovaStore(c)
+        val s = store.load() ?: return null
+        val now = SystemClock.elapsedRealtime()
+        val summary = Summary(
+            totalOnMs = s.totalOnMs(now),
+            workedMs = s.workedMs(now),
+            breaks = s.breaks + if (s.onBreak) 1 else 0,
+            breakMs = s.breakTotalMs(now),
+            begunWall = store.begunWall,
+            endedWall = System.currentTimeMillis(),
+        )
+        store.clear()
+        c.stopService(Intent(c, NovaService::class.java))
+        return summary
+    }
+
+    /** Ends NovaMode and shows the summary screen. */
+    fun endAndShowSummary(c: Context) {
+        val s = end(c) ?: return
+        c.startActivity(NovaSummaryActivity.intent(c, s).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}

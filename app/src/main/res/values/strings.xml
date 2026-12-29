@@ -102,5 +102,44 @@
     <string name="timer_channel_running">Timer running</string>
     <string name="timer_channel_ring">Timer finished</string>
     <string name="timer_ring_title">Time\'s up</string>
+
+    <!-- NovaMode -->
+    <string name="nova_toggle">Nova mode</string>
+    <string name="nova_up">Count up</string>
+    <string name="nova_down">Count down</string>
+    <string name="nova_units_zero">Nova · counts up from 0 · or type a time</string>
+    <string name="nova_units_up">Nova · counts up from this time</string>
+    <string name="nova_units_down">Nova · counts down from this time</string>
+    <string name="nova_start">Start Nova</string>
+    <string name="nova_resume_session">Back to Nova</string>
+    <string name="nova_heading">Nova</string>
+    <string name="nova_counting_up">Counting up</string>
+    <string name="nova_counting_up_from">Counting up from %1$s</string>
+    <string name="nova_counting_down">Counting down from %1$s</string>
+    <string name="nova_overtime">Time\'s up · overtime</string>
+    <string name="nova_on_break">Break · %1$s</string>
+    <string name="nova_tap_for_break">Tap the time for a break</string>
+    <plurals name="nova_breaks">
+        <item quantity="one">%1$d break · %2$s</item>
+        <item quantity="other">%1$d breaks · %2$s</item>
+    </plurals>
+    <string name="nova_break">Break</string>
+    <string name="nova_resume">Resume</string>
+    <string name="nova_end">End</string>
+    <string name="nova_cd_tap">Tap to start or end a break</string>
+    <string name="nova_channel">NovaMode</string>
+    <string name="nova_notif_up">NovaMode · counting up</string>
+    <string name="nova_notif_down">NovaMode · counting down</string>
+    <string name="nova_notif_break">NovaMode · on a break</string>
+    <string name="nova_notif_paused_at">Paused at %1$s</string>
+    <string name="nova_summary_heading">Nova off</string>
+    <string name="nova_summary_total">NovaMode was on for</string>
+    <string name="nova_summary_span">%1$s → %2$s</string>
+    <string name="nova_summary_focused">Focused</string>
+    <plurals name="nova_summary_breaks">
+        <item quantity="one">%1$d break</item>
+        <item quantity="other">%1$d breaks</item>
+    </plurals>
+    <string name="nova_summary_done">Done</string>
     <string name="since_finished">Since it finished</string>
 </resources>

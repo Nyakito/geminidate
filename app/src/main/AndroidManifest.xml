@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -47,6 +48,33 @@
             android:taskAffinity="com.walkalarm.app.ring"
             android:turnScreenOn="true"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- NovaMode: landscape counter that keeps the screen on -->
+        <activity
+            android:name=".nova.NovaActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:excludeFromRecents="false"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:taskAffinity="com.walkalarm.app.nova"
+            android:theme="@style/Theme.WalkAlarm.Nova"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <activity
+            android:name=".nova.NovaSummaryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.walkalarm.app.nova" />
+
+        <service
+            android:name=".nova.NovaService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="NovaMode: a study and chores counter the user turns on; it keeps the screen awake and shows the running count until turned off." />
+        </service>
 
         <activity
             android:name=".timer.TimerRingActivity"

@@ -48,6 +48,15 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 - Start, pause, resume and cancel. While it counts down, an ongoing notification shows the time left and has a Cancel action.
 - At zero it rings at the current alarm volume, with no torch. It shows a full-screen "Time's up" screen over the lock screen, counting up the time since it finished. A **Stop** button, on screen and in the notification, ends it. No walking is needed.
 
+### NovaMode
+- A **Nova mode** switch on the Timer tab. With it on, Start opens NovaMode instead of a countdown timer:
+  - Nothing typed: it counts up from 0.
+  - A time typed: **Count up** from it, or **Count down** from it. A countdown reaching zero chimes once, turns red and keeps counting overtime ("+02:10").
+- A full-screen **landscape** screen with huge dot-matrix digits and the system bars hidden. Tap the time, or **Break**, to pause for a break: the digits dim, and a break clock and the break count show.
+- While NovaMode is on, the **screen doesn't sleep**, even outside the app. An ongoing notification with a dot-matrix N icon shows the live count, with **Break/Resume** and **End**. Back only leaves the big screen; nothing reopens by itself, and the count goes on in the background.
+- Turning NovaMode off (End on the screen or the notification, or the Timer tab switch) shows a **summary**: total time on, focused time and breaks, start → end time, and a dot bar of the focused share.
+- The session survives the app closing, but not a phone restart.
+
 ### Stopwatch
 - Start, pause, resume, lap and reset. Laps are listed newest first, each with its lap time and total time.
 - It keeps counting when the app is closed or swiped from recents. A restart of the phone resets it.

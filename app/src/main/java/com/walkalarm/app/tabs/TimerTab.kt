@@ -20,6 +20,10 @@ import com.walkalarm.app.timer.TimerStore
 import com.walkalarm.app.ui.DotMatrixView
 import com.walkalarm.app.ui.DotProgressView
 import com.walkalarm.app.ui.KeypadView
+import com.walkalarm.app.nova.NovaActivity
+import com.walkalarm.app.nova.NovaStore
+import com.walkalarm.app.nova.NovaControl
+import android.widget.TextView
 
 /** Keypad to set the time; then time left, dotted progress, Pause and Cancel. */
 class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
@@ -35,6 +39,12 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val runningButtons: View = view.findViewById(R.id.timer_running_buttons)
     private val pauseBtn: Button = view.findViewById(R.id.timer_pause)
     private val recentRow: LinearLayout = view.findViewById(R.id.timer_recent)
+    private val nova = NovaStore(a)
+    private val novaRow: View = view.findViewById(R.id.timer_nova_row)
+    private val novaToggle: TextView = view.findViewById(R.id.timer_nova)
+    private val novaUp: TextView = view.findViewById(R.id.timer_nova_up)
+    private val novaDown: TextView = view.findViewById(R.id.timer_nova_down)
+    private val unitsText: TextView = view.findViewById(R.id.timer_units)
     private var shownRecent: List<Long>? = null
 
     private val entry = KeypadEntry(6)
@@ -53,7 +63,26 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             if (k == "CLEAR") entry.clear() else entry.press(k)
             render()
         }
+        novaToggle.setOnClickListener {
+            // Turning Nova off while a session runs ends it and shows the summary.
+            if (nova.enabled && NovaControl.isOn(a)) NovaControl.endAndShowSummary(a)
+            nova.enabled = !nova.enabled
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            render()
+        }
+        novaUp.setOnClickListener { nova.countDown = false; render() }
+        novaDown.setOnClickListener { nova.countDown = true; render() }
         startBtn.setOnClickListener {
+            if (nova.enabled) {
+                // NovaMode: an empty keypad counts up from 0; a typed time counts up or down from it.
+                if (!(NovaControl.isOn(a) && entry.isEmpty)) {
+                    NovaControl.start(a, KeypadEntry.timerMillis(entry), nova.countDown)
+                    entry.clear()
+                }
+                NovaActivity.open(a)
+                render()
+                return@setOnClickListener
+            }
             val ms = KeypadEntry.timerMillis(entry)
             if (ms <= 0) return@setOnClickListener
             TimerControl.start(a, ms)
@@ -93,13 +122,38 @@ class TimerTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         runningButtons.visibility = if (idle) View.GONE else View.VISIBLE
         progress.visibility = if (idle) View.GONE else View.VISIBLE
 
-        renderRecent(idle)
+        val novaOn = idle && nova.enabled
+        renderRecent(idle && !novaOn)
+        novaRow.visibility = if (idle) View.VISIBLE else View.GONE
+        novaToggle.isSelected = novaOn
+        val showDirection = novaOn && !entry.isEmpty
+        novaUp.visibility = if (showDirection) View.VISIBLE else View.GONE
+        novaDown.visibility = if (showDirection) View.VISIBLE else View.GONE
+        novaUp.isSelected = !nova.countDown
+        novaDown.isSelected = nova.countDown
 
         if (idle) {
             display.text = TimeText.entryHms(entry.padded)
             display.litColor = a.getColor(if (entry.isEmpty) SharedR.color.grey else SharedR.color.white)
-            startBtn.isEnabled = !entry.isEmpty
-            startBtn.alpha = if (entry.isEmpty) 0.35f else 1f
+            if (novaOn) {
+                val resumable = entry.isEmpty && nova.load() != null
+                unitsText.setText(
+                    when {
+                        entry.isEmpty -> R.string.nova_units_zero
+                        nova.countDown -> R.string.nova_units_down
+                        else -> R.string.nova_units_up
+                    }
+                )
+                startBtn.setText(if (resumable) R.string.nova_resume_session else R.string.nova_start)
+                // Nova can always start: from 0 when nothing is typed.
+                startBtn.isEnabled = true
+                startBtn.alpha = 1f
+            } else {
+                unitsText.setText(R.string.timer_units)
+                startBtn.setText(R.string.timer_start)
+                startBtn.isEnabled = !entry.isEmpty
+                startBtn.alpha = if (entry.isEmpty) 0.35f else 1f
+            }
         } else {
             display.text = TimeText.countdown(t.remaining(now))
             val paused = t.state == CountdownTimer.State.PAUSED
