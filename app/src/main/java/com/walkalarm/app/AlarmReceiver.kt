@@ -37,8 +37,8 @@ class SystemEventReceiver : BroadcastReceiver() {
             val store = AlarmStore(context)
             val ringingReminder = store.ringingReminder
             if (store.ringing && ringingReminder != null) {
-                // A walk reminder was ringing: ring it again, as a reminder.
-                store.ringingReminder = null
+                // A walk reminder was ringing: ring it again, as a reminder. Both boot
+                // broadcasts come here; the service drops a repeat of the one it rings.
                 store.walkReminders = com.walkalarm.app.core.WalkReminders.put(
                     store.walkReminders, ringingReminder.copy(at = System.currentTimeMillis() + 3_000),
                 )

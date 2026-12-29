@@ -67,9 +67,10 @@ object WalkClockLink {
             putLong(Link.EXTRA_ID, id); putLong(Link.EXTRA_AT, at); putString(Link.EXTRA_TITLE, title)
         })?.getBoolean(Link.KEY_OK) == true
 
-    fun cancelWalkReminder(c: Context, id: Long) {
+    /** False if Walk Clock couldn't be reached, so it may still ring it. */
+    fun cancelWalkReminder(c: Context, id: Long): Boolean =
         call(c, Link.METHOD_CANCEL_WALK_REMINDER, android.os.Bundle().apply { putLong(Link.EXTRA_ID, id) })
-    }
+            ?.getBoolean(Link.KEY_OK) == true
 
     /** Opens NovaMode's setup in Walk Clock, named after [title]; the focused time comes back to task [taskId]. */
     fun focus(a: Activity, title: String, taskId: Long = -1): Boolean = try {

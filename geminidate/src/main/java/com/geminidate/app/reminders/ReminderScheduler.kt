@@ -78,11 +78,14 @@ object ReminderScheduler {
         takeBack(c, id)
     }
 
-    /** Walk Clock won't ring [id] after all (one it's ringing now goes on). */
+    /**
+     * Walk Clock won't ring [id] after all (one it's ringing now goes on). If
+     * Walk Clock can't be reached, it stays marked, so the next scheduleAll
+     * tries again.
+     */
     private fun takeBack(c: Context, id: Long) {
         if (!WalkHandover.isHanded(c, id)) return
-        WalkClockLink.cancelWalkReminder(c, id)
-        WalkHandover.mark(c, id, false)
+        if (WalkClockLink.cancelWalkReminder(c, id)) WalkHandover.mark(c, id, false)
     }
 
     private fun cancelLocal(c: Context, id: Long) {

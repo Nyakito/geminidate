@@ -120,18 +120,24 @@ class AlarmService : Service(), SensorEventListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Always enter the foreground first, so Android doesn't kill us for being slow.
-        val incoming = reminderFrom(intent)
+        // No intent: Android restarted the service after killing it mid-ring.
+        val incoming = reminderFrom(intent) ?: if (intent == null && store.ringing) store.ringingReminder else null
         if (!ringing) reminder = incoming
         enterForeground()
         if (ringing) {
             when {
+                incoming != null && incoming.id == reminder?.id -> {
+                    // The one ringing now, set again after a restart: already handled.
+                    store.walkReminders = WalkReminders.remove(store.walkReminders, incoming.id)
+                    AlarmScheduler.cancelReminder(this, incoming.id)
+                }
                 incoming != null -> {
                     // Something is ringing already: this reminder rings a minute after.
                     Log.i(TAG, "Already ringing; walk reminder ${incoming.id} waits a minute")
                     store.walkReminders = WalkReminders.put(store.walkReminders, incoming.copy(at = System.currentTimeMillis() + 60_000))
                     AlarmScheduler.scheduleReminders(this)
                 }
-                reminder != null -> {
+                reminder != null && intent != null -> {
                     // The wake alarm came during a walk reminder: it becomes the wake alarm.
                     Log.i(TAG, "Wake alarm during walk reminder ${reminder?.id}; switching")
                     reportDone(reminder!!)
@@ -151,6 +157,8 @@ class AlarmService : Service(), SensorEventListener {
             store.ringingReminder = r
             val app = applicationContext
             Thread { GeminiDateLink.walkRang(app, r.id, r.at) }.start()
+        } else {
+            store.ringingReminder = null
         }
         startRinging()
         return START_STICKY
