@@ -122,7 +122,7 @@ class MainActivity : Activity() {
         resumed = true
         tabs[current].onShow()
         // Contacts may have changed while we were away.
-        if (com.geminidate.app.reminders.BirthdaySync.on(this)) com.geminidate.app.reminders.BirthdaySync.later(this) { if (resumed) tabs[current].onShow() }
+        if (com.geminidate.app.reminders.BirthdaySync.on(this)) com.geminidate.app.reminders.BirthdaySync.later(this, always = false) { if (resumed) tabs[current].onShow() }
     }
 
     /** Birthdays from contacts: asks for contacts first, once; after a no, only Settings can allow it. */

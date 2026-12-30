@@ -25,7 +25,7 @@ object BirthdaySync {
     /** Turning it on again brings back the ones you deleted; turning it off removes them all. */
     fun turn(c: Context, on: Boolean, done: (() -> Unit)? = null) {
         prefs(c).edit().putBoolean("on", on).apply { if (on) remove("skipped") }.apply()
-        later(c, done)
+        later(c, done = done)
     }
 
     fun skip(c: Context, r: Reminder) {
@@ -34,12 +34,12 @@ object BirthdaySync {
         p.edit().putStringSet("skipped", p.getStringSet("skipped", emptySet())!! + keys).apply()
     }
 
-    /** Off the main thread, then [done] on it. */
-    fun later(c: Context, done: (() -> Unit)? = null) {
+    /** Off the main thread, then [done] on it: every time, or with [always] off only when something changed. */
+    fun later(c: Context, always: Boolean = true, done: (() -> Unit)? = null) {
         val app = c.applicationContext
         thread {
-            runCatching { sync(app) }.onFailure { android.util.Log.w("GeminiDate", "birthday sync failed", it) }
-            if (done != null) android.os.Handler(android.os.Looper.getMainLooper()).post(done)
+            val changed = runCatching { sync(app) }.onFailure { android.util.Log.w("GeminiDate", "birthday sync failed", it) }.getOrDefault(0)
+            if (done != null && (always || changed > 0)) android.os.Handler(android.os.Looper.getMainLooper()).post(done)
         }
     }
 
