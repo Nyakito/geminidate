@@ -15,6 +15,7 @@
 - **Tasks:** type `rent 1st jan`, `gym every mon` or `dentist fri 3pm` and the date and repeat are understood.
 - **Reminders:** a sound for each kind, with Done and Snooze. A walking reminder can ring until you've walked 30 m.
 - **Plan your day:** at bedtime (22:00 by default) tomorrow's list opens with **Wake up on time** written in first. After Walk Clock's morning alarm the list comes up on screen, and a few friendly pop-ups remind you of open tasks.
+- **Birthdays from contacts:** turn it on in the Reminders tab and each contact's birthday becomes a yearly reminder at 9:00. Renames and new dates follow the contact, and turning it off removes them all.
 - **With Walk Clock:** an earlier alarm when your day starts early, a NovaMode focus timer from a task, and a morning brief after the wake-up walk.
 - **Private:** no internet permission, no accounts, ads or analytics.
 
