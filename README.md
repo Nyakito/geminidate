@@ -3,6 +3,10 @@
 **Your calendar, tasks, reminders and notes in one place.** It shows the calendars already on your phone (Google, Samsung, Outlook), with no account of its own.
 
 <p align="center">
+  <a href="https://github.com/Nyakito/geminidate/releases/latest/download/GeminiDate.apk"><b>Download GeminiDate (APK)</b></a> · <a href="https://github.com/Nyakito/geminidate/releases/latest">What's new</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/geminidate/day.png" width="22%" alt="Day view" />
   <img src="docs/screenshots/geminidate/month.png" width="22%" alt="Month grid" />
   <img src="docs/screenshots/geminidate/tasks.png" width="22%" alt="Tasks tab" />
@@ -24,7 +28,7 @@
 You need **Android 8.1 or newer**.
 
 1. Install **[Walk Clock](https://github.com/Nyakito/walk-clock/releases/latest)** first.
-2. Download `GeminiDate-<version>.apk` from the [latest release](https://github.com/Nyakito/geminidate/releases/latest) and open it to install.
+2. On your phone, tap **[Download GeminiDate.apk](https://github.com/Nyakito/geminidate/releases/latest/download/GeminiDate.apk)** (always the newest version) and open it to install.
 3. Open **GeminiDate** and tap **Show my calendars**.
 
 To update, install the new APK over the old one; your data is kept. The full specification is in [docs/GEMINIDATE.md](docs/GEMINIDATE.md).
