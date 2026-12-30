@@ -14,6 +14,7 @@ import com.geminidate.app.core.DayText
 import com.geminidate.app.core.Reminder
 import com.geminidate.app.core.ReminderLogic
 import com.geminidate.app.core.Repeat
+import com.geminidate.app.reminders.BirthdaySync
 import com.geminidate.app.reminders.Notifier
 import com.geminidate.app.reminders.ReminderStore
 import com.geminidate.app.reminders.Reminders
@@ -51,6 +52,21 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             isClickable = false
         }
 
+    /** Birthdays from contacts: a line with its switch, under the list. */
+    private fun birthdays(): View =
+        LayoutInflater.from(a).inflate(R.layout.group_heading, list, false).apply {
+            val on = BirthdaySync.on(a) && BirthdaySync.allowed(a)
+            findViewById<TextView>(R.id.group_name).text = a.getString(if (on) R.string.birthdays_on else R.string.birthdays_off)
+            findViewById<TextView>(R.id.group_action).apply {
+                visibility = View.VISIBLE
+                text = a.getString(if (on) R.string.birthdays_turn_off else R.string.birthdays_turn_on)
+                setTextColor(a.getColor(if (on) SharedR.color.grey else SharedR.color.white))
+                Motion.pressable(this)
+                setOnClickListener { Motion.tick(it); a.turnBirthdays(!on) }
+            }
+            isClickable = false
+        }
+
     private fun render(animate: Boolean) {
         if (animate) Motion.list(list)
         renderNotice()
@@ -59,6 +75,7 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         list.removeAllViews()
         if (g.upcoming.isEmpty() && g.earlier.isEmpty()) {
             list.addView(header(a.getString(R.string.no_reminders)))
+            list.addView(birthdays())
             return
         }
         if (g.upcoming.isNotEmpty()) {
@@ -69,6 +86,7 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             list.addView(header(a.getString(R.string.group_earlier)))
             g.earlier.forEach { list.addView(row(it, now, earlier = true)) }
         }
+        list.addView(birthdays())
     }
 
     /**
@@ -154,5 +172,6 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         Repeat.WEEKDAYS -> R.string.repeat_weekdays
         Repeat.WEEKLY -> R.string.repeat_weekly
         Repeat.MONTHLY -> R.string.repeat_monthly
+        Repeat.YEARLY -> R.string.repeat_yearly
     }
 }

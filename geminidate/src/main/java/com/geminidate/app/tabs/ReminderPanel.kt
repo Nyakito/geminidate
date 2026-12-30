@@ -195,6 +195,7 @@ object ReminderPanel {
         repeatChips[Repeat.WEEKDAYS] = chip(q1, a.getString(R.string.repeat_weekdays)) { repeat = Repeat.WEEKDAYS; refresh() }
         repeatChips[Repeat.WEEKLY] = chip(q2, a.getString(R.string.repeat_weekly)) { repeat = Repeat.WEEKLY; refresh() }
         repeatChips[Repeat.MONTHLY] = chip(q2, a.getString(R.string.repeat_monthly)) { repeat = Repeat.MONTHLY; refresh() }
+        repeatChips[Repeat.YEARLY] = chip(q2, a.getString(R.string.repeat_yearly)) { repeat = Repeat.YEARLY; refresh() }
 
         // Sound: each category has its own; tapping one plays it.
         val c1 = p.findViewById<LinearLayout>(R.id.rem_cat_chips)

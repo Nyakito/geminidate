@@ -111,6 +111,8 @@ object Reminders {
     }
 
     fun delete(c: Context, id: Long) {
+        // A contact's birthday you delete here stays deleted.
+        ReminderStore.get(c).byId(id)?.let { BirthdaySync.skip(c, it) }
         ReminderScheduler.cancel(c, id)
         Notifier.cancel(c, id)
         ReminderStore.get(c).delete(id)

@@ -39,6 +39,7 @@
     <string name="repeat_weekdays">Weekdays</string>
     <string name="repeat_weekly">Weekly</string>
     <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_yearly">Yearly</string>
     <string name="priority">Priority</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
@@ -110,6 +111,10 @@
     <string name="heading_new_reminder">New reminder</string>
     <string name="add_reminder">+ Reminder</string>
     <string name="no_reminders">No reminders yet</string>
+    <string name="birthdays_off">Birthdays from contacts</string>
+    <string name="birthdays_on">Birthdays from contacts · on</string>
+    <string name="birthdays_turn_on">Add</string>
+    <string name="birthdays_turn_off">Turn off</string>
     <string name="group_earlier">Earlier · not done</string>
     <string name="snoozed">Snoozed</string>
     <string name="walk_meta">Walk %1$d m</string>

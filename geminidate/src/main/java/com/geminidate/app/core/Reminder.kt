@@ -24,6 +24,8 @@ data class Reminder(
     /** The task this reminder was made for (quick add "dentist fri 3pm"), if any. */
     val taskId: Long? = null,
     val created: Long = 0,
+    /** Where it came from when GeminiDate made it itself: "contact:<lookup key>" for a contact's birthday. */
+    val source: String? = null,
 ) {
     val at: LocalDateTime get() = date.atTime(time)
 }

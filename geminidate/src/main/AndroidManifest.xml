@@ -13,6 +13,8 @@
     </queries>
 
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Optional: birthdays from contacts become yearly reminders. Read only. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- Reminders: exact times, after reboot, as notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

@@ -17,7 +17,7 @@ import java.time.LocalTime
  * which stay in normal (credential-encrypted) storage.
  */
 class ReminderStore private constructor(context: Context) :
-    SQLiteOpenHelper(context.createDeviceProtectedStorageContext(), "reminders.db", null, 1) {
+    SQLiteOpenHelper(context.createDeviceProtectedStorageContext(), "reminders.db", null, 2) {
 
     companion object {
         @Volatile private var instance: ReminderStore? = null
@@ -40,12 +40,16 @@ class ReminderStore private constructor(context: Context) :
                 fired_at INTEGER,
                 snooze_until INTEGER,
                 task_id INTEGER,
-                created INTEGER NOT NULL
+                created INTEGER NOT NULL,
+                source TEXT
             )"""
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    /** 2: where a reminder came from, for birthdays made from contacts. Existing rows keep everything. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE reminders ADD COLUMN source TEXT")
+    }
 
     fun all(): List<Reminder> = readableDatabase.query("reminders", null, null, null, null, null, null).use { c ->
         val out = ArrayList<Reminder>(c.count)
@@ -70,6 +74,7 @@ class ReminderStore private constructor(context: Context) :
             if (r.snoozeUntil != null) put("snooze_until", r.snoozeUntil) else putNull("snooze_until")
             if (r.taskId != null) put("task_id", r.taskId) else putNull("task_id")
             put("created", if (r.created != 0L) r.created else System.currentTimeMillis())
+            if (r.source != null) put("source", r.source) else putNull("source")
         }
         return if (r.id == 0L) {
             writableDatabase.insert("reminders", null, v)
@@ -85,6 +90,7 @@ class ReminderStore private constructor(context: Context) :
         val fired = getColumnIndexOrThrow("fired_at")
         val snooze = getColumnIndexOrThrow("snooze_until")
         val task = getColumnIndexOrThrow("task_id")
+        val source = getColumnIndex("source")
         val minute = getInt(getColumnIndexOrThrow("minute"))
         return Reminder(
             id = getLong(getColumnIndexOrThrow("id")),
@@ -98,6 +104,7 @@ class ReminderStore private constructor(context: Context) :
             snoozeUntil = if (isNull(snooze)) null else getLong(snooze),
             taskId = if (isNull(task)) null else getLong(task),
             created = getLong(getColumnIndexOrThrow("created")),
+            source = if (source < 0 || isNull(source)) null else getString(source),
         )
     }
 }

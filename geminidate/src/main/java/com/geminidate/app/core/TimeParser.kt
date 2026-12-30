@@ -39,7 +39,7 @@ object TimeParser {
         """\bin\s+(\d{1,3}|an?|one|two|three|four|five|ten|fifteen|twenty|thirty|half\s+an?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|weeks?)\b"""
     )
     private val repeatRe = Regex(
-        """\bevery\s+(day|weekday|week|month|$DAY_RE)\b|\b(daily|weekly|monthly|weekdays)\b"""
+        """\bevery\s+(day|weekday|week|month|year|$DAY_RE)\b|\b(daily|weekly|monthly|yearly|annually|weekdays)\b"""
     )
     private val dayWord = Regex("""\b(today|tonight|tomorrow|tmrw|tmr)\b""")
     // Short "sat"/"sun" are only days after on/next/this/by (not "I sat in the sun").
@@ -96,6 +96,7 @@ object TimeParser {
                 "weekday", "weekdays" -> Repeat.WEEKDAYS
                 "week", "weekly" -> Repeat.WEEKLY
                 "month", "monthly" -> Repeat.MONTHLY
+                "year", "yearly", "annually" -> Repeat.YEARLY
                 else -> { weekdayTarget = dayOf(w) to false; Repeat.WEEKLY }
             }
         }

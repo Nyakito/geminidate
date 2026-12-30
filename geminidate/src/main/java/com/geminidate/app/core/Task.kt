@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /** How a task comes back after it is ticked. */
 enum class Repeat {
-    NONE, DAILY, WEEKDAYS, WEEKLY, MONTHLY;
+    NONE, DAILY, WEEKDAYS, WEEKLY, MONTHLY, YEARLY;
 
     /** The next due date after [due], or null for a one-off task. */
     fun next(due: LocalDate): LocalDate? = when (this) {
@@ -19,6 +19,8 @@ enum class Repeat {
         WEEKLY -> due.plusWeeks(1)
         // plusMonths clamps the 31st to the month's last day.
         MONTHLY -> due.plusMonths(1)
+        // 29 February falls on the 28th in other years; birthday sync puts it back each leap year.
+        YEARLY -> due.plusYears(1)
     }
 }
 

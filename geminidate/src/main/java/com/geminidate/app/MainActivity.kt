@@ -44,6 +44,7 @@ class MainActivity : Activity() {
         private const val KEY_TAB = "tab"
         private const val REQ_CALENDAR = 10
         private const val REQ_NOTIFICATIONS = 11
+        private const val REQ_CONTACTS = 12
     }
 
     lateinit var overlay: Overlay
@@ -120,6 +121,24 @@ class MainActivity : Activity() {
         super.onResume()
         resumed = true
         tabs[current].onShow()
+        // Contacts may have changed while we were away.
+        if (com.geminidate.app.reminders.BirthdaySync.on(this)) com.geminidate.app.reminders.BirthdaySync.later(this) { if (resumed) tabs[current].onShow() }
+    }
+
+    /** Birthdays from contacts: asks for contacts first, once; after a no, only Settings can allow it. */
+    fun turnBirthdays(on: Boolean) {
+        val sync = com.geminidate.app.reminders.BirthdaySync
+        if (!on) { sync.turn(this, false) { tabs[current].onShow() }; return }
+        if (sync.allowed(this)) { sync.turn(this, true) { tabs[current].onShow() }; return }
+        val asked = getPreferences(MODE_PRIVATE).getBoolean("contacts_asked", false)
+        if (asked && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)) {
+            try {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)))
+            } catch (e: android.content.ActivityNotFoundException) {}
+            return
+        }
+        getPreferences(MODE_PRIVATE).edit().putBoolean("contacts_asked", true).apply()
+        requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
     }
 
     override fun onPause() {
@@ -279,6 +298,9 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_CALENDAR) dayTab.onCalendarAccessChanged()
         if (requestCode == REQ_NOTIFICATIONS) tabs[current].onShow()
+        if (requestCode == REQ_CONTACTS && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            com.geminidate.app.reminders.BirthdaySync.turn(this, true) { tabs[current].onShow() }
+        }
     }
 
     private fun handleBack() {
