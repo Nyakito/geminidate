@@ -7,10 +7,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/geminidate/day.png" width="22%" alt="Day view" />
-  <img src="docs/screenshots/geminidate/month.png" width="22%" alt="Month grid" />
-  <img src="docs/screenshots/geminidate/tasks.png" width="22%" alt="Tasks tab" />
-  <img src="docs/screenshots/geminidate/reminders.png" width="22%" alt="Reminders tab" />
+  <img src="docs/screenshots/geminidate/day.png" width="22%" alt="Day view: the day's events and tasks in rounded cards" />
+  <img src="docs/screenshots/geminidate/month.png" width="22%" alt="Month grid above the chosen day" />
+  <img src="docs/screenshots/geminidate/note.png" width="22%" alt="A note with its title and body" />
+  <img src="docs/screenshots/geminidate/reminder.png" width="22%" alt="A new reminder: time, day, repeat and sound" />
 </p>
 
 ## Features
