@@ -306,9 +306,12 @@ class AlarmService : Service(), SensorEventListener {
             // Volume buttons pressed outside the ringing screen: undo and get louder.
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
             if (style.loud && audio.getStreamVolume(AudioManager.STREAM_ALARM) < max) {
-                forceMaxStream()
-                session.loudness.boost()
-                sumsLouder++
+                // Count it only if the volume really went back up: when Android won't let us
+                // (Do Not Disturb), this runs every tick and Sums would jump to full at once.
+                if (forceMaxStream()) {
+                    session.loudness.boost()
+                    sumsLouder++
+                }
             }
 
             val sensorNow = if (lastSensorArrivalNs == 0L) 0L else lastSensorNs + (now - lastSensorArrivalNs)
@@ -468,13 +471,15 @@ class AlarmService : Service(), SensorEventListener {
 
     // ---------------------------------------------------------------- sound
 
-    private fun forceMaxStream() {
+    /** Sets the alarm stream to full; false if Android wouldn't allow it. */
+    private fun forceMaxStream(): Boolean {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         try {
             audio.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
         } catch (e: SecurityException) {
             Log.w(TAG, "Can't set alarm volume (Do Not Disturb?)", e)
         }
+        return audio.getStreamVolume(AudioManager.STREAM_ALARM) >= max
     }
 
     private fun restoreVolume() {

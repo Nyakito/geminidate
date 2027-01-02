@@ -3,7 +3,7 @@
 **An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another alarm type: solve sums, or a gentle sound that fades in. You choose one when you first open the app, and can change it any time in Settings. Walk Clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
 
 <p align="center">
-  <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the alarm type you picked, with a Change button" />
+  <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the chosen alarm type" />
   <img src="docs/screenshots/settings.png" width="22%" alt="Settings: choose Walk, Sums or Gentle, and fine-tune it" />
   <img src="docs/screenshots/ringing.png" width="22%" alt="A Gentle alarm ringing: hold to stop, or snooze" />
   <img src="docs/screenshots/setup.png" width="22%" alt="Setup, one step at a time, before the app opens" />
