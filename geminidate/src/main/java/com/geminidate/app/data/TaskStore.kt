@@ -15,10 +15,10 @@ import java.time.LocalDate
 /**
  * Tasks and notes in SQLite. Small enough to read whole on the main thread.
  *
- * Versions: 1 tasks; 2 adds notes; 3 adds tasks.focus_ms.
+ * Versions: 1 tasks; 2 adds notes; 3 adds tasks.focus_ms; 4 adds notes.title.
  */
 class TaskStore private constructor(context: Context) :
-    SQLiteOpenHelper(context, "geminidate.db", null, 3) {
+    SQLiteOpenHelper(context, "geminidate.db", null, 4) {
 
     companion object {
         @Volatile private var instance: TaskStore? = null
@@ -49,12 +49,26 @@ class TaskStore private constructor(context: Context) :
         // Each step brings one version up to the next; tasks are never touched.
         if (oldVersion < 2) createNotes(db)
         if (oldVersion < 3) db.execSQL("ALTER TABLE tasks ADD COLUMN focus_ms INTEGER NOT NULL DEFAULT 0")
+        if (oldVersion in 2..3) addNoteTitles(db)
+    }
+
+    /** Version 4: notes get a title. Each old note's first line becomes its title. */
+    private fun addNoteTitles(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN title TEXT NOT NULL DEFAULT ''")
+        val old = db.query("notes", arrayOf("id", "body"), null, null, null, null, null).use { c ->
+            buildList { while (c.moveToNext()) add(c.getLong(0) to c.getString(1)) }
+        }
+        for ((id, body) in old) {
+            val (title, rest) = NoteLogic.split(body)
+            db.update("notes", ContentValues().apply { put("title", title); put("body", rest) }, "id=?", arrayOf(id.toString()))
+        }
     }
 
     private fun createNotes(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE notes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL DEFAULT '',
                 body TEXT NOT NULL,
                 day INTEGER,
                 task_id INTEGER,
@@ -83,12 +97,13 @@ class TaskStore private constructor(context: Context) :
 
     /** Saves [n]; an emptied note is deleted instead. Returns its id, or 0 if deleted. */
     fun saveNote(n: Note): Long {
-        if (NoteLogic.isEmpty(n.body)) {
+        if (NoteLogic.isEmpty(n.title, n.body)) {
             if (n.id != 0L) deleteNote(n.id)
             return 0
         }
         val now = System.currentTimeMillis()
         val v = ContentValues().apply {
+            put("title", n.title.trim())
             put("body", n.body)
             if (n.day != null) put("day", n.day.toEpochDay()) else putNull("day")
             if (n.taskId != null) put("task_id", n.taskId) else putNull("task_id")
@@ -106,6 +121,7 @@ class TaskStore private constructor(context: Context) :
         val task = getColumnIndexOrThrow("task_id")
         return Note(
             id = getLong(getColumnIndexOrThrow("id")),
+            title = getString(getColumnIndexOrThrow("title")),
             body = getString(getColumnIndexOrThrow("body")),
             day = if (isNull(day)) null else LocalDate.ofEpochDay(getLong(day)),
             taskId = if (isNull(task)) null else getLong(task),

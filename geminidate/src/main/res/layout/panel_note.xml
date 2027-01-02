@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A note: the whole panel is the text. It saves when the panel closes. -->
+<!-- A note: a title, then the body. It saves as you type and when the panel closes. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -14,13 +14,31 @@
         android:layout_marginTop="12dp" />
 
     <EditText
+        android:id="@+id/note_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@null"
+        android:fontFamily="@font/space_grotesk"
+        android:fontVariationSettings="\'wght\' 700"
+        android:hint="@string/note_title_hint"
+        android:importantForAutofill="no"
+        android:imeOptions="actionNext"
+        android:inputType="textCapSentences"
+        android:maxLines="3"
+        android:padding="4dp"
+        android:textColor="@color/white"
+        android:textColorHint="@color/faint"
+        android:textCursorDrawable="@drawable/cursor_red"
+        android:textSize="24sp" />
+
+    <EditText
         android:id="@+id/note_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
         android:background="@null"
-       
         android:gravity="top|start"
         android:hint="@string/note_hint"
         android:importantForAutofill="no"
@@ -28,9 +46,9 @@
         android:lineSpacingExtra="4dp"
         android:padding="4dp"
         android:textColor="@color/white"
-        android:textColorHint="@color/grey"
+        android:textColorHint="@color/faint"
         android:textCursorDrawable="@drawable/cursor_red"
-        android:textSize="15sp" />
+        android:textSize="16sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

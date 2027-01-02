@@ -6,7 +6,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NoteTest {
-    private fun n(body: String, updated: Long = 0, id: Long = 0) = Note(id = id, body = body, updated = updated)
+    private fun n(body: String, updated: Long = 0, id: Long = 0, title: String = "") =
+        Note(id = id, title = title, body = body, updated = updated)
+
+    @Test fun ownTitleComesFirst() {
+        assertEquals("Shopping", NoteLogic.title(n("milk\neggs", title = " Shopping ")))
+        assertEquals("milk eggs", NoteLogic.preview(n("milk\neggs", title = "Shopping")))
+    }
+
+    @Test fun oldNotesSplitIntoTitleAndBody() {
+        assertEquals("Shopping" to "milk\n\neggs", NoteLogic.split("\n  Shopping \nmilk\n\neggs\n"))
+        assertEquals("I like the idea" to "", NoteLogic.split("I like the idea"))
+        assertEquals("" to "", NoteLogic.split("  \n "))
+    }
+
+    @Test fun searchLooksInTheTitleToo() {
+        assertEquals(1, NoteLogic.search(listOf(n("milk", title = "Shopping")), "shopping").size)
+    }
 
     @Test fun titleIsFirstNonBlankLine() {
         assertEquals("Shopping", NoteLogic.title(n("\n  Shopping \nmilk\neggs")))
@@ -22,8 +38,9 @@ class NoteTest {
     }
 
     @Test fun emptyNotes() {
-        assertTrue(NoteLogic.isEmpty("  \n\t"))
-        assertFalse(NoteLogic.isEmpty("x"))
+        assertTrue(NoteLogic.isEmpty(" ", "  \n\t"))
+        assertFalse(NoteLogic.isEmpty("", "x"))
+        assertFalse(NoteLogic.isEmpty("Title", ""))
     }
 
     @Test fun newestFirst() {

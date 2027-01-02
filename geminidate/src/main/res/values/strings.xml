@@ -93,7 +93,8 @@
     <string name="heading_notes">Notes</string>
     <string name="heading_note">Note</string>
     <string name="add_note">+ Note</string>
-    <string name="note_hint">Write anything. The first line is its title.</string>
+    <string name="note_title_hint">Title</string>
+    <string name="note_hint">Write anything</string>
     <string name="note_for_day">Note for %1$s</string>
     <string name="note_for_task">Note for %1$s</string>
     <string name="notes_search_hint">Search notes</string>

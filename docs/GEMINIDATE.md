@@ -91,7 +91,7 @@ These are the O'clock design rules (see CONTRIBUTING.md), plus:
   - Done on the reminder ticks the task, unless the phone hasn't been unlocked since a reboot.
 
 ### Notes (Phase 2)
-- **Plain-text notes:** the first line is the title.
+- **Plain-text notes** with a **title** and a **body** (since 0.5.0; older notes kept their first line as the title). A note saves as you type; opening one without changing it keeps its "Edited" date.
   - A note saves 600 ms after you stop typing, and again when it closes. There's no Save button, and an emptied note is deleted.
   - The Notes tab lists notes newest edit first, with search that matches every word.
 - **Day and task notes:**
