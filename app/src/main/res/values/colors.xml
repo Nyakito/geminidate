@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Walk Clock's additions to the Ohan kit: the card greys used across OhanPass and Opick. -->
+<!-- O'clock's additions to the Ohan kit: the card greys used across OhanPass and Opick. -->
 <resources>
     <color name="card">#FF161617</color>
     <color name="raised">#FF262628</color>

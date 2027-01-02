@@ -14,11 +14,11 @@ import com.walkalarm.app.R
 
 /**
  * NovaMode in Control Centre (Quick Settings). A tap turns NovaMode on or off
- * right there, without opening Walk Clock: on, it counts up and keeps the
+ * right there, without opening O'clock: on, it counts up and keeps the
  * screen awake; off, it ends the session and posts the summary notification.
  * While on, the tile shows what's running ("Training", "Break").
  *
- * A long-press opens Walk Clock ([NovaTileLongPress]): the counter if a
+ * A long-press opens O'clock ([NovaTileLongPress]): the counter if a
  * session is running, otherwise the Nova setup.
  */
 class NovaTile : TileService() {
@@ -26,7 +26,7 @@ class NovaTile : TileService() {
     companion object {
         private const val PREFS = "nova_tile"
 
-        /** Walk Clock's Nova setup on the Timer tab. */
+        /** O'clock's Nova setup on the Timer tab. */
         fun setupIntent(c: Context): Intent =
             MainActivity.intent(c, MainActivity.TAB_TIMER).putExtra(MainActivity.EXTRA_NOVA_SETUP, true)
 

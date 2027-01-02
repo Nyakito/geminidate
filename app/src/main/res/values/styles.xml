@@ -33,9 +33,9 @@
     </style>
 
     <!--
-      Walk Clock's look, after OhanPass and Opick: Space Grotesk in sentence case,
+      O'clock's look, after OhanPass and Opick: Space Grotesk in sentence case,
       rounded grey cards, filled pills, and red kept for what's chosen or urgent.
-      Label, Body and the Pill styles override the shared kit's, for Walk Clock only.
+      Label, Body and the Pill styles override the shared kit's, for O'clock only.
     -->
     <style name="Label">
         <item name="android:layout_width">wrap_content</item>

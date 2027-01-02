@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Walk Clock</string>
+    <string name="app_name">O\'clock</string>
 
     <string name="alarm_on">Alarm on</string>
     <string name="rings_on">Rings on</string>
@@ -61,29 +61,29 @@
     <string name="settings_phone">Phone</string>
     <string name="settings_setup">Phone setup</string>
     <string name="settings_setup_sub">Check what the alarm needs from your phone</string>
-    <string name="settings_about">About Walk Clock</string>
+    <string name="settings_about">About O\'clock</string>
     <string name="settings_about_sub">Version %1$s · open source</string>
 
     <!-- Setup gate: everything must be allowed before the app opens -->
     <string name="setup_welcome_title">Let\'s make sure it rings</string>
-    <string name="setup_welcome_body">An alarm is only good if it rings every time, even when the phone is locked or asleep. Walk Clock needs a few things from your phone first, then you pick the alarm type that wakes you: %1$d steps, about a minute.</string>
+    <string name="setup_welcome_body">An alarm is only good if it rings every time, even when the phone is locked or asleep. O\'clock needs a few things from your phone first, then you pick the alarm type that wakes you: %1$d steps, about a minute.</string>
     <plurals name="setup_welcome_back">
-        <item quantity="one">Something changed on your phone. One thing needs allowing again before Walk Clock can ring reliably.</item>
-        <item quantity="other">Something changed on your phone. %1$d things need allowing again before Walk Clock can ring reliably.</item>
+        <item quantity="one">Something changed on your phone. One thing needs allowing again before O\'clock can ring reliably.</item>
+        <item quantity="other">Something changed on your phone. %1$d things need allowing again before O\'clock can ring reliably.</item>
     </plurals>
     <string name="setup_begin">Let\'s go</string>
     <string name="setup_step">Step %1$d of %2$d</string>
     <string name="setup_allow">Allow</string>
     <string name="setup_open">Open settings</string>
     <string name="setup_choose_title">Choose your alarm type</string>
-    <string name="setup_choose_body">How should Walk Clock wake you? Pick one. You can change it, and fine-tune it, any time in Settings.</string>
+    <string name="setup_choose_body">How should O\'clock wake you? Pick one. You can change it, and fine-tune it, any time in Settings.</string>
     <string name="setup_choose_pick">Pick an alarm type</string>
     <string name="setup_choose_go">Use %1$s</string>
     <string name="alarm_type">Alarm type</string>
     <string name="alarm_type_change">Change</string>
     <string name="setup_done_title">All set</string>
-    <string name="setup_done_body">Your phone is ready. Walk Clock will ring on time, over the lock screen, every time.</string>
-    <string name="setup_enter">Open Walk Clock</string>
+    <string name="setup_done_body">Your phone is ready. O\'clock will ring on time, over the lock screen, every time.</string>
+    <string name="setup_enter">Open O\'clock</string>
     <string name="setup_review_done">Everything is allowed. Nothing to do.</string>
     <string name="setup_ok">Allowed</string>
     <string name="setup_notifications">Notifications</string>
@@ -93,15 +93,15 @@
     <string name="setup_overlay">Display over other apps</string>
     <string name="setup_overlay_why">Lets the alarm screen open even when you\'re in another app, and keeps NovaMode\'s screen awake.</string>
     <string name="setup_battery">Battery: no restrictions</string>
-    <string name="setup_battery_why">So the phone doesn\'t put Walk Clock to sleep overnight and miss the alarm.</string>
+    <string name="setup_battery_why">So the phone doesn\'t put O\'clock to sleep overnight and miss the alarm.</string>
     <string name="setup_battery_why_xiaomi">On the page that opens, tap Battery saver and choose No restrictions.</string>
     <string name="setup_exact">Alarms &amp; reminders</string>
-    <string name="setup_exact_why">Lets Walk Clock ring at the exact minute you set.</string>
+    <string name="setup_exact_why">Lets O\'clock ring at the exact minute you set.</string>
     <string name="setup_autostart">Autostart</string>
-    <string name="setup_autostart_why">Xiaomi phones stop apps from starting on their own. Turn Autostart on for Walk Clock, so the alarm is set again after a restart.</string>
+    <string name="setup_autostart_why">Xiaomi phones stop apps from starting on their own. Turn Autostart on for O\'clock, so the alarm is set again after a restart.</string>
     <string name="setup_xiaomi">Lock screen &amp; pop-ups</string>
     <string name="setup_xiaomi_why">On the page that opens, allow \"Show on Lock screen\" and \"Display pop-up windows while running in the background\". Without these, Xiaomi phones hide the alarm screen.</string>
-    <string name="setup_unchecked_note">Your phone can\'t tell Walk Clock whether this is done, so it counts once you\'ve been to the page.</string>
+    <string name="setup_unchecked_note">Your phone can\'t tell O\'clock whether this is done, so it counts once you\'ve been to the page.</string>
 
     <string name="ring_still">Get up and walk</string>
     <string name="ring_title_sums">Wake up: solve the sums</string>
@@ -152,12 +152,12 @@
     <string name="source_url_short" translatable="false">github.com/Nyakito/walk-clock</string>
     <string name="licence_name" translatable="false">GPL-3.0</string>
     <string name="heading_about">About</string>
-    <string name="cd_about">About Walk Clock</string>
+    <string name="cd_about">About O\'clock</string>
     <string name="about_tagline">The alarm clock that gets you up: walk, solve sums, or wake gently. Free, open source, and offline.</string>
     <string name="about_version">Version</string>
     <string name="about_developer">Developer</string>
     <string name="about_licence">Licence</string>
-    <string name="about_source_hint">Walk Clock is open source. Read the code, report a bug or suggest a feature on GitHub.</string>
+    <string name="about_source_hint">O\'clock is open source. Read the code, report a bug or suggest a feature on GitHub.</string>
     <string name="about_view_source">View source code</string>
     <string name="about_no_browser">Open github.com/Nyakito/walk-clock in a browser</string>
     <string name="close">Close</string>

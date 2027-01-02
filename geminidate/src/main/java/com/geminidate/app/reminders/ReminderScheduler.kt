@@ -17,13 +17,13 @@ import java.time.ZoneId
  * Sets one exact alarm per reminder, plus one for a snooze.
  *
  * Normal reminders use setExactAndAllowWhileIdle, so they don't become the
- * phone's "next alarm" (Walk Clock shows that, and its wake alarm must own it).
+ * phone's "next alarm" (O'clock shows that, and its wake alarm must own it).
  * Walk reminders ring like alarms, so they use setAlarmClock.
  *
- * With Walk Clock installed, a walk reminder's next time is handed to it
- * instead ([WalkHandover]): Walk Clock rings it on its walking screen and
+ * With O'clock installed, a walk reminder's next time is handed to it
+ * instead ([WalkHandover]): O'clock rings it on its walking screen and
  * reports back (LinkProvider), and GeminiDate sets no alarm of its own for it.
- * If Walk Clock can't take it, GeminiDate rings it itself as before.
+ * If O'clock can't take it, GeminiDate rings it itself as before.
  */
 object ReminderScheduler {
 
@@ -79,8 +79,8 @@ object ReminderScheduler {
     }
 
     /**
-     * Walk Clock won't ring [id] after all (one it's ringing now goes on). If
-     * Walk Clock can't be reached, it stays marked, so the next scheduleAll
+     * O'clock won't ring [id] after all (one it's ringing now goes on). If
+     * O'clock can't be reached, it stays marked, so the next scheduleAll
      * tries again.
      */
     private fun takeBack(c: Context, id: Long) {

@@ -14,7 +14,7 @@ import com.walkalarm.app.core.WakePlan
 import java.time.LocalDate
 
 /**
- * GeminiDate asks here when Walk Clock rings on a date, sets a one-off
+ * GeminiDate asks here when O'clock rings on a date, sets a one-off
  * wake time for one date, and hands over walk reminders to ring. Only callers holding the shared signature
  * permission get through; there are no tables, only [call].
  */

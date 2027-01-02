@@ -19,7 +19,7 @@ class TimeListener : NotificationListenerService() {
     companion object {
         private const val TAG = "GeminiDate"
         private const val KEEP_KEYS = 100
-        /** Never read: ourselves, Walk Clock, and the system. */
+        /** Never read: ourselves, O'clock, and the system. */
         private val SKIP_PACKAGES = setOf("com.walkalarm.app", "android", "com.android.systemui")
         private val SKIP_CATEGORIES = setOf(
             Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM, Notification.CATEGORY_TRANSPORT,

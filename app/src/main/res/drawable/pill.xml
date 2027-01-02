@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Walk Clock: a filled grey pill (overrides the shared outline). Activated = needs attention. -->
+<!-- O'clock: a filled grey pill (overrides the shared outline). Activated = needs attention. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
     <item>
         <selector>

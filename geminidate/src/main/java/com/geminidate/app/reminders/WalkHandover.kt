@@ -3,7 +3,7 @@ package com.geminidate.app.reminders
 import android.content.Context
 
 /**
- * Which walk reminders Walk Clock rings for us (on its own walking screen).
+ * Which walk reminders O'clock rings for us (on its own walking screen).
  * In device-protected storage, because the ring path runs before the first
  * unlock after a restart.
  */
@@ -20,6 +20,6 @@ object WalkHandover {
         e.commit()
     }
 
-    /** Walk Clock was removed or reset: nothing is handed over any more. */
+    /** O'clock was removed or reset: nothing is handed over any more. */
     fun clear(c: Context) { prefs(c).edit().clear().commit() }
 }

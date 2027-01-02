@@ -73,7 +73,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     }
     private var observing = false
 
-    // Walk Clock's wake time for tomorrow, read off the main thread (it may start Walk Clock).
+    // O'clock's wake time for tomorrow, read off the main thread (it may start O'clock).
     private var wake: WalkClockLink.Wake? = null
     private var wakeFor: LocalDate? = null
     private val prefs = a.getSharedPreferences("wake", android.content.Context.MODE_PRIVATE)
@@ -332,7 +332,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     }
 
     /**
-     * Today's view: "Tomorrow: Standup at 9:00. Walk Clock rings at 8:00." with
+     * Today's view: "Tomorrow: Standup at 9:00. O'clock rings at 8:00." with
      * Wake at 7:30 / Not now, or the one-off already set, with Undo.
      */
     private fun addWakeCard(tomorrow: LocalDate) {

@@ -11,7 +11,7 @@ import com.geminidate.app.reminders.Reminders
 import com.walkalarm.app.core.Link
 
 /**
- * Walk Clock reports here when a NovaMode session started from a task ends
+ * O'clock reports here when a NovaMode session started from a task ends
  * (its focused time is added to the task), and when a walk reminder it was
  * handed rings and is walked off. Only callers holding the shared
  * signature permission get through; there are no tables, only [call].
@@ -32,7 +32,7 @@ class LinkProvider : ContentProvider() {
                 Bundle()
             }
             Link.METHOD_WOKE_UP -> {
-                // Walk Clock's wake alarm was walked off: tick today's "Wake up on time".
+                // O'clock's wake alarm was walked off: tick today's "Wake up on time".
                 if (!c.getSystemService(android.os.UserManager::class.java).isUserUnlocked) return null
                 val store = TaskStore.get(c)
                 val t = com.geminidate.app.core.Plan.wakeTaskToTick(store.all(), java.time.LocalDate.now()) ?: return Bundle()

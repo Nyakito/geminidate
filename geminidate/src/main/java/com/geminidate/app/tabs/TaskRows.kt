@@ -88,7 +88,7 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
             }
         }
         v.setOnClickListener { TaskPanel.open(a, t, t.due) }
-        // With Walk Clock installed, long-press starts a focus timer (NovaMode) named after the task.
+        // With O'clock installed, long-press starts a focus timer (NovaMode) named after the task.
         if (!t.isDone && com.geminidate.app.WalkClockLink.canFocus(a)) {
             v.setOnLongClickListener {
                 it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)

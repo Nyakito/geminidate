@@ -1,4 +1,4 @@
-# Walk Clock: specification
+# O'clock: specification
 
 A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch**. It is built for people who struggle to wake up. The wake alarm rings and lights the rear torch until you have walked **50 metres** with the phone, and it has no snooze and no stop button.
 
@@ -25,7 +25,7 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 ## Target
 
 - Phone: Xiaomi Redmi Note 14 (HyperOS). The debug APK is installed over USB.
-- Kotlin, native Android, minSdk 27, targetSdk 35. The app is called **Walk Clock**; its package stays `com.walkalarm.app` (from when it was Walk Alarm), so updates install over the existing app and keep its settings.
+- Kotlin, native Android, minSdk 27, targetSdk 35. The app is called **O'clock**; its package stays `com.walkalarm.app` (from when it was Walk Alarm), so updates install over the existing app and keep its settings.
 - Plain Android framework APIs only (no AndroidX, no Compose). The only library is JUnit, for the tests.
 - No accounts, internet, ads or analytics. The app declares no `INTERNET` permission.
 
@@ -71,7 +71,7 @@ For Walk:
   - The one-off is kept for its whole day, so the daily alarm stays skipped after it rings, and is dropped the day after. The logic is in `core/WakePlan`, with tests.
   - The Alarm tab shows "Tomorrow only: 05:30, from GeminiDate · tap to cancel" under the countdown, and the countdown counts to the real next ring.
 - **From GeminiDate:** long-pressing a task there opens NovaMode's setup with the task's title as the name, through `.link.FocusLinkActivity`. That activity is exported, but only to apps holding `com.walkalarm.permission.LINK`. That's a signature permission both apps declare, so only GeminiDate signed with the same key can use it. When that session ends, its focused time is sent back to the task through GeminiDate's provider, and the summary notification says "Added to the task in GeminiDate" if that worked.
-- A **NovaMode tile** for Control Centre (Quick Settings). It is lit while a session runs and shows its name, or "Break" during a break. A tap turns NovaMode on or off right there, without opening the app. On, it counts up from 0 with no name (the last break length picked), and the screen is kept awake as usual. Off, it ends the session and posts the summary notification, without the summary screen. If Android won't let the tile start the service, the tap opens the setup instead. A long-press opens Walk Clock, through `NovaTileLongPress`, which handles `QS_TILE_PREFERENCES`: the Nova screen if a session is running, otherwise the setup. Tested on HyperOS: the tap toggled NovaMode with Walk Clock in the background (the keep-awake window came and went), and the long-press opened the setup. On Android 13+ the app offers to add the tile once, the first time the Nova mode switch is turned on. Elsewhere it is added by editing Control Centre.
+- A **NovaMode tile** for Control Centre (Quick Settings). It is lit while a session runs and shows its name, or "Break" during a break. A tap turns NovaMode on or off right there, without opening the app. On, it counts up from 0 with no name (the last break length picked), and the screen is kept awake as usual. Off, it ends the session and posts the summary notification, without the summary screen. If Android won't let the tile start the service, the tap opens the setup instead. A long-press opens O'clock, through `NovaTileLongPress`, which handles `QS_TILE_PREFERENCES`: the Nova screen if a session is running, otherwise the setup. Tested on HyperOS: the tap toggled NovaMode with O'clock in the background (the keep-awake window came and went), and the long-press opened the setup. On Android 13+ the app offers to add the tile once, the first time the Nova mode switch is turned on. Elsewhere it is added by editing Control Centre.
 - Turning NovaMode off (End on the screen or the notification, or the Timer tab switch) shows a **summary**: total time on, focused time and breaks, start → end time, and a dot bar of the focused share. It also posts a notification, for example "Training · 1 h 20 min" with "Focused 1 h 10 min · 2 breaks, 10 min 22 s · 09:12 → 10:32" (break time is exact to the second; the other times are rounded down to the minute). Tapping the notification opens the summary again.
 - The session survives the app closing, but not a phone restart.
 
@@ -82,6 +82,7 @@ For Walk:
 ## Look and feel
 
 The style is minimal and monochrome, inspired by Nothing OS. It does not copy Nothing's fonts or assets.
+- The launcher icon is a dot-matrix clock face at 10:10 that doubles as the "O" of O'clock, with a red dot for the apostrophe, on black (`tools/make_icon.py` writes `ic_launcher_fg.xml`). The app was called Walk Clock until 1.6.0; its package is still `com.walkalarm.app`, so it updates in place.
 
 - Pure black background (`#000000`), white text, and one red accent (`#D71921`) used only for live and alerting elements.
 - **Dot matrix everywhere it matters.** A custom View draws text on a 5×7 grid of round dots, with unlit dots shown faintly. It has digits, capital letters and basic punctuation. It is used for every number (alarm time, clock, timer, stopwatch, metres left) and for screen headings.
@@ -166,7 +167,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 - Reschedule after a reboot (including before the first unlock), app update, clock change or time zone change.
 - **GeminiDate walk reminders.** GeminiDate hands over one occurrence of each walk reminder (id, time, title) through the link provider (`setWalkReminder`, `cancelWalkReminder`). They're kept in device-protected storage (`core/WalkReminders`, with tests), and each gets its own `setAlarmClock` alarm. Times more than a minute in the past are refused.
   - It rings through the same service and ringing screen: "REMINDER", the title, and **30 m** to walk instead of 50 (the dot bar keeps 2 m a dot). It doesn't open the morning brief.
-  - When it starts ringing, Walk Clock tells GeminiDate (`walkRang`), which moves the reminder on and hands over the next time for a repeating one. When it's walked off, Walk Clock tells GeminiDate (`walkDone`), which finishes it and ticks its task.
+  - When it starts ringing, O'clock tells GeminiDate (`walkRang`), which moves the reminder on and hands over the next time for a repeating one. When it's walked off, O'clock tells GeminiDate (`walkDone`), which finishes it and ticks its task.
   - A reminder that comes while something is already ringing rings a minute later. If the wake alarm comes during a reminder, the reminder counts as done and the ring becomes the wake alarm (50 m, from the start).
   - A restart mid-reminder rings it again as a reminder. Reminders missed while the phone was off ring once after it starts, if they're less than 12 hours late; older ones are dropped.
 

@@ -53,7 +53,7 @@ class SystemEventReceiver : BroadcastReceiver() {
                 ReminderScheduler.scheduleAll(context)
                 com.geminidate.app.plan.PlanAlarms.schedule(context)
             }
-            // Walk Clock removed or its data cleared: it no longer has our walk
+            // O'clock removed or its data cleared: it no longer has our walk
             // reminders, so set them here (or hand them over again).
             Intent.ACTION_PACKAGE_FULLY_REMOVED,
             Intent.ACTION_PACKAGE_DATA_CLEARED,

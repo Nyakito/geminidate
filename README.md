@@ -1,6 +1,8 @@
-# Walk Clock
+# O'clock
 
-**An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another alarm type: solve sums, or a gentle sound that fades in. You choose one when you first open the app, and can change it any time in Settings. Walk Clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
+*Formerly Walk Clock.*
+
+**An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another alarm type: solve sums, or a gentle sound that fades in. You choose one when you first open the app, and can change it any time in Settings. O'clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
 
 <p align="center">
   <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the chosen alarm type" />
@@ -47,9 +49,9 @@ Walk, in more detail:
 
 You need an Android phone running **Android 8.1 or newer**.
 
-1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.3.0.apk`).
+1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `OClock-<version>.apk` (for example `OClock-1.6.0.apk`; releases before 1.6.0 are `WalkClock-<version>.apk`).
 2. Open the downloaded file. Android will ask you to allow installs from your browser or file manager ("Install unknown apps"). Allow it, then tap **Install**.
-3. Open **Walk Clock**. Before the app opens, it walks you through what the alarm needs from your phone, one step at a time: notifications, full-screen alarms, display over other apps, and battery with no restrictions (plus two Xiaomi pages on Xiaomi phones). You can't skip a step, so the alarm can't silently fail. Last, you choose your alarm type: nothing is picked for you. If you later turn one of them off, the steps come back the next time you open the app. **Settings › Phone setup** shows them all again.
+3. Open **O'clock**. Before the app opens, it walks you through what the alarm needs from your phone, one step at a time: notifications, full-screen alarms, display over other apps, and battery with no restrictions (plus two Xiaomi pages on Xiaomi phones). You can't skip a step, so the alarm can't silently fail. Last, you choose your alarm type: nothing is picked for you. If you later turn one of them off, the steps come back the next time you open the app. **Settings › Phone setup** shows them all again.
 4. Fine-tune your alarm type in **Settings** if you like, then tap **Try it: ring in 10 seconds**, lock the phone, and turn it off.
 
 > **Xiaomi, Redmi and POCO phones (HyperOS / MIUI)** need extra permissions, or the alarm may not ring when the phone is locked. Setup takes you to each page: **Autostart**, **Show on Lock screen**, **Display pop-up windows while running in the background**, and Battery set to **No restrictions**. Other brands with strict battery savers (Samsung, OnePlus, Huawei) may need similar settings; see [dontkillmyapp.com](https://dontkillmyapp.com).
@@ -86,6 +88,6 @@ The full guide is in [**CONTRIBUTING.md**](CONTRIBUTING.md). The complete specif
 
 ## License
 
-Walk Clock is free software under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. If you distribute a modified version, you must also publish its source under the GPL.
+O'clock is free software under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. If you distribute a modified version, you must also publish its source under the GPL.
 
 The app uses the [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [Doto](https://github.com/oliverlalan/Doto) fonts, both under the [SIL Open Font License 1.1](https://openfontlicense.org).

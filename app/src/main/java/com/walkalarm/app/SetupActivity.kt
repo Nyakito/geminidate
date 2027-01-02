@@ -19,7 +19,7 @@ import com.walkalarm.app.ui.DotArtView
 import com.walkalarm.app.ui.DotProgressView
 
 /**
- * The gate before Walk Clock opens: a welcome, then each thing the alarm needs
+ * The gate before O'clock opens: a welcome, then each thing the alarm needs
  * from the phone, one at a time. There is no skip. It comes back if something
  * is taken away later. From Settings it opens in review mode, to see every step.
  */

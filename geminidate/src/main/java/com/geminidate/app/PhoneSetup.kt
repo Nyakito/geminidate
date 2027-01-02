@@ -14,7 +14,7 @@ import android.util.Log
 import com.geminidate.app.reminders.TimeListener
 
 /**
- * The settings reminders need, as in Walk Clock. Xiaomi pages are tried first
+ * The settings reminders need, as in O'clock. Xiaomi pages are tried first
  * and fall back to the app's info page. Intents are launched in try/catch:
  * resolveActivity() can't see other apps' activities without a <queries> block.
  */

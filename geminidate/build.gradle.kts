@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Signed with the same key as Walk Clock (keystore.properties, never committed),
+// Signed with the same key as O'clock (keystore.properties, never committed),
 // so the two apps can trust each other through a signature permission.
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")

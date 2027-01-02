@@ -54,7 +54,7 @@ class DotArtView @JvmOverloads constructor(
     }
 }
 
-/** The pictures Walk Clock draws with [DotArtView]. */
+/** The pictures O'clock draws with [DotArtView]. */
 object DotArt {
     val WALK = listOf(
         "....###....",

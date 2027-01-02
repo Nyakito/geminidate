@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Walk Clock: filled round keys and buttons, as in OhanPass (overrides the shared outline). -->
+<!-- O'clock: filled round keys and buttons, as in OhanPass (overrides the shared outline). -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#44FFFFFF">
     <item>
         <shape android:shape="oval">
