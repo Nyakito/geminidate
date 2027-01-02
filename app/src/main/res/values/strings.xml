@@ -158,7 +158,7 @@
     <string name="world_clock">World clock</string>
     <string name="world_empty">Add cities to see their time. Long-press a city to remove it.</string>
     <string name="add_city">+  Add city</string>
-    <string name="search_city">SEARCH CITY</string>
+    <string name="search_city">Search for a city</string>
     <string name="removed_undo">Removed %1$s  [ undo ]</string>
     <string name="next_alarm">Next alarm %1$s</string>
     <string name="cd_clock">Time %1$s</string>

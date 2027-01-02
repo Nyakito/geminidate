@@ -41,12 +41,14 @@ object PhoneSetup {
     }
 
     /** The steps that apply to this phone, in order. */
-    fun steps(): List<Step> = Step.entries.filter { step ->
+    fun steps(c: Context): List<Step> = Step.entries.filter { step ->
         when (step) {
             Step.FULL_SCREEN -> Build.VERSION.SDK_INT >= 34
             // USE_EXACT_ALARM covers 33+; on 31-32 the user can take exact alarms away.
             Step.EXACT -> Build.VERSION.SDK_INT in 31..32
             Step.AUTOSTART, Step.XIAOMI -> isXiaomi
+            // Android Go phones (10 and newer) can't grant this at all, so it can't be asked for.
+            Step.OVERLAY -> !(Build.VERSION.SDK_INT >= 29 && c.getSystemService(android.app.ActivityManager::class.java).isLowRamDevice)
             else -> true
         }
     }
@@ -65,7 +67,7 @@ object PhoneSetup {
     /** The steps still to do on this phone. */
     fun pending(c: Context): List<Step> {
         val store = AlarmStore(c)
-        return steps().filter { !isDone(c, it, store) }
+        return steps(c).filter { !isDone(c, it, store) }
     }
 
     fun allDone(c: Context): Boolean = pending(c).isEmpty()

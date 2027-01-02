@@ -75,7 +75,7 @@ class SetupActivity : Activity() {
             setOnClickListener { finish() }
         }
 
-        total = if (review) PhoneSetup.steps().size else PhoneSetup.pending(this).size
+        total = if (review) PhoneSetup.steps(this).size else PhoneSetup.pending(this).size
         shown = when {
             review -> Page.REVIEW
             savedInstanceState?.getBoolean("started") == true -> Page.STEP
@@ -116,7 +116,7 @@ class SetupActivity : Activity() {
 
         when (shown) {
             Page.WELCOME -> {
-                val fresh = total == PhoneSetup.steps().size
+                val fresh = total == PhoneSetup.steps(this).size
                 count.text = getString(R.string.app_name)
                 art.art = DotArt.ALARM
                 title.setText(R.string.setup_welcome_title)
@@ -165,7 +165,7 @@ class SetupActivity : Activity() {
         list.visibility = View.VISIBLE
         list.removeAllViews()
         val store = AlarmStore(this)
-        for (step in PhoneSetup.steps()) {
+        for (step in PhoneSetup.steps(this)) {
             val ok = PhoneSetup.isDone(this, step, store)
             val b = layoutInflater.inflate(R.layout.row_setup, list, false)
             b.findViewById<TextView>(R.id.row_title).setText(step.title)
