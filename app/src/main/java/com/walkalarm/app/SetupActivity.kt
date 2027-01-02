@@ -38,7 +38,7 @@ class SetupActivity : Activity() {
             Intent(c, SetupActivity::class.java).putExtra(EXTRA_REVIEW, true)
     }
 
-    private enum class Page { WELCOME, STEP, DONE, REVIEW }
+    private enum class Page { WELCOME, STEP, CHOOSE, DONE, REVIEW }
 
     private lateinit var count: TextView
     private lateinit var progress: DotProgressView
@@ -56,6 +56,10 @@ class SetupActivity : Activity() {
     private var current: Step? = null
     /** How many steps were pending when the gate opened, for "Step 2 of 5". */
     private var total = 0
+    /** The alarm type still has to be picked: one more step after the permissions. */
+    private var asksType = false
+    /** The type tapped on the choose page, before it's confirmed. */
+    private var picked: com.walkalarm.app.core.AlarmStyle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,10 +79,15 @@ class SetupActivity : Activity() {
             setOnClickListener { finish() }
         }
 
-        total = if (review) PhoneSetup.steps(this).size else PhoneSetup.pending(this).size
+        asksType = !review && !AlarmStore(this).styleChosen
+        val pending = PhoneSetup.pending(this).size
+        total = if (review) PhoneSetup.steps(this).size else pending + if (asksType) 1 else 0
+        picked = savedInstanceState?.getString("picked")?.let { com.walkalarm.app.core.AlarmStyle.from(it) }
         shown = when {
             review -> Page.REVIEW
             savedInstanceState?.getBoolean("started") == true -> Page.STEP
+            // Only the alarm type is missing (an update from before it was asked): go straight to it.
+            pending == 0 -> Page.CHOOSE
             else -> Page.WELCOME
         }
     }
@@ -86,6 +95,7 @@ class SetupActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("started", shown != Page.WELCOME)
+        picked?.let { outState.putString("picked", it.key) }
     }
 
     override fun onResume() {
@@ -96,15 +106,20 @@ class SetupActivity : Activity() {
 
     private fun render() {
         val pending = PhoneSetup.pending(this)
+        val typeMissing = asksType && !AlarmStore(this).styleChosen
+        val afterSteps = if (typeMissing) Page.CHOOSE else Page.DONE
         // Allowed in the meantime (from the system settings): nothing to ask.
-        if (!review && shown == Page.WELCOME && pending.isEmpty()) return enter()
-        if (!review && shown == Page.STEP && pending.isEmpty()) shown = Page.DONE
-        if (!review && shown == Page.DONE && pending.isNotEmpty()) shown = Page.STEP
+        if (!review && shown == Page.WELCOME && pending.isEmpty()) {
+            if (!typeMissing) return enter()
+            shown = Page.CHOOSE
+        }
+        if (!review && shown == Page.STEP && pending.isEmpty()) shown = afterSteps
+        if (!review && (shown == Page.DONE || shown == Page.CHOOSE) && pending.isNotEmpty()) shown = Page.STEP
         val next = pending.firstOrNull()
         val moved = next != current
         current = next
 
-        val done = (total - pending.size).coerceAtLeast(0)
+        val done = (total - pending.size - if (typeMissing) 1 else 0).coerceAtLeast(0)
         progress.dots = total.coerceAtLeast(1)
         // A short row of dots, one per step, from the left.
         progress.layoutParams = progress.layoutParams.apply { width = (progress.dots * 22 * resources.displayMetrics.density).toInt() }
@@ -113,10 +128,12 @@ class SetupActivity : Activity() {
         note.visibility = View.GONE
         list.visibility = View.GONE
         art.visibility = View.VISIBLE
+        action.isEnabled = true
+        action.alpha = 1f
 
         when (shown) {
             Page.WELCOME -> {
-                val fresh = total == PhoneSetup.steps(this).size
+                val fresh = total - (if (asksType) 1 else 0) == PhoneSetup.steps(this).size
                 count.text = getString(R.string.app_name)
                 art.art = DotArt.ALARM
                 title.setText(R.string.setup_welcome_title)
@@ -143,6 +160,7 @@ class SetupActivity : Activity() {
                 action.setOnClickListener { allow(step) }
                 if (moved) slideIn()
             }
+            Page.CHOOSE -> renderChoose(done)
             Page.DONE -> {
                 count.text = getString(R.string.app_name)
                 art.art = DotArt.CHECK
@@ -154,6 +172,49 @@ class SetupActivity : Activity() {
                 slideIn()
             }
             Page.REVIEW -> renderReview(pending)
+        }
+    }
+
+    /** Pick the alarm type: nothing is chosen for you, and the button waits for a pick. */
+    private fun renderChoose(done: Int) {
+        count.text = getString(R.string.setup_step, (done + 1).coerceAtMost(total), total)
+        art.visibility = View.GONE
+        title.setText(R.string.setup_choose_title)
+        body.setText(R.string.setup_choose_body)
+        list.visibility = View.VISIBLE
+        list.removeAllViews()
+        val store = AlarmStore(this)
+        for (style in com.walkalarm.app.core.AlarmStyle.entries) {
+            val row = layoutInflater.inflate(R.layout.row_style_option, list, false)
+            val on = style == picked
+            row.background = getDrawable(R.drawable.card_press)
+            row.findViewById<DotArtView>(R.id.opt_art).art = Styles.art(style)
+            row.findViewById<View>(R.id.opt_tile).isSelected = on
+            row.findViewById<View>(R.id.opt_radio).isSelected = on
+            row.findViewById<TextView>(R.id.opt_name).setText(Styles.plainName(style))
+            row.findViewById<TextView>(R.id.opt_desc).text = Styles.desc(this, style, store)
+            row.contentDescription = getString(Styles.plainName(style)) + ". " + Styles.desc(this, style, store)
+            row.isSelected = on
+            row.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                picked = style
+                renderChoose(done)
+            }
+            list.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = (10 * resources.displayMetrics.density).toInt()
+            })
+        }
+        val choice = picked
+        action.isEnabled = choice != null
+        action.alpha = if (choice != null) 1f else 0.4f
+        action.text = if (choice != null) getString(R.string.setup_choose_go, getString(Styles.plainName(choice)))
+        else getString(R.string.setup_choose_pick)
+        action.setOnClickListener {
+            val c = picked ?: return@setOnClickListener
+            store.style = c
+            store.styleChosen = true
+            shown = Page.DONE
+            render()
         }
     }
 

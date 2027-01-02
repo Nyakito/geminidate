@@ -220,12 +220,16 @@ class RingActivity : Activity() {
         findViewById<DotMatrixView>(R.id.sum).apply {
             text = s.sum
             // "12 plus 30" for screen readers.
-            val op = if ('+' in s.sum) '+' else 'x'
-            val parts = s.sum.split(op)
-            contentDescription = getString(
-                R.string.cd_sum, parts[0].toIntOrNull() ?: 0,
-                getString(if (op == '+') R.string.cd_plus else R.string.cd_times), parts.getOrNull(1)?.toIntOrNull() ?: 0,
-            )
+            val m = Regex("""(\d+)([-+x])(\d+)""").matchEntire(s.sum)
+            if (m != null) {
+                val (a, op, b) = m.destructured
+                val word = when (op) {
+                    "+" -> R.string.cd_plus
+                    "-" -> R.string.cd_minus
+                    else -> R.string.cd_times
+                }
+                contentDescription = getString(R.string.cd_sum, a.toInt(), getString(word), b.toInt())
+            }
         }
         if (s.wrongAnswers != lastWrong) {
             lastWrong = s.wrongAnswers

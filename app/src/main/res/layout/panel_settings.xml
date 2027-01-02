@@ -98,12 +98,58 @@
                 android:orientation="horizontal" />
         </LinearLayout>
 
-        <!-- Gentle: how long a snooze is -->
+        <!-- Sums: how hard -->
         <LinearLayout
-            android:id="@+id/snooze_options"
+            android:id="@+id/sums_options"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
+
+            <TextView
+                style="@style/Caption"
+                android:text="@string/settings_difficulty" />
+
+            <LinearLayout
+                android:id="@+id/sums_chips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <TextView
+                style="@style/Sub"
+                android:layout_width="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="6dp"
+                android:text="@string/settings_difficulty_hint"
+                android:textColor="@color/faint"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Gentle: which sound, and how long a snooze is -->
+        <LinearLayout
+            android:id="@+id/gentle_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Caption"
+                android:text="@string/settings_sound" />
+
+            <LinearLayout
+                android:id="@+id/sound_list"
+                style="@style/CardBox" />
+
+            <TextView
+                style="@style/Sub"
+                android:layout_width="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="6dp"
+                android:text="@string/settings_sound_hint"
+                android:textColor="@color/faint"
+                android:textSize="13sp" />
 
             <TextView
                 style="@style/Caption"

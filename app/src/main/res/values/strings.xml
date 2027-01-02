@@ -30,16 +30,30 @@
     <string name="style_walk_name">Walk %1$d m</string>
     <string name="style_walk_desc">Loud, with the torch on. No snooze: walk %1$d metres and it stops.</string>
     <string name="style_sums">Sums</string>
-    <string name="style_sums_desc">Loud, no torch. Solve %1$d quick sums on the keypad and it stops.</string>
+    <string name="style_sums_name">Sums · %1$s</string>
+    <string name="style_sums_desc">No torch. Solve %1$d sums on the keypad to stop it; it starts at 60%% volume and gets louder with each wrong answer.</string>
+    <string name="sums_normal">Normal</string>
+    <string name="sums_difficult">Difficult</string>
     <string name="style_gentle">Gentle</string>
-    <string name="style_gentle_desc">A soft chime that fades in. Hold Stop to end it, or snooze %1$d min.</string>
+    <string name="style_gentle_name">Gentle · %1$s</string>
+    <string name="style_gentle_desc">A soft sound that fades in. Hold Stop to end it, or snooze %1$d min.</string>
+    <string name="sound_chime">Chime</string>
+    <string name="sound_marimba">Marimba</string>
+    <string name="sound_music_box">Music box</string>
+    <string name="sound_birds">Birdsong</string>
+    <string name="sound_harp">Harp</string>
 
     <!-- Settings -->
     <string name="heading_settings">Settings</string>
     <string name="cd_settings">Settings</string>
     <string name="cd_back">Back</string>
-    <string name="settings_style">How the alarm wakes you</string>
-    <string name="settings_style_hint">Pick what works for you. GeminiDate\'s walk reminders always ring as a short walk.</string>
+    <string name="settings_style">Alarm type</string>
+    <string name="settings_style_hint">Pick the one that works for you; the red one is what rings. GeminiDate\'s walk reminders always ring as a short walk.</string>
+    <string name="settings_difficulty">Difficulty</string>
+    <string name="settings_difficulty_hint">Normal: additions and times tables. Difficult: bigger additions, subtractions, and two-digit times tables.</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_sound_hint">Tap a sound to hear it. It starts quietly and grows, as it will in the morning.</string>
+    <string name="cd_sound">%1$s. Tap to choose it and hear it.</string>
     <string name="settings_walk_distance">Walk distance</string>
     <string name="settings_snooze">Snooze length</string>
     <string name="metres_chip">%1$d m</string>
@@ -52,7 +66,7 @@
 
     <!-- Setup gate: everything must be allowed before the app opens -->
     <string name="setup_welcome_title">Let\'s make sure it rings</string>
-    <string name="setup_welcome_body">An alarm is only good if it rings every time, even when the phone is locked or asleep. Walk Clock needs a few things from your phone first: %1$d steps, about a minute.</string>
+    <string name="setup_welcome_body">An alarm is only good if it rings every time, even when the phone is locked or asleep. Walk Clock needs a few things from your phone first, then you pick the alarm type that wakes you: %1$d steps, about a minute.</string>
     <plurals name="setup_welcome_back">
         <item quantity="one">Something changed on your phone. One thing needs allowing again before Walk Clock can ring reliably.</item>
         <item quantity="other">Something changed on your phone. %1$d things need allowing again before Walk Clock can ring reliably.</item>
@@ -61,6 +75,12 @@
     <string name="setup_step">Step %1$d of %2$d</string>
     <string name="setup_allow">Allow</string>
     <string name="setup_open">Open settings</string>
+    <string name="setup_choose_title">Choose your alarm type</string>
+    <string name="setup_choose_body">How should Walk Clock wake you? Pick one. You can change it, and fine-tune it, any time in Settings.</string>
+    <string name="setup_choose_pick">Pick an alarm type</string>
+    <string name="setup_choose_go">Use %1$s</string>
+    <string name="alarm_type">Alarm type</string>
+    <string name="alarm_type_change">Change</string>
     <string name="setup_done_title">All set</string>
     <string name="setup_done_body">Your phone is ready. Walk Clock will ring on time, over the lock screen, every time.</string>
     <string name="setup_enter">Open Walk Clock</string>
@@ -119,6 +139,7 @@
     <string name="dm_ring_gentle">Rise and\nshine</string>
     <string name="dm_ring_snoozed">See you\nsoon</string>
     <string name="sums_left">Sum %1$d of %2$d</string>
+    <string name="cd_minus">minus</string>
     <string name="sums_wrong">Not quite. Here\'s another one.</string>
     <string name="sums_check">Check</string>
     <string name="gentle_hold">Hold to stop</string>

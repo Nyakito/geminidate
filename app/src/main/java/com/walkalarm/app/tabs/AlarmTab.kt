@@ -15,8 +15,6 @@ import com.walkalarm.app.AlarmStore
 import com.walkalarm.app.MainActivity
 import com.walkalarm.app.R
 import com.walkalarm.app.core.AlarmDays
-import com.walkalarm.app.core.AlarmStyle
-import com.walkalarm.app.ui.DotArt
 import com.walkalarm.app.core.KeypadEntry
 import com.walkalarm.app.core.TimeText
 import com.walkalarm.app.ui.DotMatrixView
@@ -290,12 +288,10 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
     private fun showStyle() {
         val style = store.style
-        view.findViewById<com.walkalarm.app.ui.DotArtView>(R.id.style_art).art = when (style) {
-            AlarmStyle.WALK -> DotArt.WALK
-            AlarmStyle.SUMS -> DotArt.SUMS
-            AlarmStyle.GENTLE -> DotArt.GENTLE
-        }
-        view.findViewById<TextView>(R.id.style_name).text = a.styleName(style, store)
-        view.findViewById<TextView>(R.id.style_desc).text = a.styleDesc(style, store)
+        view.findViewById<com.walkalarm.app.ui.DotArtView>(R.id.style_art).art = com.walkalarm.app.Styles.art(style)
+        // Red, as in Settings: this is the one that rings.
+        view.findViewById<View>(R.id.style_tile).isSelected = true
+        view.findViewById<TextView>(R.id.style_name).text = com.walkalarm.app.Styles.name(a, style, store)
+        view.findViewById<TextView>(R.id.style_desc).text = com.walkalarm.app.Styles.desc(a, style, store)
     }
 }

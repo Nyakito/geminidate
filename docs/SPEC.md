@@ -32,10 +32,10 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 ## What it must do
 
 ### Wake alarm
-The wake alarm has three **styles**, chosen in Settings (`AlarmStyle`, stored in `AlarmStore.style`; Walk unless changed):
+The wake alarm has three **styles** ("alarm types" in the app; `AlarmStyle`, stored in `AlarmStore.style`). The setup gate makes you pick one the first time (`AlarmStore.styleChosen`), with nothing preselected; Settings changes it later:
 - **Walk** (default): everything below. The distance is 20, 50 or 100 m.
-- **Sums**: loud and forced to full volume like Walk, no torch. Three sums on the keypad (two-digit additions, or single-digit multiplications). A wrong answer gets a new sum and a loudness boost.
-- **Gentle**: `raw/gentle.wav` (made by `tools/make_gentle_sound.py`), fading in from a whisper over 90 s at the phone's own alarm volume; the volume is not forced and the volume keys work normally. **Hold to stop** (1.5 s), or **Snooze** 5, 10 or 15 min. A snooze is a one-off alarm (`ACTION_SNOOZE`) that rings Gentle again and is set again after a reboot. It shows on the Alarm tab, where a tap cancels it.
+- **Sums**: the alarm stream is forced to full like Walk, no torch. **10 sums** on the keypad (`Sums.COUNT`). Difficulty is **Normal** (two-digit additions, or single-digit multiplications) or **Difficult** (additions up to 99+99, subtractions, or 12–25 × 3–9), stored in `AlarmStore.sumsHard`. Loudness starts at **0.6** and each wrong answer (or volume-key press) adds 0.1, up to 1.0 (`AlarmStyle.sumsLevel`); it does not rise over time. A wrong answer gets a new sum.
+- **Gentle**: one of five sounds, `raw/gentle_{chime,marimba,music_box,birds,harp}.ogg` (made by `tools/make_gentle_sounds.py`; `GentleSound`, stored in `AlarmStore.gentleSound`, Chime unless changed). Settings lists them with a ▶ preview. It fades in from a whisper over 90 s at the phone's own alarm volume; the volume is not forced and the volume keys work normally. **Hold to stop** (1.5 s), or **Snooze** 5, 10 or 15 min. A snooze is a one-off alarm (`ACTION_SNOOZE`) that rings Gentle again and is set again after a reboot. It shows on the Alarm tab, where a tap cancels it.
 
 Every style's stop counts as waking up (GeminiDate's morning brief opens); a snooze doesn't. GeminiDate's walk reminders always ring as a walk.
 
@@ -98,11 +98,11 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - Large dot-matrix alarm time, the days it rings in red dot-matrix (`EVERY DAY`, `WEEKDAYS`, `WEEKENDS` or a list like `MON WED FRI`), and an "Alarm on" switch.
 - Tapping the time opens the **set-time panel**: the time in dot-matrix, an AM/PM toggle when the phone uses 12-hour time, a row of seven round **day toggles** (Monday first; filled = rings, outline = skipped), a keypad (digits shift in from the right, HH:MM), and Cancel / Set buttons. Set refuses impossible times such as 25:00 or 07:75, and refuses having no days selected.
 - Text showing how long until the next ring, or "Alarm off".
-- The chosen wake style, with its picture; a tap opens Settings.
+- An **Alarm type** card: the chosen style, with its picture, and a red **Change** button that opens Settings.
 - "Try it: ring in 10 seconds" button. It uses the same code path as the real alarm, in the chosen style.
 
 ### Setup gate
-`MainActivity` opens only when every setup step is done; until then `SetupActivity` shows: a welcome, then one step at a time (picture, why it's needed, one button), then "All set". There is no skip. It's checked again on every resume, so a setting that's lost later (notifications turned off, say) brings the gate back. The ringing screens, NovaMode and the GeminiDate link don't go through the gate. Settings › Phone setup lists every step and its state.
+`MainActivity` opens only when every setup step is done; until then `SetupActivity` shows: a welcome, then one step at a time (picture, why it's needed, one button), then **Choose your alarm type** (until one has been picked; the button stays disabled until a pick), then "All set". There is no skip. It's checked again on every resume, so a setting that's lost later (notifications turned off, say) brings the gate back. The ringing screens, NovaMode and the GeminiDate link don't go through the gate. Settings › Phone setup lists every step and its state.
 
 **Clock tab**: big dot-matrix time, seconds, date, then the world-clock list and "+ Add city".
 
@@ -146,7 +146,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 - Save my original alarm volume before raising it, and only if it isn't already ringing. Restore it at the end.
 - Loudness runs from 0 to 1 and starts at 0.6. While walking it falls 0.20 per second, down to 0.08. While still it rises 0.12 per second, up to 1.0. Update every 100 ms.
 - Pass `level * level` to the player, so the change sounds gradual.
-- On the ringing screen, intercept volume up, down and mute in `dispatchKeyEvent` and consume both the press and the release. Each press adds 0.2, capped at 1.0; held keys don't repeat.
+- On the ringing screen, intercept volume up, down and mute in `dispatchKeyEvent` and consume both the press and the release. Each press adds 0.2, capped at 1.0; held keys don't repeat. (Sums: each press adds 0.1, like a wrong answer.)
 - Outside that screen: every 100 ms, if the alarm stream was lowered, put it back to maximum and add 0.2.
 - Go silent during a phone call, which could be an emergency, then resume. Detect calls by polling `AudioManager.mode` (`MODE_RINGTONE`, `MODE_IN_CALL`, `MODE_IN_COMMUNICATION`) in the 100 ms tick, so no phone permission is needed.
 
@@ -161,7 +161,7 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 - Each time it fires, schedule the next ring on the next selected day (every day by default). With "Alarm on" off, no alarm is scheduled.
 - The test alarm uses its own request code and doesn't change the daily alarm.
 - Use `USE_EXACT_ALARM` on Android 13+, and `SCHEDULE_EXACT_ALARM` with `maxSdkVersion="32"`.
-- The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire of the wake alarm while it is already ringing is ignored.
+- The alarm receiver starts a foreground service (type `mediaPlayback`) that owns the sound, torch and sensor, and holds a partial wake lock. A second fire of the wake alarm while it is already ringing is ignored. Opening the app while it rings goes straight back to the ringing screen.
 - The service posts a high-priority alarm notification with a full-screen intent that opens the ringing screen. Use `FOREGROUND_SERVICE_IMMEDIATE`, so Android 12+ shows it without delay.
 - Reschedule after a reboot (including before the first unlock), app update, clock change or time zone change.
 - **GeminiDate walk reminders.** GeminiDate hands over one occurrence of each walk reminder (id, time, title) through the link provider (`setWalkReminder`, `cancelWalkReminder`). They're kept in device-protected storage (`core/WalkReminders`, with tests), and each gets its own `setAlarmClock` alarm. Times more than a minute in the past are refused.

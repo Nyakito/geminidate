@@ -107,6 +107,8 @@ class AlarmService : Service(), SensorEventListener {
     private var style = AlarmStyle.WALK
     private var sums = Sums()
     private var wrongAnswers = 0
+    /** Sums: steps louder so far, from wrong answers and volume-button presses. */
+    private var sumsLouder = 0
     private var stoppedByUser = false
     private var snoozedMinutes = 0
     private var ringStartNs = 0L
@@ -252,8 +254,9 @@ class AlarmService : Service(), SensorEventListener {
         store.ringing = true
         style = if (reminder != null) AlarmStyle.WALK else store.style
         session = WalkSession(if (reminder != null) WalkReminders.METRES else store.walkMetres.toDouble())
-        sums = Sums()
+        sums = Sums(hard = store.sumsHard)
         wrongAnswers = 0
+        sumsLouder = 0
         stoppedByUser = false
         snoozedMinutes = 0
         loggedSteps = -1
@@ -272,8 +275,8 @@ class AlarmService : Service(), SensorEventListener {
             forceMaxStream()
         }
 
-        // Gentle rings at the phone's own alarm volume, fading in; no torch.
-        startSound(if (style == AlarmStyle.GENTLE) R.raw.gentle else R.raw.alarm)
+        // Gentle rings its chosen sound at the phone's own alarm volume, fading in; no torch.
+        startSound(if (style == AlarmStyle.GENTLE) Styles.soundRaw(store.gentleSound) else R.raw.alarm)
         if (style == AlarmStyle.WALK) {
             startTorch()
             startSensor()
@@ -305,6 +308,7 @@ class AlarmService : Service(), SensorEventListener {
             if (style.loud && audio.getStreamVolume(AudioManager.STREAM_ALARM) < max) {
                 forceMaxStream()
                 session.loudness.boost()
+                sumsLouder++
             }
 
             val sensorNow = if (lastSensorArrivalNs == 0L) 0L else lastSensorNs + (now - lastSensorArrivalNs)
@@ -348,10 +352,15 @@ class AlarmService : Service(), SensorEventListener {
         }
     }
 
-    /** Player volume now: Walk and Sums follow [Loudness]; Gentle fades in on its own. */
-    private fun volumeNow(): Float =
-        if (style == AlarmStyle.GENTLE) AlarmStyle.gentleLevel((SystemClock.elapsedRealtimeNanos() - ringStartNs) / 1e9).toFloat()
-        else session.loudness.playerVolume
+    /**
+     * Player volume now. Walk follows [Loudness]; Sums starts at 60% and gets louder with each
+     * wrong answer (squared like [Loudness], so the steps sound even); Gentle fades in on its own.
+     */
+    private fun volumeNow(): Float = when {
+        style == AlarmStyle.GENTLE -> AlarmStyle.gentleLevel((SystemClock.elapsedRealtimeNanos() - ringStartNs) / 1e9).toFloat()
+        style == AlarmStyle.SUMS -> AlarmStyle.sumsLevel(sumsLouder).let { (it * it).toFloat() }
+        else -> session.loudness.playerVolume
+    }
 
     private fun isDone(): Boolean = when (style) {
         AlarmStyle.WALK -> session.isDone
@@ -362,17 +371,18 @@ class AlarmService : Service(), SensorEventListener {
     fun boostFromButton() {
         if (!ringing || !style.loud) return
         session.loudness.boost()
+        sumsLouder++
         val v = volumeNow()
         player?.setVolume(v, v)
     }
 
-    /** Sums: checks an answer from the ringing screen. Three right answers stop the alarm. */
+    /** Sums: checks an answer from the ringing screen. [Sums.COUNT] right answers stop the alarm. */
     fun answerSum(answer: Int): Boolean {
         if (!ringing || style != AlarmStyle.SUMS) return false
         val right = sums.answer(answer)
         if (!right) {
             wrongAnswers++
-            session.loudness.boost()
+            sumsLouder++
         }
         publish()
         if (sums.done) finishRinging()

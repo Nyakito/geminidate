@@ -92,6 +92,21 @@ class AlarmStore(context: Context) {
         get() = com.walkalarm.app.core.AlarmStyle.snoozeMinutes(prefs.getInt(KEY_SNOOZE_MIN, 0))
         set(v) = prefs.edit().putInt(KEY_SNOOZE_MIN, v).apply()
 
+    /** Sums style: Difficult instead of Normal. */
+    var sumsHard: Boolean
+        get() = prefs.getBoolean(KEY_SUMS_HARD, false)
+        set(v) = prefs.edit().putBoolean(KEY_SUMS_HARD, v).apply()
+
+    /** Gentle style: which sound it rings with. */
+    var gentleSound: com.walkalarm.app.core.GentleSound
+        get() = com.walkalarm.app.core.GentleSound.from(prefs.getString(KEY_GENTLE_SOUND, null))
+        set(v) = prefs.edit().putString(KEY_GENTLE_SOUND, v.key).apply()
+
+    /** The user has picked an alarm type themselves; until then setup asks for one. */
+    var styleChosen: Boolean
+        get() = prefs.getBoolean(KEY_STYLE_CHOSEN, false)
+        set(v) = prefs.edit().putBoolean(KEY_STYLE_CHOSEN, v).apply()
+
     /** When a snoozed alarm rings again (wall clock ms); 0 if none. */
     var snoozeAt: Long
         get() = prefs.getLong(KEY_SNOOZE_AT, 0)
@@ -108,6 +123,9 @@ class AlarmStore(context: Context) {
 
     private companion object {
         const val KEY_STYLE = "style"
+        const val KEY_SUMS_HARD = "sums_hard"
+        const val KEY_GENTLE_SOUND = "gentle_sound"
+        const val KEY_STYLE_CHOSEN = "style_chosen"
         const val KEY_WALK_METRES = "walk_metres"
         const val KEY_SNOOZE_MIN = "snooze_min"
         const val KEY_SNOOZE_AT = "snooze_at"

@@ -1,10 +1,10 @@
 # Walk Clock
 
-**An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another wake style in Settings: solve sums, or a gentle chime that fades in. Walk Clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
+**An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another alarm type: solve sums, or a gentle sound that fades in. You choose one when you first open the app, and can change it any time in Settings. Walk Clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
 
 <p align="center">
-  <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the chosen wake style" />
-  <img src="docs/screenshots/settings.png" width="22%" alt="Settings: choose Walk, Sums or Gentle, and how far to walk" />
+  <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the alarm type you picked, with a Change button" />
+  <img src="docs/screenshots/settings.png" width="22%" alt="Settings: choose Walk, Sums or Gentle, and fine-tune it" />
   <img src="docs/screenshots/ringing.png" width="22%" alt="A Gentle alarm ringing: hold to stop, or snooze" />
   <img src="docs/screenshots/setup.png" width="22%" alt="Setup, one step at a time, before the app opens" />
 </p>
@@ -18,8 +18,8 @@ The companion app **[GeminiDate](https://github.com/Nyakito/geminidate)** adds a
 | Style | How it rings | How it stops |
 |---|---|---|
 | **Walk** (default) | Loud, torch on | Walk 20, 50 or 100 m (you choose). No snooze. |
-| **Sums** | Loud, no torch | Solve 3 quick sums on the keypad. A wrong answer gets a new sum and makes it louder. |
-| **Gentle** | A soft chime that fades in over 90 seconds, at your phone's alarm volume | Hold **Stop** for a moment, or **Snooze** for 5, 10 or 15 minutes. |
+| **Sums** | No torch. Starts at 60% volume and gets louder with every wrong answer, up to full after four | Solve 10 sums on the keypad. Pick **Normal** (additions and times tables) or **Difficult** (bigger additions, subtractions and two-digit times tables). A wrong answer gets a new sum. |
+| **Gentle** | A soft sound that fades in over 90 seconds, at your phone's alarm volume. Pick one of five: Chime, Marimba, Music box, Birdsong or Harp (tap ▶ in Settings to hear it) | Hold **Stop** for a moment, or **Snooze** for 5, 10 or 15 minutes. |
 
 Walk, in more detail:
 - Rings loudly and lights the rear torch, even when the phone is locked.
@@ -49,8 +49,8 @@ You need an Android phone running **Android 8.1 or newer**.
 
 1. On your phone, open the [latest release](https://github.com/Nyakito/walk-clock/releases/latest) and download `WalkClock-<version>.apk` (for example `WalkClock-1.3.0.apk`).
 2. Open the downloaded file. Android will ask you to allow installs from your browser or file manager ("Install unknown apps"). Allow it, then tap **Install**.
-3. Open **Walk Clock**. Before the app opens, it walks you through what the alarm needs from your phone, one step at a time: notifications, full-screen alarms, display over other apps, and battery with no restrictions (plus two Xiaomi pages on Xiaomi phones). You can't skip a step, so the alarm can't silently fail. If you later turn one of them off, the steps come back the next time you open the app. **Settings › Phone setup** shows them all again.
-4. Pick a wake style in **Settings**, then tap **Try it: ring in 10 seconds**, lock the phone, and turn it off.
+3. Open **Walk Clock**. Before the app opens, it walks you through what the alarm needs from your phone, one step at a time: notifications, full-screen alarms, display over other apps, and battery with no restrictions (plus two Xiaomi pages on Xiaomi phones). You can't skip a step, so the alarm can't silently fail. Last, you choose your alarm type: nothing is picked for you. If you later turn one of them off, the steps come back the next time you open the app. **Settings › Phone setup** shows them all again.
+4. Fine-tune your alarm type in **Settings** if you like, then tap **Try it: ring in 10 seconds**, lock the phone, and turn it off.
 
 > **Xiaomi, Redmi and POCO phones (HyperOS / MIUI)** need extra permissions, or the alarm may not ring when the phone is locked. Setup takes you to each page: **Autostart**, **Show on Lock screen**, **Display pop-up windows while running in the background**, and Battery set to **No restrictions**. Other brands with strict battery savers (Samsung, OnePlus, Huawei) may need similar settings; see [dontkillmyapp.com](https://dontkillmyapp.com).
 

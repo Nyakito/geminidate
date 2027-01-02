@@ -62,7 +62,8 @@ class MainActivity : Activity() {
 
     /** Sends the user through setup first while anything the alarm needs is missing. */
     private fun gateIfNeeded(): Boolean {
-        if (PhoneSetup.allDone(this)) return false
+        // Setup also asks for an alarm type until one has been picked.
+        if (PhoneSetup.allDone(this) && AlarmStore(this).styleChosen) return false
         startActivity(SetupActivity.gate(this, Intent(intent).putExtra(EXTRA_TAB, if (::tabs.isInitialized) current else intent.getIntExtra(EXTRA_TAB, -1))))
         finish()
         overridePendingTransition(0, 0)
@@ -130,11 +131,17 @@ class MainActivity : Activity() {
         super.onResume()
         // Something was taken away while the app was in the background.
         if (gateIfNeeded()) return
+        // An alarm is ringing but its screen was closed: take them back to it.
+        if (AlarmService.isRinging()) {
+            startActivity(Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
         resumed = true
         tabs[current].onShow()
     }
 
     override fun onPause() {
+        stopPreview()
         if (!resumed) return super.onPause()
         resumed = false
         tabs[current].onHide()
@@ -218,63 +225,99 @@ class MainActivity : Activity() {
     /** Settings: how the alarm wakes you, phone setup, and About. */
     fun openSettings() {
         backToSettings = false
-        val p = overlay.show(R.layout.panel_settings) { if (current == TAB_ALARM && resumed) alarmTab.onShow() }
+        val p = overlay.show(R.layout.panel_settings) {
+            stopPreview()
+            if (current == TAB_ALARM && resumed) alarmTab.onShow()
+        }
         val store = AlarmStore(this)
         p.findViewById<com.walkalarm.app.ui.DotMatrixView>(R.id.heading).text = getString(R.string.heading_settings)
         p.findViewById<View>(R.id.settings_back).setOnClickListener { overlay.hide() }
 
         val rows = listOf(
-            Triple(com.walkalarm.app.core.AlarmStyle.WALK, R.id.style_walk, com.walkalarm.app.ui.DotArt.WALK),
-            Triple(com.walkalarm.app.core.AlarmStyle.SUMS, R.id.style_sums, com.walkalarm.app.ui.DotArt.SUMS),
-            Triple(com.walkalarm.app.core.AlarmStyle.GENTLE, R.id.style_gentle, com.walkalarm.app.ui.DotArt.GENTLE),
+            com.walkalarm.app.core.AlarmStyle.WALK to R.id.style_walk,
+            com.walkalarm.app.core.AlarmStyle.SUMS to R.id.style_sums,
+            com.walkalarm.app.core.AlarmStyle.GENTLE to R.id.style_gentle,
         )
         val walkChips = p.findViewById<LinearLayout>(R.id.walk_chips)
+        val sumsChips = p.findViewById<LinearLayout>(R.id.sums_chips)
         val snoozeChips = p.findViewById<LinearLayout>(R.id.snooze_chips)
+        val soundList = p.findViewById<LinearLayout>(R.id.sound_list)
+        val sounds = com.walkalarm.app.core.GentleSound.entries
 
         fun render() {
             val chosen = store.style
-            for ((style, id, art) in rows) {
+            for ((style, id) in rows) {
                 val row = p.findViewById<View>(id)
                 val on = style == chosen
-                row.findViewById<com.walkalarm.app.ui.DotArtView>(R.id.opt_art).art = art
+                row.findViewById<com.walkalarm.app.ui.DotArtView>(R.id.opt_art).art = Styles.art(style)
                 row.findViewById<View>(R.id.opt_tile).isSelected = on
                 row.findViewById<View>(R.id.opt_radio).isSelected = on
-                row.findViewById<TextView>(R.id.opt_name).text = styleName(style, store)
-                row.findViewById<TextView>(R.id.opt_desc).text = styleDesc(style, store)
-                row.contentDescription = styleName(style, store) + ". " + styleDesc(style, store)
+                row.findViewById<TextView>(R.id.opt_name).text = Styles.name(this, style, store)
+                row.findViewById<TextView>(R.id.opt_desc).text = Styles.desc(this, style, store)
+                row.contentDescription = Styles.name(this, style, store) + ". " + Styles.desc(this, style, store)
                 row.isSelected = on
             }
-            p.findViewById<View>(R.id.walk_options).visibility =
-                if (chosen == com.walkalarm.app.core.AlarmStyle.WALK) View.VISIBLE else View.GONE
-            p.findViewById<View>(R.id.snooze_options).visibility =
-                if (chosen == com.walkalarm.app.core.AlarmStyle.GENTLE) View.VISIBLE else View.GONE
+            fun show(id: Int, on: Boolean) { p.findViewById<View>(id).visibility = if (on) View.VISIBLE else View.GONE }
+            show(R.id.walk_options, chosen == com.walkalarm.app.core.AlarmStyle.WALK)
+            show(R.id.sums_options, chosen == com.walkalarm.app.core.AlarmStyle.SUMS)
+            show(R.id.gentle_options, chosen == com.walkalarm.app.core.AlarmStyle.GENTLE)
+            if (chosen != com.walkalarm.app.core.AlarmStyle.GENTLE) stopPreview()
             for (i in 0 until walkChips.childCount) walkChips.getChildAt(i).isSelected =
                 com.walkalarm.app.core.AlarmStyle.WALK_CHOICES[i] == store.walkMetres
+            for (i in 0 until sumsChips.childCount) sumsChips.getChildAt(i).isSelected = (i == 1) == store.sumsHard
             for (i in 0 until snoozeChips.childCount) snoozeChips.getChildAt(i).isSelected =
                 com.walkalarm.app.core.AlarmStyle.SNOOZE_CHOICES[i] == store.snoozeMinutes
+            for ((i, sound) in sounds.withIndex()) {
+                val row = soundList.getChildAt(i * 2) // rows and dividers alternate
+                val on = sound == store.gentleSound
+                row.findViewById<View>(R.id.sound_radio).isSelected = on
+                row.findViewById<android.widget.ImageView>(R.id.sound_play).setImageResource(
+                    if (previewing == sound) R.drawable.ic_stop else R.drawable.ic_play,
+                )
+                row.findViewById<View>(R.id.sound_play).isSelected = previewing == sound
+            }
         }
+        previewChanged = { render() }
 
-        for ((style, id, _) in rows) {
+        for ((style, id) in rows) {
             p.findViewById<View>(id).setOnClickListener {
                 it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                 store.style = style
+                store.styleChosen = true
                 render()
             }
         }
-        fun chips(box: LinearLayout, values: List<Int>, label: Int, pick: (Int) -> Unit) {
+        fun chips(box: LinearLayout, labels: List<String>, pick: (Int) -> Unit) {
             val d = resources.displayMetrics.density
-            for ((i, v) in values.withIndex()) {
+            for ((i, label) in labels.withIndex()) {
                 val chip = TextView(this, null, 0, R.style.NovaChip).apply {
-                    text = getString(label, v)
-                    setOnClickListener { pick(v); render() }
+                    text = label
+                    setOnClickListener { pick(i); render() }
                 }
                 box.addView(chip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * d).toInt()).apply {
                     if (i > 0) marginStart = (8 * d).toInt()
                 })
             }
         }
-        chips(walkChips, com.walkalarm.app.core.AlarmStyle.WALK_CHOICES, R.string.metres_chip) { store.walkMetres = it }
-        chips(snoozeChips, com.walkalarm.app.core.AlarmStyle.SNOOZE_CHOICES, R.string.minutes_chip) { store.snoozeMinutes = it }
+        val walk = com.walkalarm.app.core.AlarmStyle.WALK_CHOICES
+        val snooze = com.walkalarm.app.core.AlarmStyle.SNOOZE_CHOICES
+        chips(walkChips, walk.map { getString(R.string.metres_chip, it) }) { store.walkMetres = walk[it] }
+        chips(sumsChips, listOf(getString(R.string.sums_normal), getString(R.string.sums_difficult))) { store.sumsHard = it == 1 }
+        chips(snoozeChips, snooze.map { getString(R.string.minutes_chip, it) }) { store.snoozeMinutes = snooze[it] }
+
+        for ((i, sound) in sounds.withIndex()) {
+            if (i > 0) layoutInflater.inflate(R.layout.row_divider, soundList, true)
+            val row = layoutInflater.inflate(R.layout.row_sound, soundList, false)
+            row.findViewById<TextView>(R.id.sound_name).setText(Styles.soundName(sound))
+            row.contentDescription = getString(R.string.cd_sound, getString(Styles.soundName(sound)))
+            row.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                store.gentleSound = sound
+                if (previewing == sound) stopPreview() else playPreview(sound)
+                render()
+            }
+            soundList.addView(row)
+        }
 
         p.findViewById<View>(R.id.settings_setup).setOnClickListener { startActivity(SetupActivity.review(this)) }
         p.findViewById<TextView>(R.id.settings_about_sub).text = getString(R.string.settings_about_sub, versionName())
@@ -282,16 +325,57 @@ class MainActivity : Activity() {
         render()
     }
 
-    fun styleName(style: com.walkalarm.app.core.AlarmStyle, store: AlarmStore): String = when (style) {
-        com.walkalarm.app.core.AlarmStyle.WALK -> getString(R.string.style_walk_name, store.walkMetres)
-        com.walkalarm.app.core.AlarmStyle.SUMS -> getString(R.string.style_sums)
-        com.walkalarm.app.core.AlarmStyle.GENTLE -> getString(R.string.style_gentle)
+    // ---------------------------------------------------------------- Gentle sound preview
+
+    private var preview: android.media.MediaPlayer? = null
+    private var previewing: com.walkalarm.app.core.GentleSound? = null
+    private var previewChanged: (() -> Unit)? = null
+
+    /** Plays one pass of a Gentle sound at the alarm volume, rising as the real alarm does. */
+    private fun playPreview(sound: com.walkalarm.app.core.GentleSound) {
+        stopPreview()
+        val mp = android.media.MediaPlayer()
+        try {
+            mp.setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            resources.openRawResourceFd(Styles.soundRaw(sound)).use { fd ->
+                mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+            }
+            mp.prepare()
+            mp.setVolume(0.35f, 0.35f)
+            mp.setOnCompletionListener { stopPreview() }
+            mp.start()
+            preview = mp
+            previewing = sound
+            // A gentle swell over the preview, like the fade in the morning.
+            val start = android.os.SystemClock.uptimeMillis()
+            val h = android.os.Handler(mainLooper)
+            h.post(object : Runnable {
+                override fun run() {
+                    if (preview !== mp) return
+                    val t = ((android.os.SystemClock.uptimeMillis() - start) / 3000f).coerceAtMost(1f)
+                    val v = 0.35f + 0.5f * t
+                    mp.setVolume(v, v)
+                    if (t < 1f) h.postDelayed(this, 100)
+                }
+            })
+        } catch (e: Exception) {
+            android.util.Log.w("WalkAlarm", "Preview failed", e)
+            mp.release()
+        }
     }
 
-    fun styleDesc(style: com.walkalarm.app.core.AlarmStyle, store: AlarmStore): String = when (style) {
-        com.walkalarm.app.core.AlarmStyle.WALK -> getString(R.string.style_walk_desc, store.walkMetres)
-        com.walkalarm.app.core.AlarmStyle.SUMS -> getString(R.string.style_sums_desc, com.walkalarm.app.core.Sums.COUNT)
-        com.walkalarm.app.core.AlarmStyle.GENTLE -> getString(R.string.style_gentle_desc, store.snoozeMinutes)
+    private fun stopPreview() {
+        val mp = preview ?: return
+        preview = null
+        previewing = null
+        runCatching { mp.stop() }
+        mp.release()
+        previewChanged?.invoke()
     }
 
     private fun versionName(): String = try {

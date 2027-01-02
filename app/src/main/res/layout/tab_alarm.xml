@@ -107,7 +107,7 @@
             android:paddingEnd="20dp"
             android:visibility="gone" />
 
-        <!-- On/off and the alarm style, in one card -->
+        <!-- On/off -->
         <LinearLayout
             style="@style/CardBox"
             android:layout_marginTop="12dp">
@@ -147,15 +147,16 @@
                     android:clickable="false"
                     android:focusable="false" />
             </LinearLayout>
+        </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="22dp"
-                android:layout_marginEnd="22dp"
-                android:background="@color/line" />
+        <!-- The alarm type, on its own so it's plain which one rings: opens Settings -->
+        <TextView
+            style="@style/Caption"
+            android:layout_marginTop="22dp"
+            android:text="@string/alarm_type" />
 
-            <!-- Alarm style: opens Settings -->
+        <LinearLayout style="@style/CardBox">
+
             <LinearLayout
                 android:id="@+id/style_row"
                 android:layout_width="match_parent"
@@ -172,6 +173,7 @@
                 android:paddingBottom="14dp">
 
                 <FrameLayout
+                    android:id="@+id/style_tile"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:background="@drawable/tile">
@@ -199,13 +201,17 @@
                         style="@style/Sub" />
                 </LinearLayout>
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron"
-                    android:tint="@color/soft" />
+                <TextView
+                    style="@style/Title"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/pill"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/alarm_type_change"
+                    android:textColor="@color/red"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
 

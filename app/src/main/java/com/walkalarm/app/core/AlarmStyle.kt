@@ -8,10 +8,10 @@ enum class AlarmStyle(val key: String) {
     /** Loud, torch on, no stop or snooze: walk [walkMetres] to turn it off. */
     WALK("walk"),
 
-    /** Loud, no torch: solve [Sums.COUNT] sums on the keypad to turn it off. */
+    /** Loud, no torch: solve [Sums.COUNT] sums on the keypad to turn it off, Normal or Difficult. */
     SUMS("sums"),
 
-    /** A soft chime that fades in; hold Stop to turn it off, or snooze. */
+    /** A soft sound ([GentleSound]) that fades in; hold Stop to turn it off, or snooze. */
     GENTLE("gentle");
 
     /** Whether the ring forces the alarm volume to full and volume keys only boost it. */
@@ -34,6 +34,13 @@ enum class AlarmStyle(val key: String) {
         const val GENTLE_FADE_S = 90.0
         /** Gentle's starting loudness (0..1), before the fade. */
         const val GENTLE_START = 0.08
+        /** Sums' loudness (0..1) before any wrong answer, and how much each one adds. */
+        const val SUMS_START = 0.6
+        const val SUMS_STEP = 0.1
+
+        /** Sums' loudness after [wrong] wrong answers: 60%, then louder each time, up to full. */
+        fun sumsLevel(wrong: Int): Double = (SUMS_START + SUMS_STEP * wrong.coerceAtLeast(0)).coerceAtMost(1.0)
+
         /** How long the Stop button must be held, ms. */
         const val HOLD_TO_STOP_MS = 1500L
 
@@ -46,15 +53,30 @@ enum class AlarmStyle(val key: String) {
     }
 }
 
+/** The sounds Gentle can ring with, made by tools/make_gentle_sounds.py. Chime unless changed. */
+enum class GentleSound(val key: String) {
+    CHIME("chime"), MARIMBA("marimba"), MUSIC_BOX("music_box"), BIRDS("birds"), HARP("harp");
+
+    companion object {
+        fun from(key: String?): GentleSound = entries.firstOrNull { it.key == key } ?: CHIME
+    }
+}
+
 /**
- * Sums to solve to stop the alarm: awake enough to add two-digit numbers.
+ * Sums to solve to stop the alarm: [COUNT] of them, so you're properly awake.
+ * Normal: two-digit additions and single-digit times tables. [hard]: bigger
+ * additions, subtractions, and two-digit times single-digit.
  * [random] picks the numbers; pass a seeded one in tests.
  */
-class Sums(private val random: kotlin.random.Random = kotlin.random.Random.Default) {
+class Sums(private val random: kotlin.random.Random = kotlin.random.Random.Default, val hard: Boolean = false) {
 
     data class Sum(val a: Int, val b: Int, val op: Char) {
-        val answer: Int get() = if (op == '+') a + b else a * b
-        val text: String get() = "$a${if (op == '+') "+" else "x"}$b"
+        val answer: Int get() = when (op) {
+            '+' -> a + b
+            '-' -> a - b
+            else -> a * b
+        }
+        val text: String get() = "$a$op$b"
     }
 
     var solved = 0
@@ -73,11 +95,18 @@ class Sums(private val random: kotlin.random.Random = kotlin.random.Random.Defau
         return right
     }
 
-    private fun next(): Sum =
+    private fun next(): Sum = if (hard) {
+        when (random.nextInt(3)) {
+            0 -> Sum(random.nextInt(35, 100), random.nextInt(25, 100), '+')
+            1 -> random.nextInt(50, 100).let { a -> Sum(a, random.nextInt(12, a - 4), '-') }
+            else -> Sum(random.nextInt(12, 26), random.nextInt(3, 10), 'x')
+        }
+    } else {
         if (random.nextInt(3) == 0) Sum(random.nextInt(3, 10), random.nextInt(3, 10), 'x')
         else Sum(random.nextInt(12, 60), random.nextInt(12, 40), '+')
+    }
 
     companion object {
-        const val COUNT = 3
+        const val COUNT = 10
     }
 }
