@@ -47,7 +47,7 @@
     <string name="reopen">Mark not done</string>
 
     <!-- Reminders -->
-    <string name="tab_reminders">Remind</string>
+    <string name="tab_reminders">Reminders</string>
     <string name="cat_general">General</string>
     <string name="cat_work">Work</string>
     <string name="cat_health">Health</string>
@@ -111,8 +111,9 @@
     <string name="heading_new_reminder">New reminder</string>
     <string name="add_reminder">+ Reminder</string>
     <string name="no_reminders">No reminders yet</string>
-    <string name="birthdays_off">Birthdays from contacts</string>
-    <string name="birthdays_on">Birthdays from contacts · on</string>
+    <string name="birthdays_title">Birthdays from contacts</string>
+    <string name="birthdays_off">Add a yearly reminder for each birthday in your contacts</string>
+    <string name="birthdays_on">On: each birthday in your contacts has a yearly reminder</string>
     <string name="birthdays_turn_on">Add</string>
     <string name="birthdays_turn_off">Turn off</string>
     <string name="group_earlier">Earlier · not done</string>

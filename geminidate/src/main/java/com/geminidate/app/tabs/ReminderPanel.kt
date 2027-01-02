@@ -135,7 +135,7 @@ object ReminderPanel {
             dayChips.forEach { (k, chip) -> chip.isSelected = k == c }
             repeatChips.forEach { (k, chip) -> chip.isSelected = k == repeat }
             catChips.forEach { (k, chip) -> chip.isSelected = k == category }
-            dayValue.text = d.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault())).uppercase()
+            dayValue.text = d.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault()))
             walkChip.isSelected = walk
             walkHint.text = a.getString(
                 if (walk) R.string.walk_hint_on else R.string.walk_hint_off,

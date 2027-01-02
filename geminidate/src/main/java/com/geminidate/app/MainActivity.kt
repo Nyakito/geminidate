@@ -183,59 +183,61 @@ class MainActivity : Activity() {
         if (resumed && changed) tabs[current].onHide()
         tabs.forEachIndexed { n, t -> t.view.visibility = if (n == i) View.VISIBLE else View.GONE }
         if (animate && changed) Motion.enterTab(tabs[i].view)
-        tabButtons.forEachIndexed { n, (dot, label) ->
+        tabButtons.forEachIndexed { n, (cell, label) ->
             val on = n == i
-            dot.animate().cancel()
-            if (on) {
-                dot.visibility = View.VISIBLE
-                if (animate && changed) {
-                    dot.scaleX = 0f; dot.scaleY = 0f
-                    dot.animate().scaleX(1f).scaleY(1f).setDuration(Motion.MEDIUM).setInterpolator(Motion.ease).start()
-                }
-            } else {
-                dot.visibility = View.INVISIBLE
-            }
-            label.setTextColor(getColor(if (on) SharedR.color.white else SharedR.color.grey))
+            cell.isSelected = on
+            label.visibility = if (on) View.VISIBLE else View.GONE
+            (cell.layoutParams as LinearLayout.LayoutParams).weight = if (on) 1.7f else 1f
         }
+        findViewById<View>(R.id.tabbar).requestLayout()
         current = i
         if (resumed && changed) tabs[i].onShow()
     }
 
+    /** Floating tab bar: icons, and the chosen tab grows into a red pill with its name. */
     private fun buildTabBar() {
         val bar = findViewById<LinearLayout>(R.id.tabbar)
         val d = resources.displayMetrics.density
         val names = listOf(R.string.tab_day, R.string.tab_tasks, R.string.tab_reminders, R.string.tab_notes)
+        val icons = listOf(R.drawable.ic_tab_day, R.drawable.ic_tab_tasks, R.drawable.ic_tab_reminders, R.drawable.ic_tab_notes)
+        val tint = getColorStateList(R.color.tab_icon)
         for ((i, name) in names.withIndex()) {
             val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
+                orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
-                val tv = TypedValue()
-                theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
-                setBackgroundResource(tv.resourceId)
+                setBackgroundResource(R.drawable.tab_chosen)
+                contentDescription = getString(name)
                 setOnClickListener {
                     if (i != current) Motion.tick(it)
                     if (this@MainActivity.overlay.isShowing) closePanel()
                     select(i)
                 }
             }
-            val dot = View(this).apply { setBackgroundResource(SharedR.drawable.red_dot) }
-            cell.addView(dot, LinearLayout.LayoutParams((5 * d).toInt(), (5 * d).toInt()).apply {
-                bottomMargin = (8 * d).toInt()
-            })
+            val icon = android.widget.ImageView(this).apply {
+                setImageResource(icons[i])
+                imageTintList = tint
+                isDuplicateParentStateEnabled = true
+            }
+            cell.addView(icon, LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()))
             val label = TextView(this).apply {
                 setText(name)
-                isAllCaps = true
-                typeface = android.graphics.Typeface.MONOSPACE
-                letterSpacing = 0.12f
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                gravity = Gravity.CENTER
+                typeface = resources.getFont(R.font.space_grotesk)
+                fontVariationSettings = "'wght' 500"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTextColor(getColor(SharedR.color.white))
                 maxLines = 1
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-            cell.addView(label)
+            cell.addView(label, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = (8 * d).toInt()
+            })
             bar.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-            tabButtons.add(dot to label)
+            tabButtons.add(cell to label)
+        }
+        if (Build.VERSION.SDK_INT >= 29) bar.layoutTransition = android.animation.LayoutTransition().apply {
+            enableTransitionType(android.animation.LayoutTransition.CHANGING)
         }
     }
 

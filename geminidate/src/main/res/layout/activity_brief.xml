@@ -37,7 +37,7 @@
 
             <TextView
                 android:id="@+id/brief_sub"
-                style="@style/Label"
+                style="@style/Sub"
                 android:layout_marginTop="12dp" />
 
             <TextView

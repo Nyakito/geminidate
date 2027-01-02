@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
@@ -45,20 +44,17 @@
 
         <TextView
             android:id="@+id/event_title"
+            style="@style/Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="monospace"
-            android:maxLines="2"
-            android:textColor="@color/white"
-            android:textSize="15sp" />
+            android:maxLines="2" />
 
         <TextView
             android:id="@+id/event_meta"
-            style="@style/Label"
+            style="@style/Meta"
             android:layout_marginTop="4dp"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textSize="10sp" />
+            android:maxLines="1" />
     </LinearLayout>
 </LinearLayout>

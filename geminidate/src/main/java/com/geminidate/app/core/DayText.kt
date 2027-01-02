@@ -5,40 +5,57 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** Labels for dates, in the app's capitals style. English by default; pass a locale to localise. */
+/**
+ * Labels for dates: capitals for the dot-matrix headings, sentence case everywhere else.
+ * English by default; pass a locale to localise.
+ */
 object DayText {
 
     /** Dot-matrix day heading, e.g. "TUE 29". */
     fun heading(d: LocalDate, locale: Locale = Locale.US): String =
         "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth}".uppercase(locale)
 
-    /** Line under the heading, e.g. "DECEMBER 2026 · TODAY". */
+    /** Line under the heading, e.g. "December 2026 · Today". */
     fun subheading(d: LocalDate, today: LocalDate, locale: Locale = Locale.US): String {
-        val month = "${d.month.getDisplayName(TextStyle.FULL, locale)} ${d.year}".uppercase(locale)
+        val month = "${d.month.getDisplayName(TextStyle.FULL, locale)} ${d.year}"
         val rel = relative(d, today)
         return if (rel != null) "$month · $rel" else month
     }
 
     fun relative(d: LocalDate, today: LocalDate): String? = when (ChronoUnit.DAYS.between(today, d)) {
-        0L -> "TODAY"
-        1L -> "TOMORROW"
-        -1L -> "YESTERDAY"
+        0L -> "Today"
+        1L -> "Tomorrow"
+        -1L -> "Yesterday"
         else -> null
     }
 
     /**
-     * Short due label for a task row: TODAY, TOMORROW, 3 DAYS LATE, FRI, 2 JAN,
-     * and 2 JAN 2028 only when it's far enough off for the year to matter.
+     * Short due label for a task row: Today, Tomorrow, 3 days late, Fri, 2 Jan,
+     * and 2 Jan 2028 only when it's far enough off for the year to matter.
      */
     fun due(d: LocalDate?, today: LocalDate, locale: Locale = Locale.US): String {
         if (d == null) return ""
         val days = ChronoUnit.DAYS.between(today, d)
         relative(d, today)?.let { return it }
-        if (days < 0) return "${-days} DAYS LATE"
-        if (days < 7) return d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
-        val short = "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}".uppercase(locale)
+        if (days < 0) return "${-days} days late"
+        if (days < 7) return d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+        val short = "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}"
         return if (d.year == today.year || days < 180) short else "$short ${d.year}"
     }
+
+    /** When something happened, to follow "Edited": today, yesterday, 3 days ago, or 2 Jan. */
+    fun ago(d: LocalDate, today: LocalDate, locale: Locale = Locale.US): String {
+        val days = ChronoUnit.DAYS.between(d, today)
+        return when {
+            days <= 0L -> "today"
+            days == 1L -> "yesterday"
+            days < 7 -> "$days days ago"
+            else -> "${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.SHORT, locale)}" + if (d.year == today.year) "" else " ${d.year}"
+        }
+    }
+
+    /** "weekly" or "WEEKLY" to "Weekly", for labels built from names. */
+    fun sentence(s: String): String = s.lowercase().replaceFirstChar { it.titlecase() }
 
     /** Month title for the grid, e.g. "DEC 2026". */
     fun month(d: LocalDate, locale: Locale = Locale.US): String =

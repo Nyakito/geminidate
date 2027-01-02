@@ -60,12 +60,12 @@ class TaskRows(private val a: MainActivity, private val onChanged: () -> Unit) {
             parts.add(DayText.clock(it.hour, it.minute, android.text.format.DateFormat.is24HourFormat(a)))
         }
         if (showDue && t.due != null) parts.add(DayText.due(t.due, today))
-        if (t.repeat != Repeat.NONE) parts.add("↻ " + t.repeat.name)
+        if (t.repeat != Repeat.NONE) parts.add("↻ " + DayText.sentence(t.repeat.name))
         DayText.focused(t.focusMs)?.let { parts.add(a.getString(R.string.task_focused, it)) }
         meta.text = parts.joinToString(" · ")
         meta.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
         val late = !t.isDone && t.due != null && t.due < today
-        meta.setTextColor(a.getColor(if (late) SharedR.color.red else SharedR.color.grey))
+        meta.setTextColor(a.getColor(if (late) SharedR.color.red else R.color.soft))
 
         tick.priority = t.priority && !t.isDone
         if (tick.checked != t.isDone) tick.setChecked(t.isDone, animate = false)

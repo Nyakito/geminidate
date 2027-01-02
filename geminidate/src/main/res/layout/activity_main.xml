@@ -5,28 +5,28 @@
     android:background="@color/black"
     android:fitsSystemWindows="true">
 
-    <LinearLayout
+    <!-- Tabs; the bottom padding keeps content clear of the floating tab bar. -->
+    <FrameLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:clipToPadding="false"
+        android:paddingBottom="88dp" />
 
-        <FrameLayout
-            android:id="@+id/content"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/line" />
-
-        <LinearLayout
-            android:id="@+id/tabbar"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:orientation="horizontal" />
-    </LinearLayout>
+    <!-- Floating tab bar: the chosen tab is a red pill with its name, as in O'clock. -->
+    <LinearLayout
+        android:id="@+id/tabbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/tabbar"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="6dp" />
 
     <!-- In-app panels replace system dialogs -->
     <FrameLayout
@@ -35,6 +35,7 @@
         android:layout_height="match_parent"
         android:background="@color/black"
         android:clickable="true"
+        android:elevation="8dp"
         android:focusable="true"
         android:visibility="gone" />
 </FrameLayout>

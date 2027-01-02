@@ -42,7 +42,9 @@ object PlanPanel {
             if (tasks.isEmpty()) {
                 list.addView(TextView(a, null, 0, com.walkalarm.shared.R.style.Label).apply { setText(R.string.plan_empty) })
             }
-            for (t in tasks) list.addView(rows.row(list, t, today, showDue = false))
+            val rs = tasks.map { rows.row(list, it, today, showDue = false) }
+            rs.forEach { list.addView(it) }
+            com.geminidate.app.ui.Cards.group(rs)
         }
         rows = TaskRows(a) { render() }
         render()

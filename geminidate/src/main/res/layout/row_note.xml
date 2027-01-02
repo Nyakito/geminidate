@@ -2,7 +2,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
     android:minHeight="64dp"
     android:orientation="vertical"
     android:paddingTop="12dp"
@@ -10,13 +9,11 @@
 
     <TextView
         android:id="@+id/note_title"
+            style="@style/Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:fontFamily="monospace"
-        android:maxLines="1"
-        android:textColor="@color/white"
-        android:textSize="15sp" />
+        android:maxLines="1" />
 
     <TextView
         android:id="@+id/note_preview"
@@ -24,14 +21,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
-        android:fontFamily="monospace"
         android:maxLines="2"
-        android:textColor="@color/grey"
-        android:textSize="13sp" />
+        android:textColor="@color/soft"
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/note_meta"
-        style="@style/Label"
-        android:layout_marginTop="6dp"
-        android:textSize="10sp" />
+        style="@style/Meta"
+        android:layout_marginTop="6dp" />
 </LinearLayout>

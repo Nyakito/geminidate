@@ -63,7 +63,9 @@ class NotesTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
         val tasks = store.all().associateBy { it.id }
         val today = LocalDate.now()
-        for (n in shown) list.addView(row(n, today, tasks[n.taskId]?.title))
+        val rs = shown.map { row(it, today, tasks[it.taskId]?.title) }
+        rs.forEach { list.addView(it) }
+        com.geminidate.app.ui.Cards.group(rs)
     }
 
     private fun row(n: Note, today: LocalDate, taskTitle: String?): View {
@@ -77,9 +79,9 @@ class NotesTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         val meta = buildList {
             n.day?.let { add(a.getString(R.string.note_meta_day, DayText.due(it, today))) }
             taskTitle?.let { add(a.getString(R.string.note_meta_task, it)) }
-            add(a.getString(R.string.note_meta_edited, DayText.due(edited, today)))
+            add(a.getString(R.string.note_meta_edited, DayText.ago(edited, today)))
         }
-        v.findViewById<TextView>(R.id.note_meta).text = meta.joinToString(" · ").uppercase()
+        v.findViewById<TextView>(R.id.note_meta).text = meta.joinToString(" · ")
         Motion.pressable(v)
         v.setOnClickListener { Motion.tick(it); NotePanel.open(a, n) }
         return v

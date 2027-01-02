@@ -25,7 +25,9 @@ GeminiDate is the companion to O'clock: **calendar, tasks, reminders and notes**
 
 These are the O'clock design rules (see CONTRIBUTING.md), plus:
 
-- **Dot matrix** for every number and heading. Free text (task titles, notes, event names) uses monospace `TextView`s, because the dot font only has A–Z, 0–9 and a few symbols.
+- **Dot matrix** for headings and times. Everything else is Space Grotesk in sentence case (titles, details such as "Tomorrow · Weekly", buttons), the same as O'clock since 0.5.0: filled grey pills and fields, white for the chosen chip, and red kept for what's chosen or late.
+- **Cards:** each list section (events, tasks, reminders, notes) is one rounded grey card. The rows keep their own backgrounds (`ui/Cards`), with round outer corners and a 2 dp gap between rows, so list animations can still move them.
+- **Tab bar:** a floating bar with icons; the chosen tab grows into a red pill with its name, as in O'clock.
 - **Motion:**
   - Tabs cross-fade with a short rise.
   - Panels slide up from the bottom and fade in.

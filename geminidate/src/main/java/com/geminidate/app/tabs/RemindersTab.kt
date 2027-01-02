@@ -54,17 +54,18 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
     /** Birthdays from contacts: a line with its switch, under the list. */
     private fun birthdays(): View =
-        LayoutInflater.from(a).inflate(R.layout.group_heading, list, false).apply {
+        LayoutInflater.from(a).inflate(R.layout.row_switch, list, false).apply {
             val on = BirthdaySync.on(a) && BirthdaySync.allowed(a)
-            findViewById<TextView>(R.id.group_name).text = a.getString(if (on) R.string.birthdays_on else R.string.birthdays_off)
-            findViewById<TextView>(R.id.group_action).apply {
-                visibility = View.VISIBLE
+            findViewById<TextView>(R.id.switch_title).setText(R.string.birthdays_title)
+            findViewById<TextView>(R.id.switch_sub).text = a.getString(if (on) R.string.birthdays_on else R.string.birthdays_off)
+            findViewById<TextView>(R.id.switch_action).apply {
                 text = a.getString(if (on) R.string.birthdays_turn_off else R.string.birthdays_turn_on)
-                setTextColor(a.getColor(if (on) SharedR.color.grey else SharedR.color.white))
+                isSelected = !on // "Add" stands out in white; "Turn off" stays grey
                 Motion.pressable(this)
                 setOnClickListener { Motion.tick(it); a.turnBirthdays(!on) }
             }
-            isClickable = false
+            com.geminidate.app.ui.Cards.style(this)
+            (layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin = (24 * resources.displayMetrics.density).toInt()
         }
 
     private fun render(animate: Boolean) {
@@ -80,11 +81,15 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
         if (g.upcoming.isNotEmpty()) {
             list.addView(header(a.getString(R.string.group_upcoming)))
-            g.upcoming.forEach { list.addView(row(it, now, earlier = false)) }
+            val rs = g.upcoming.map { row(it, now, earlier = false) }
+            rs.forEach { list.addView(it) }
+            com.geminidate.app.ui.Cards.group(rs)
         }
         if (g.earlier.isNotEmpty()) {
             list.addView(header(a.getString(R.string.group_earlier)))
-            g.earlier.forEach { list.addView(row(it, now, earlier = true)) }
+            val rs = g.earlier.map { row(it, now, earlier = true) }
+            rs.forEach { list.addView(it) }
+            com.geminidate.app.ui.Cards.group(rs)
         }
         list.addView(birthdays())
     }
@@ -163,7 +168,7 @@ class RemindersTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         parts.add(Notifier.nameFor(a, r.category))
         if (r.repeat != Repeat.NONE) parts.add(a.getString(repeatName(r.repeat)))
         if (r.walk) parts.add(a.getString(R.string.walk_meta, ReminderLogic.WALK_METRES.toInt()))
-        return parts.joinToString(" · ").uppercase()
+        return parts.joinToString(" · ").replaceFirstChar { it.titlecase() }
     }
 
     private fun repeatName(rep: Repeat) = when (rep) {

@@ -251,18 +251,18 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         val ownReminders = reminders.filter { it.taskId == null || tasks.none { t -> t.id == it.taskId } }
         val note = store.noteForDay(day)
 
-        events.forEach { list.addView(eventRow(it)) }
+        events.map { eventRow(it) }.also { rs -> rs.forEach { list.addView(it) }; com.geminidate.app.ui.Cards.group(rs) }
         if (tasks.isNotEmpty()) {
             if (events.isNotEmpty()) list.addView(label(a.getString(R.string.tab_tasks), top = 24))
-            tasks.forEach { list.addView(rows.row(list, it, today, showDue = it.due != day)) }
+            tasks.map { rows.row(list, it, today, showDue = it.due != day) }.also { rs -> rs.forEach { list.addView(it) }; com.geminidate.app.ui.Cards.group(rs) }
         }
         if (ownReminders.isNotEmpty()) {
             list.addView(label(a.getString(R.string.heading_reminders), top = 24))
-            ownReminders.forEach { list.addView(reminderRow(it)) }
+            ownReminders.map { reminderRow(it) }.also { rs -> rs.forEach { list.addView(it) }; com.geminidate.app.ui.Cards.group(rs) }
         }
         if (note != null) {
             list.addView(label(a.getString(R.string.day_note_label), top = 24))
-            list.addView(noteRow(note))
+            noteRow(note).also { list.addView(it); com.geminidate.app.ui.Cards.style(it) }
         }
         view.findViewById<Button>(R.id.day_note).setText(if (note != null) R.string.day_note_open else R.string.day_note_add)
         if (events.isEmpty() && tasks.isEmpty() && ownReminders.isEmpty() && note == null && PhoneCalendar.hasAccess(a)) {
@@ -288,7 +288,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         v.findViewById<TextView>(R.id.event_title).text = e.title
         val meta = buildList {
             if (!e.allDay) add(DayText.clockLabel(start.hour, start.minute, is24) + " – " + DayText.clockLabel(end.hour, end.minute, is24))
-            Agenda.calendarLabel(e.calendar).takeIf { it.isNotEmpty() }?.let { add(it.uppercase()) }
+            Agenda.calendarLabel(e.calendar).takeIf { it.isNotEmpty() }?.let { add(it) }
         }
         v.findViewById<TextView>(R.id.event_meta).text = meta.joinToString(" · ")
         v.findViewById<View>(R.id.event_color).backgroundTintList =
@@ -312,7 +312,7 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         v.findViewById<TextView>(R.id.rem_meta).text = buildList {
             add(Notifier.nameFor(a, r.category))
             if (r.walk) add(a.getString(R.string.walk_meta, ReminderLogic.WALK_METRES.toInt()))
-        }.joinToString(" · ").uppercase()
+        }.joinToString(" · ")
         Motion.pressable(v)
         v.setOnClickListener { Motion.tick(it); ReminderPanel.open(a, r) }
         return v
@@ -400,7 +400,8 @@ class DayTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             this.text = text
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = (top * a.resources.displayMetrics.density).toInt()
-                bottomMargin = (4 * a.resources.displayMetrics.density).toInt()
+                bottomMargin = (10 * a.resources.displayMetrics.density).toInt()
+                marginStart = (6 * a.resources.displayMetrics.density).toInt()
             }
         }
 

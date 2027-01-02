@@ -31,8 +31,9 @@
 
             <TextView
                 android:id="@+id/day_sub"
-                style="@style/Label"
-                android:layout_marginTop="10dp" />
+                style="@style/Sub"
+                android:layout_marginTop="10dp"
+                android:textSize="15sp" />
         </LinearLayout>
 
         <TextView

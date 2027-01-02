@@ -44,7 +44,7 @@ class MonthGridView @JvmOverloads constructor(context: Context, attrs: Attribute
     private val rowH = 44 * d
 
     private val num = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.MONOSPACE
+        typeface = context.resources.getFont(com.geminidate.app.R.font.space_grotesk)
         textSize = 14 * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.CENTER
     }

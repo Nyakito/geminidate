@@ -86,8 +86,8 @@ class DayTextTest {
     private val today = LocalDate.of(2026, 12, 29)
 
     @Test fun heading() = assertEquals("TUE 29", DayText.heading(today))
-    @Test fun subheading() = assertEquals("DECEMBER 2026 · TODAY", DayText.subheading(today, today))
-    @Test fun subheadingFar() = assertEquals("JANUARY 2027", DayText.subheading(LocalDate.of(2027, 1, 5), today))
+    @Test fun subheading() = assertEquals("December 2026 · Today", DayText.subheading(today, today))
+    @Test fun subheadingFar() = assertEquals("January 2027", DayText.subheading(LocalDate.of(2027, 1, 5), today))
 
     @Test fun clocks() {
         assertEquals("09:05", DayText.clock(9, 5, true))
@@ -99,15 +99,23 @@ class DayTextTest {
     }
 
     @Test fun dueLabels() {
-        assertEquals("TODAY", DayText.due(today, today))
-        assertEquals("TOMORROW", DayText.due(today.plusDays(1), today))
-        assertEquals("YESTERDAY", DayText.due(today.minusDays(1), today))
-        assertEquals("3 DAYS LATE", DayText.due(today.minusDays(3), today))
-        assertEquals("FRI", DayText.due(LocalDate.of(2027, 1, 1), today))
-        assertEquals("15 DEC", DayText.due(LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 1)))
-        assertEquals("8 JAN", DayText.due(LocalDate.of(2027, 1, 8), today))
-        assertEquals("8 AUG 2027", DayText.due(LocalDate.of(2027, 8, 8), today))
+        assertEquals("Today", DayText.due(today, today))
+        assertEquals("Tomorrow", DayText.due(today.plusDays(1), today))
+        assertEquals("Yesterday", DayText.due(today.minusDays(1), today))
+        assertEquals("3 days late", DayText.due(today.minusDays(3), today))
+        assertEquals("Fri", DayText.due(LocalDate.of(2027, 1, 1), today))
+        assertEquals("15 Dec", DayText.due(LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 1)))
+        assertEquals("8 Jan", DayText.due(LocalDate.of(2027, 1, 8), today))
+        assertEquals("8 Aug 2027", DayText.due(LocalDate.of(2027, 8, 8), today))
         assertEquals("", DayText.due(null, today))
+    }
+
+    @Test fun editedLabels() {
+        assertEquals("today", DayText.ago(today, today))
+        assertEquals("yesterday", DayText.ago(today.minusDays(1), today))
+        assertEquals("3 days ago", DayText.ago(today.minusDays(3), today))
+        assertEquals("20 Dec 2026", DayText.ago(LocalDate.of(2026, 12, 20), LocalDate.of(2027, 1, 2)))
+        assertEquals("Weekly", DayText.sentence("WEEKLY"))
     }
 
     @Test fun durations() {

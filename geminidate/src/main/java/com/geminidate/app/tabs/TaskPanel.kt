@@ -70,8 +70,8 @@ object TaskPanel {
             val c = if (month.visibility == View.VISIBLE) DueChoice.PICK else choiceOf(due)
             dueChips.forEach { (k, chip) -> chip.isSelected = k == c }
             repeatChips.forEach { (k, chip) -> chip.isSelected = k == repeat }
-            dueValue.text = due?.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault()))?.uppercase()
-                ?: a.getString(R.string.due_none).uppercase()
+            dueValue.text = due?.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault()))
+                ?: a.getString(R.string.due_none)
             p.findViewById<TextView>(R.id.task_priority).isSelected = priority
         }
 

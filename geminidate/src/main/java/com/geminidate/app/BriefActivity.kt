@@ -122,25 +122,28 @@ class BriefActivity : Activity() {
 
         if (b.events.isNotEmpty()) {
             group(R.string.brief_events)
+            val rs = ArrayList<View>()
             for (e in b.events) {
                 val start = Instant.ofEpochMilli(e.begin).atZone(zone)
                 // Started yesterday and still going: no start time to show.
                 val time = if (e.allDay || start.toLocalDate() != today) null else DayText.clock(start.hour, start.minute, is24)
-                row(time, e.title, Agenda.calendarLabel(e.calendar).uppercase(), e.color or 0xFF000000.toInt(), late = false)
+                rs.add(row(time, e.title, Agenda.calendarLabel(e.calendar), e.color or 0xFF000000.toInt(), late = false))
             }
+            com.geminidate.app.ui.Cards.group(rs)
             more(b.moreEvents)
         }
         if (b.tasks.isNotEmpty()) {
             group(R.string.brief_tasks)
-            for (t in b.tasks) {
+            val rs = b.tasks.map { t ->
                 val late = t.due != null && t.due < today
                 row(null, t.title, if (late) DayText.due(t.due, today) else "", null, late)
             }
+            com.geminidate.app.ui.Cards.group(rs)
             more(b.moreTasks)
         }
         if (b.reminders.isNotEmpty()) {
             group(R.string.brief_reminders)
-            for (r in b.reminders) row(DayText.clock(r.time.hour, r.time.minute, is24), r.title, "", null, late = false)
+            com.geminidate.app.ui.Cards.group(b.reminders.map { r -> row(DayText.clock(r.time.hour, r.time.minute, is24), r.title, "", null, late = false) })
             more(b.moreReminders)
         }
         if (!hasCalendar) {
@@ -158,7 +161,7 @@ class BriefActivity : Activity() {
     }
 
     /** One row in the style of the Day view's event rows. */
-    private fun row(time: String?, title: String, meta: String, color: Int?, late: Boolean) {
+    private fun row(time: String?, title: String, meta: String, color: Int?, late: Boolean): View {
         val v = LayoutInflater.from(this).inflate(R.layout.row_event, list, false)
         val t = v.findViewById<DotMatrixView>(R.id.event_time)
         val allDay = v.findViewById<TextView>(R.id.event_allday)
@@ -167,19 +170,19 @@ class BriefActivity : Activity() {
         v.findViewById<TextView>(R.id.event_meta).apply {
             text = meta
             visibility = if (meta.isEmpty()) View.GONE else View.VISIBLE
-            setTextColor(getColor(if (late) SharedR.color.red else SharedR.color.grey))
+            setTextColor(getColor(if (late) SharedR.color.red else R.color.soft))
         }
         val dot = v.findViewById<View>(R.id.event_color)
         dot.backgroundTintList = ColorStateList.valueOf(color ?: getColor(if (late) SharedR.color.red else SharedR.color.white))
-        v.background = null
         list.addView(v)
+        return v
     }
 
     private fun more(n: Int) {
         if (n <= 0) return
         list.addView(TextView(this, null, 0, SharedR.style.Label).apply {
             text = getString(R.string.brief_more, n)
-            setPadding((86 * resources.displayMetrics.density).toInt(), 0, 0, 0)
+            setPadding((22 * resources.displayMetrics.density).toInt(), (10 * resources.displayMetrics.density).toInt(), 0, 0)
         })
     }
 }

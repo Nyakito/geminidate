@@ -88,7 +88,9 @@ class TasksTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         fun section(key: String, name: Int, tasks: List<Task>, red: Boolean = false, showDue: Boolean = true) {
             if (tasks.isEmpty()) return
             list.addView(header(key, a.getString(name), red))
-            tasks.forEach { list.addView(rows.row(list, it, today, showDue)) }
+            val rs = tasks.map { rows.row(list, it, today, showDue) }
+            rs.forEach { list.addView(it) }
+            com.geminidate.app.ui.Cards.group(rs)
         }
         section("overdue", R.string.group_overdue, g.overdue, red = true)
         section("today", R.string.group_today, g.today, showDue = false)
@@ -108,7 +110,11 @@ class TasksTab(private val a: MainActivity, parent: ViewGroup) : Tab {
                     onTap = { showDone = !showDone; render(animate = true) },
                 )
             )
-            if (showDone) g.done.forEach { list.addView(rows.row(list, it, today, showDue = false)) }
+            if (showDone) {
+                val rs = g.done.map { rows.row(list, it, today, showDue = false) }
+                rs.forEach { list.addView(it) }
+                com.geminidate.app.ui.Cards.group(rs)
+            }
         }
     }
 }
