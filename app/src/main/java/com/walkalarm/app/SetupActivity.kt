@@ -47,6 +47,7 @@ class SetupActivity : Activity() {
     private lateinit var body: TextView
     private lateinit var note: TextView
     private lateinit var list: LinearLayout
+    private lateinit var volume: android.widget.FrameLayout
     private lateinit var action: Button
     private lateinit var page: View
 
@@ -71,6 +72,7 @@ class SetupActivity : Activity() {
         body = findViewById(R.id.setup_body)
         note = findViewById(R.id.setup_note)
         list = findViewById(R.id.setup_list)
+        volume = findViewById(R.id.setup_volume)
         action = findViewById(R.id.setup_action)
         page = findViewById(R.id.setup_page)
         review = intent.getBooleanExtra(EXTRA_REVIEW, false)
@@ -105,6 +107,7 @@ class SetupActivity : Activity() {
     }
 
     private fun render() {
+        GentleVolume.bind(this, volume, show = false) // only the type choice shows it
         val pending = PhoneSetup.pending(this)
         val typeMissing = asksType && !AlarmStore(this).styleChosen
         val afterSteps = if (typeMissing) Page.CHOOSE else Page.DONE
@@ -205,6 +208,7 @@ class SetupActivity : Activity() {
             })
         }
         val choice = picked
+        GentleVolume.bind(this, volume, choice == com.walkalarm.app.core.AlarmStyle.GENTLE)
         action.isEnabled = choice != null
         action.alpha = if (choice != null) 1f else 0.4f
         action.text = if (choice != null) getString(R.string.setup_choose_go, getString(Styles.plainName(choice)))

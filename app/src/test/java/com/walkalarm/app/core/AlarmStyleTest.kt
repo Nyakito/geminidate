@@ -90,4 +90,15 @@ class AlarmStyleTest {
         assertEquals(1.0, AlarmStyle.sumsLevel(4), 1e-9)
         assertEquals(1.0, AlarmStyle.sumsLevel(20), 1e-9)
     }
+
+    @Test fun gentleWarnsBelowSeventyPercent() {
+        assertEquals(11, AlarmStyle.gentleVolumeTarget(15)) // 10.5 rounds up
+        assertEquals(7, AlarmStyle.gentleVolumeTarget(10))
+        assertTrue(AlarmStyle.gentleVolumeLow(10, 15))
+        assertFalse(AlarmStyle.gentleVolumeLow(11, 15))
+        assertTrue(AlarmStyle.gentleVolumeLow(6, 10))
+        assertFalse(AlarmStyle.gentleVolumeLow(7, 10))
+        assertTrue(AlarmStyle.gentleVolumeLow(0, 7))
+        assertFalse(AlarmStyle.gentleVolumeLow(0, 0)) // no volume control at all: nothing to say
+    }
 }

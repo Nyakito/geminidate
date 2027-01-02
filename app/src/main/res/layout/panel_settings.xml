@@ -133,6 +133,13 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- "Your alarm is whispering": alarm volume under 70% -->
+            <FrameLayout
+                android:id="@+id/gentle_volume"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
             <TextView
                 style="@style/Caption"
                 android:text="@string/settings_sound" />

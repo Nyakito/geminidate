@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when Gentle is picked but the phone's alarm volume is under 70%. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CardBox"
+    android:layout_marginTop="12dp"
+    android:paddingStart="22dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="18dp">
+
+    <TextView
+        android:id="@+id/volume_label"
+        style="@style/Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/red" />
+
+    <TextView
+        android:id="@+id/volume_title"
+        style="@style/Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/gentle_volume_title" />
+
+    <TextView
+        android:id="@+id/volume_body"
+        style="@style/Sub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/volume_fix"
+        style="@style/PillOutline"
+        android:layout_height="48dp"
+        android:layout_marginTop="14dp"
+        android:text="@string/gentle_volume_fix" />
+</LinearLayout>

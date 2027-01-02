@@ -138,6 +138,8 @@ class MainActivity : Activity() {
         }
         resumed = true
         tabs[current].onShow()
+        // Settings open: look again, e.g. the alarm volume was changed in the phone's settings.
+        settingsRefresh?.invoke()
     }
 
     override fun onPause() {
@@ -227,6 +229,7 @@ class MainActivity : Activity() {
         backToSettings = false
         val p = overlay.show(R.layout.panel_settings) {
             stopPreview()
+            settingsRefresh = null
             if (current == TAB_ALARM && resumed) alarmTab.onShow()
         }
         val store = AlarmStore(this)
@@ -262,6 +265,7 @@ class MainActivity : Activity() {
             show(R.id.sums_options, chosen == com.walkalarm.app.core.AlarmStyle.SUMS)
             show(R.id.gentle_options, chosen == com.walkalarm.app.core.AlarmStyle.GENTLE)
             if (chosen != com.walkalarm.app.core.AlarmStyle.GENTLE) stopPreview()
+            GentleVolume.bind(this, p.findViewById(R.id.gentle_volume), chosen == com.walkalarm.app.core.AlarmStyle.GENTLE)
             for (i in 0 until walkChips.childCount) walkChips.getChildAt(i).isSelected =
                 com.walkalarm.app.core.AlarmStyle.WALK_CHOICES[i] == store.walkMetres
             for (i in 0 until sumsChips.childCount) sumsChips.getChildAt(i).isSelected = (i == 1) == store.sumsHard
@@ -278,6 +282,7 @@ class MainActivity : Activity() {
             }
         }
         previewChanged = { render() }
+        settingsRefresh = { render() }
 
         for ((style, id) in rows) {
             p.findViewById<View>(id).setOnClickListener {
@@ -330,6 +335,8 @@ class MainActivity : Activity() {
     private var preview: android.media.MediaPlayer? = null
     private var previewing: com.walkalarm.app.core.GentleSound? = null
     private var previewChanged: (() -> Unit)? = null
+    /** Re-renders Settings while it's open. */
+    private var settingsRefresh: (() -> Unit)? = null
 
     /** Plays one pass of a Gentle sound at the alarm volume, rising as the real alarm does. */
     private fun playPreview(sound: com.walkalarm.app.core.GentleSound) {

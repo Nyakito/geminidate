@@ -19,7 +19,7 @@ The companion app **[GeminiDate](https://github.com/Nyakito/geminidate)** adds a
 |---|---|---|
 | **Walk** (default) | Loud, torch on | Walk 20, 50 or 100 m (you choose). No snooze. |
 | **Sums** | No torch. Starts at 60% volume and gets louder with every wrong answer, up to full after four | Solve 10 sums on the keypad. Pick **Normal** (additions and times tables) or **Difficult** (bigger additions, subtractions and two-digit times tables). A wrong answer gets a new sum. |
-| **Gentle** | A soft sound that fades in over 90 seconds, at your phone's alarm volume. Pick one of five: Chime, Marimba, Music box, Birdsong or Harp (tap ▶ in Settings to hear it) | Hold **Stop** for a moment, or **Snooze** for 5, 10 or 15 minutes. |
+| **Gentle** | A soft sound that fades in over 90 seconds, at your phone's alarm volume. Pick one of five: Chime, Marimba, Music box, Birdsong or Harp (tap ▶ in Settings to hear it). If your alarm volume is under 70%, the app tells you, and one tap turns it up | Hold **Stop** for a moment, or **Snooze** for 5, 10 or 15 minutes. |
 
 Walk, in more detail:
 - Rings loudly and lights the rear torch, even when the phone is locked.

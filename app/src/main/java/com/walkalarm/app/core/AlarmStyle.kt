@@ -34,6 +34,15 @@ enum class AlarmStyle(val key: String) {
         const val GENTLE_FADE_S = 90.0
         /** Gentle's starting loudness (0..1), before the fade. */
         const val GENTLE_START = 0.08
+        /** Gentle doesn't force the alarm volume, so below this share of full it warns you. */
+        const val GENTLE_MIN_VOLUME = 0.7
+
+        /** True if an alarm volume of [volume] out of [max] is too quiet for Gentle to wake you. */
+        fun gentleVolumeLow(volume: Int, max: Int): Boolean = max > 0 && volume < gentleVolumeTarget(max)
+
+        /** The lowest alarm volume step Gentle is happy with: 70% of [max], rounded up. */
+        fun gentleVolumeTarget(max: Int): Int = kotlin.math.ceil(max * GENTLE_MIN_VOLUME - 1e-9).toInt()
+
         /** Sums' loudness (0..1) before any wrong answer, and how much each one adds. */
         const val SUMS_START = 0.6
         const val SUMS_STEP = 0.1

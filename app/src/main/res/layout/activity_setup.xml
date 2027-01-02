@@ -96,6 +96,13 @@
                     android:layout_marginTop="20dp"
                     android:orientation="vertical"
                     android:visibility="gone" />
+
+                <!-- Gentle picked with the alarm volume under 70% -->
+                <FrameLayout
+                    android:id="@+id/setup_volume"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
 

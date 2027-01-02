@@ -271,4 +271,11 @@
     <string name="tomorrow">Tomorrow</string>
     <!-- e.g. "Tomorrow only: 07:30, from GeminiDate · tap to cancel" -->
     <string name="wake_once_line">%1$s only: %2$s, from GeminiDate · tap to cancel</string>
+    <!-- Gentle with the alarm volume under 70% -->
+    <string name="gentle_volume_label">Alarm volume %1$d%%</string>
+    <string name="gentle_volume_title">Your alarm is whispering</string>
+    <string name="gentle_volume_body">Gentle plays at your phone\'s alarm volume, and that\'s only %1$d%% right now. Less “rise and shine”, more “a rumour of sunshine”. At 70%% or more it might actually wake you.</string>
+    <string name="gentle_volume_title_mute">Your alarm is on mute</string>
+    <string name="gentle_volume_body_mute">Your alarm volume is at 0%, so Gentle would be a very polite mime. Turn it up to 70% or more and it might actually wake you.</string>
+    <string name="gentle_volume_fix">Turn it up to 70%</string>
 </resources>
