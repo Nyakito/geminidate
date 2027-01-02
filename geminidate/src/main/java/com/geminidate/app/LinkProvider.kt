@@ -32,7 +32,7 @@ class LinkProvider : ContentProvider() {
                 Bundle()
             }
             Link.METHOD_WOKE_UP -> {
-                // O'clock's wake alarm was walked off: tick today's "Wake up on time".
+                // O'clock's wake alarm was stopped (walk, sums or gentle): tick today's "Wake up on time".
                 if (!c.getSystemService(android.os.UserManager::class.java).isUserUnlocked) return null
                 val store = TaskStore.get(c)
                 val t = com.geminidate.app.core.Plan.wakeTaskToTick(store.all(), java.time.LocalDate.now()) ?: return Bundle()

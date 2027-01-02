@@ -121,7 +121,7 @@
             </intent-filter>
         </service>
 
-        <!-- O'clock opens this once its wake alarm is walked off. -->
+        <!-- O'clock opens this once its wake alarm is stopped. -->
         <activity
             android:name=".BriefActivity"
             android:excludeFromRecents="true"

@@ -123,7 +123,7 @@
     <string name="label_day">Day</string>
     <string name="label_sound">Sound · tap to hear</string>
     <string name="walk_toggle">Walk to stop</string>
-    <string name="walk_hint_on">Rings until you walk %1$d m, like O\'clock</string>
+    <string name="walk_hint_on">Rings until you walk %1$d m, like O\'clock\'s Walk alarm</string>
     <string name="walk_hint_off">Stops with Done or Snooze. For walks, turn on Walk to stop (%1$d m).</string>
     <string name="err_time">That isn\'t a time</string>
     <string name="err_time_passed">That time has passed. Pick a later time or day.</string>
