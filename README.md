@@ -3,10 +3,10 @@
 **An Android alarm clock that gets you up, your way.** By default the wake alarm rings and turns on the torch until you've walked **50 metres** with your phone, with no snooze and no stop button. If that's too much, pick another wake style in Settings: solve sums, or a gentle chime that fades in. Walk Clock also has a world clock, a timer and a stopwatch, in a black-and-white dot-matrix style with rounded cards and one red accent.
 
 <p align="center">
-  <img src="docs/screenshots/alarm.png" width="22%" alt="Alarm tab" />
-  <img src="docs/screenshots/clock.png" width="22%" alt="Clock tab" />
-  <img src="docs/screenshots/timer.png" width="22%" alt="Timer tab" />
-  <img src="docs/screenshots/stopwatch.png" width="22%" alt="Stopwatch tab" />
+  <img src="docs/screenshots/alarm.png" width="22%" alt="The Alarm tab: the wake time, the days it rings, and the chosen wake style" />
+  <img src="docs/screenshots/settings.png" width="22%" alt="Settings: choose Walk, Sums or Gentle, and how far to walk" />
+  <img src="docs/screenshots/ringing.png" width="22%" alt="A Gentle alarm ringing: hold to stop, or snooze" />
+  <img src="docs/screenshots/setup.png" width="22%" alt="Setup, one step at a time, before the app opens" />
 </p>
 
 The companion app **[GeminiDate](https://github.com/Nyakito/geminidate)** adds a calendar, tasks and reminders that work with your alarm.
