@@ -3,20 +3,21 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="44dp"
+    android:layout_marginEnd="56dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
     <View
-        android:layout_width="8dp"
-        android:layout_height="8dp"
+        android:layout_width="9dp"
+        android:layout_height="9dp"
         android:layout_marginEnd="12dp"
         android:background="@drawable/red_dot" />
 
     <com.walkalarm.app.ui.DotMatrixView
         android:id="@+id/heading"
         android:layout_width="match_parent"
-        android:layout_height="22dp"
+        android:layout_height="26dp"
         app:dmAlign="start"
         app:dmDimColor="#00000000" />
 </LinearLayout>

@@ -12,28 +12,90 @@
     <string name="rings_in_hm">Rings in %1$d h %2$02d min</string>
     <string name="rings_in_dh">Rings in %1$d d %2$d h</string>
     <string name="rings_in_m">Rings in %1$d min</string>
-    <string name="tap_to_change">Tap time to change</string>
-    <string name="test_button">Test: ring in 10 seconds</string>
-    <string name="test_scheduled">Ringing in 10 seconds</string>
+    <string name="tap_to_change">Tap to change the time or days</string>
+    <string name="test_button">Try it: ring in 10 seconds</string>
+    <string name="test_scheduled">Ringing in 10 seconds. Lock the phone if you like.</string>
 
-    <string name="phone_setup">Phone setup</string>
+    <!-- Greeting on the Alarm tab -->
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_afternoon">Good afternoon</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="greet_night">Sleep well</string>
+    <string name="alarm_on_sub">Rings on the days you picked</string>
+    <string name="alarm_off_sub">Off. Nothing will ring.</string>
+    <string name="snoozed_line">Snoozed until %1$s · tap to cancel</string>
+
+    <!-- Alarm styles -->
+    <string name="style_walk">Walk</string>
+    <string name="style_walk_name">Walk %1$d m</string>
+    <string name="style_walk_desc">Loud, with the torch on. No snooze: walk %1$d metres and it stops.</string>
+    <string name="style_sums">Sums</string>
+    <string name="style_sums_desc">Loud, no torch. Solve %1$d quick sums on the keypad and it stops.</string>
+    <string name="style_gentle">Gentle</string>
+    <string name="style_gentle_desc">A soft chime that fades in. Hold Stop to end it, or snooze %1$d min.</string>
+
+    <!-- Settings -->
+    <string name="heading_settings">Settings</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="settings_style">How the alarm wakes you</string>
+    <string name="settings_style_hint">Pick what works for you. GeminiDate\'s walk reminders always ring as a short walk.</string>
+    <string name="settings_walk_distance">Walk distance</string>
+    <string name="settings_snooze">Snooze length</string>
+    <string name="metres_chip">%1$d m</string>
+    <string name="minutes_chip">%1$d min</string>
+    <string name="settings_phone">Phone</string>
+    <string name="settings_setup">Phone setup</string>
+    <string name="settings_setup_sub">Check what the alarm needs from your phone</string>
+    <string name="settings_about">About Walk Clock</string>
+    <string name="settings_about_sub">Version %1$s · open source</string>
+
+    <!-- Setup gate: everything must be allowed before the app opens -->
+    <string name="setup_welcome_title">Let\'s make sure it rings</string>
+    <string name="setup_welcome_body">An alarm is only good if it rings every time, even when the phone is locked or asleep. Walk Clock needs a few things from your phone first: %1$d steps, about a minute.</string>
+    <plurals name="setup_welcome_back">
+        <item quantity="one">Something changed on your phone. One thing needs allowing again before Walk Clock can ring reliably.</item>
+        <item quantity="other">Something changed on your phone. %1$d things need allowing again before Walk Clock can ring reliably.</item>
+    </plurals>
+    <string name="setup_begin">Let\'s go</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_allow">Allow</string>
+    <string name="setup_open">Open settings</string>
+    <string name="setup_done_title">All set</string>
+    <string name="setup_done_body">Your phone is ready. Walk Clock will ring on time, over the lock screen, every time.</string>
+    <string name="setup_enter">Open Walk Clock</string>
+    <string name="setup_review_done">Everything is allowed. Nothing to do.</string>
+    <string name="setup_ok">Allowed</string>
     <string name="setup_notifications">Notifications</string>
+    <string name="setup_notifications_why">The alarm rings through a notification. If notifications are off, it can\'t ring at all.</string>
     <string name="setup_fullscreen">Full-screen alarms</string>
-    <string name="setup_autostart">Autostart</string>
-    <string name="setup_xiaomi">Lock screen &amp; pop-ups</string>
+    <string name="setup_fullscreen_why">Lets the alarm fill the screen over the lock screen, instead of hiding in the notification shade.</string>
+    <string name="setup_overlay">Display over other apps</string>
+    <string name="setup_overlay_why">Lets the alarm screen open even when you\'re in another app, and keeps NovaMode\'s screen awake.</string>
     <string name="setup_battery">Battery: no restrictions</string>
-    <string name="setup_hint">On Xiaomi, allow \"Show on Lock screen\" and \"Display pop-up windows while running in the background\".</string>
-    <string name="status_ok">[ OK ]</string>
-    <string name="status_needed">[ NEEDED ]</string>
-    <string name="setup_item">%1$s   %2$s</string>
+    <string name="setup_battery_why">So the phone doesn\'t put Walk Clock to sleep overnight and miss the alarm.</string>
+    <string name="setup_battery_why_xiaomi">On the page that opens, tap Battery saver and choose No restrictions.</string>
+    <string name="setup_exact">Alarms &amp; reminders</string>
+    <string name="setup_exact_why">Lets Walk Clock ring at the exact minute you set.</string>
+    <string name="setup_autostart">Autostart</string>
+    <string name="setup_autostart_why">Xiaomi phones stop apps from starting on their own. Turn Autostart on for Walk Clock, so the alarm is set again after a restart.</string>
+    <string name="setup_xiaomi">Lock screen &amp; pop-ups</string>
+    <string name="setup_xiaomi_why">On the page that opens, allow \"Show on Lock screen\" and \"Display pop-up windows while running in the background\". Without these, Xiaomi phones hide the alarm screen.</string>
+    <string name="setup_unchecked_note">Your phone can\'t tell Walk Clock whether this is done, so it counts once you\'ve been to the page.</string>
 
     <string name="ring_still">Get up and walk</string>
+    <string name="ring_title_sums">Wake up: solve the sums</string>
+    <string name="cd_sum">%1$d %2$s %3$d</string>
+    <string name="cd_plus">plus</string>
+    <string name="cd_times">times</string>
     <string name="metres_left">Metres left</string>
     <string name="metres_walked">Metres walked</string>
 
     <string name="channel_name">Alarm</string>
     <string name="channel_desc">Shown while the alarm is ringing</string>
     <string name="notification_text">Walk %1$d metres to stop the alarm</string>
+    <string name="notification_text_sums">Solve %1$d sums to stop the alarm</string>
+    <string name="notification_text_gentle">Open to stop or snooze</string>
     <string name="notification_text_reminder">Walk %1$d metres to stop this reminder</string>
     <string name="dm_reminder">Reminder</string>
     <string name="dm_ring_done_reminder">Done!</string>
@@ -53,6 +115,15 @@
     <string name="dm_ring_still">Get up\nand walk</string>
     <string name="dm_ring_walking">Keep\nwalking</string>
     <string name="dm_ring_done">Good\nmorning!</string>
+    <string name="dm_ring_sums">Wake\nyour brain</string>
+    <string name="dm_ring_gentle">Rise and\nshine</string>
+    <string name="dm_ring_snoozed">See you\nsoon</string>
+    <string name="sums_left">Sum %1$d of %2$d</string>
+    <string name="sums_wrong">Not quite. Here\'s another one.</string>
+    <string name="sums_check">Check</string>
+    <string name="gentle_hold">Hold to stop</string>
+    <string name="gentle_snooze">Snooze %1$d min</string>
+    <string name="gentle_snoozed">Ringing again at %1$s</string>
 
     <!-- About -->
     <string name="developer_name" translatable="false">Nyakito</string>
@@ -61,7 +132,7 @@
     <string name="licence_name" translatable="false">GPL-3.0</string>
     <string name="heading_about">About</string>
     <string name="cd_about">About Walk Clock</string>
-    <string name="about_tagline">The alarm clock you walk 50 metres to turn off. Free, open source, and offline.</string>
+    <string name="about_tagline">The alarm clock that gets you up: walk, solve sums, or wake gently. Free, open source, and offline.</string>
     <string name="about_version">Version</string>
     <string name="about_developer">Developer</string>
     <string name="about_licence">Licence</string>

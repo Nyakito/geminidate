@@ -32,6 +32,14 @@ A Nothing-style clock app for Android: **wake alarm, clock, timer and stopwatch*
 ## What it must do
 
 ### Wake alarm
+The wake alarm has three **styles**, chosen in Settings (`AlarmStyle`, stored in `AlarmStore.style`; Walk unless changed):
+- **Walk** (default): everything below. The distance is 20, 50 or 100 m.
+- **Sums**: loud and forced to full volume like Walk, no torch. Three sums on the keypad (two-digit additions, or single-digit multiplications). A wrong answer gets a new sum and a loudness boost.
+- **Gentle**: `raw/gentle.wav` (made by `tools/make_gentle_sound.py`), fading in from a whisper over 90 s at the phone's own alarm volume; the volume is not forced and the volume keys work normally. **Hold to stop** (1.5 s), or **Snooze** 5, 10 or 15 min. A snooze is a one-off alarm (`ACTION_SNOOZE`) that rings Gentle again and is set again after a reboot. It shows on the Alarm tab, where a tap cancels it.
+
+Every style's stop counts as waking up (GeminiDate's morning brief opens); a snooze doesn't. GeminiDate's walk reminders always ring as a walk.
+
+For Walk:
 1. At the set time, ring loudly and turn on the **rear torch**, even if the phone is locked.
 2. Keep ringing until I have walked **50 m** carrying the phone. Then stop the sound and turn the torch off.
 3. **While I walk, the volume gradually falls. If I stop, it gradually rises again.** Distance already walked is kept.
@@ -90,10 +98,11 @@ The style is minimal and monochrome, inspired by Nothing OS. It does not copy No
 - Large dot-matrix alarm time, the days it rings in red dot-matrix (`EVERY DAY`, `WEEKDAYS`, `WEEKENDS` or a list like `MON WED FRI`), and an "Alarm on" switch.
 - Tapping the time opens the **set-time panel**: the time in dot-matrix, an AM/PM toggle when the phone uses 12-hour time, a row of seven round **day toggles** (Monday first; filled = rings, outline = skipped), a keypad (digits shift in from the right, HH:MM), and Cancel / Set buttons. Set refuses impossible times such as 25:00 or 07:75, and refuses having no days selected.
 - Text showing how long until the next ring, or "Alarm off".
-- "Test: ring in 10 seconds" button. It uses the same code path as the real alarm.
-- "Phone setup" section with one button per setting listed under [Permissions](#permissions).
-  - Finished items hide. Notifications, full-screen alarms and battery are checked with Android. The two Xiaomi pages can't be checked, so they count as done once opened.
-  - When nothing is pending, the whole section is hidden. It comes back if a setting is lost, for example if notifications are turned off.
+- The chosen wake style, with its picture; a tap opens Settings.
+- "Try it: ring in 10 seconds" button. It uses the same code path as the real alarm, in the chosen style.
+
+### Setup gate
+`MainActivity` opens only when every setup step is done; until then `SetupActivity` shows: a welcome, then one step at a time (picture, why it's needed, one button), then "All set". There is no skip. It's checked again on every resume, so a setting that's lost later (notifications turned off, say) brings the gate back. The ringing screens, NovaMode and the GeminiDate link don't go through the gate. Settings › Phone setup lists every step and its state.
 
 **Clock tab**: big dot-matrix time, seconds, date, then the world-clock list and "+ Add city".
 
@@ -175,11 +184,14 @@ Note: 1.3 s is shorter than the 1.5 s longest step gap, so very slow walking may
 
 Declare: `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`; for NovaMode, `FOREGROUND_SERVICE_SPECIAL_USE` and `SYSTEM_ALERT_WINDOW`.
 
-The "Phone setup" section opens the right settings page for each of these:
+Also `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, for the setup gate's battery step.
+
+The setup gate opens the right settings page for each of these (`PhoneSetup.Step`):
 - Notifications (a runtime request on Android 13+), and full-screen alarms on Android 14+
-- Xiaomi **Autostart**
-- Xiaomi **Show on Lock screen** and **Display pop-up windows while running in the background**
-- Battery set to **No restrictions**
+- Exact alarms, on Android 12 and 12L only (`USE_EXACT_ALARM` covers 13+)
+- Display over other apps (lets the ringing screen start from the background, and NovaMode keep the screen on)
+- Battery set to **No restrictions** (the system's own question; on Xiaomi, its battery page)
+- On Xiaomi, Redmi and POCO only: **Autostart**, and **Show on Lock screen** with **Display pop-up windows while running in the background**. These can't be checked, so they count as done once opened.
 
 If a Xiaomi settings page can't be opened, fall back to the app's normal info page.
 

@@ -24,6 +24,8 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import com.walkalarm.app.core.AlarmStyle
+import com.walkalarm.app.core.Sums
 import com.walkalarm.app.core.Tuning
 import com.walkalarm.app.core.WalkReminder
 import com.walkalarm.app.core.WalkReminders
@@ -32,7 +34,9 @@ import com.walkalarm.app.core.WalkSession
 
 /**
  * Owns everything while the alarm rings: sound, torch, accelerometer and wake lock.
- * It stops itself only when 5 m have been walked.
+ * The wake alarm rings in the style chosen in Settings ([AlarmStyle]): Walk stops
+ * only when the distance is walked, Sums when the sums are solved, and Gentle when
+ * Stop is held (or it snoozes). GeminiDate's walk reminders always ring as a walk.
  */
 class AlarmService : Service(), SensorEventListener {
 
@@ -45,6 +49,14 @@ class AlarmService : Service(), SensorEventListener {
         val targetMetres: Double = Tuning.TARGET_METRES,
         /** A GeminiDate walk reminder's title; null for the wake alarm. */
         val reminderTitle: String? = null,
+        val style: AlarmStyle = AlarmStyle.WALK,
+        /** Sums: the sum to solve now, and how many are solved. */
+        val sum: String = "",
+        val sumsSolved: Int = 0,
+        /** Sums: the last answer was wrong (the screen shakes it off). */
+        val wrongAnswers: Int = 0,
+        /** Gentle: ended by snoozing, for this many minutes. */
+        val snoozedMinutes: Int = 0,
     )
 
     companion object {
@@ -91,6 +103,13 @@ class AlarmService : Service(), SensorEventListener {
     /** The walk reminder ringing, or null for the wake alarm. */
     private var reminder: WalkReminder? = null
     private var session = WalkSession()
+    /** How this ring stops; Walk for walk reminders. */
+    private var style = AlarmStyle.WALK
+    private var sums = Sums()
+    private var wrongAnswers = 0
+    private var stoppedByUser = false
+    private var snoozedMinutes = 0
+    private var ringStartNs = 0L
     private var player: MediaPlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var sensorManager: SensorManager? = null
@@ -143,9 +162,10 @@ class AlarmService : Service(), SensorEventListener {
                     reportDone(reminder!!)
                     reminder = null
                     store.ringingReminder = null
-                    session = WalkSession()
+                    // Start again in the wake alarm's own style.
+                    stopEverything()
+                    startRinging()
                     enterForeground()
-                    publish()
                 }
                 else -> Log.i(TAG, "Already ringing; ignoring a second fire")
             }
@@ -188,10 +208,24 @@ class AlarmService : Service(), SensorEventListener {
 
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(reminder?.title?.ifEmpty { null } ?: getString(R.string.ring_still))
+            .setContentTitle(
+                reminder?.title?.ifEmpty { null } ?: getString(
+                    when (if (reminder != null) AlarmStyle.WALK else if (ringing) style else store.style) {
+                        AlarmStyle.WALK -> R.string.ring_still
+                        AlarmStyle.SUMS -> R.string.ring_title_sums
+                        AlarmStyle.GENTLE -> R.string.greet_morning
+                    },
+                ),
+            )
             .setContentText(
-                if (reminder != null) getString(R.string.notification_text_reminder, WalkReminders.METRES.toInt())
-                else getString(R.string.notification_text, Tuning.TARGET_METRES.toInt()),
+                when {
+                    reminder != null -> getString(R.string.notification_text_reminder, WalkReminders.METRES.toInt())
+                    else -> when (if (ringing) style else store.style) {
+                        AlarmStyle.WALK -> getString(R.string.notification_text, store.walkMetres)
+                        AlarmStyle.SUMS -> getString(R.string.notification_text_sums, Sums.COUNT)
+                        AlarmStyle.GENTLE -> getString(R.string.notification_text_gentle)
+                    }
+                },
             )
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -216,22 +250,34 @@ class AlarmService : Service(), SensorEventListener {
     private fun startRinging() {
         ringing = true
         store.ringing = true
-        session = if (reminder != null) WalkSession(WalkReminders.METRES) else WalkSession()
+        style = if (reminder != null) AlarmStyle.WALK else store.style
+        session = WalkSession(if (reminder != null) WalkReminders.METRES else store.walkMetres.toDouble())
+        sums = Sums()
+        wrongAnswers = 0
+        stoppedByUser = false
+        snoozedMinutes = 0
         loggedSteps = -1
+        ringStartNs = SystemClock.elapsedRealtimeNanos()
+        if (reminder == null) AlarmScheduler.cancelSnooze(this)
 
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WalkAlarm:ring")
             .apply { setReferenceCounted(false); acquire(60 * 60 * 1000L) }
 
-        // Save the original volume once, so a restart doesn't record "max" as original.
-        if (store.savedVolume < 0) {
-            store.savedVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        if (style.loud) {
+            // Save the original volume once, so a restart doesn't record "max" as original.
+            if (store.savedVolume < 0) {
+                store.savedVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+            }
+            forceMaxStream()
         }
-        forceMaxStream()
 
-        startSound()
-        startTorch()
-        startSensor()
+        // Gentle rings at the phone's own alarm volume, fading in; no torch.
+        startSound(if (style == AlarmStyle.GENTLE) R.raw.gentle else R.raw.alarm)
+        if (style == AlarmStyle.WALK) {
+            startTorch()
+            startSensor()
+        }
 
         // Open the ringing screen directly as well as through the full-screen intent.
         try {
@@ -256,7 +302,7 @@ class AlarmService : Service(), SensorEventListener {
 
             // Volume buttons pressed outside the ringing screen: undo and get louder.
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-            if (audio.getStreamVolume(AudioManager.STREAM_ALARM) < max) {
+            if (style.loud && audio.getStreamVolume(AudioManager.STREAM_ALARM) < max) {
                 forceMaxStream()
                 session.loudness.boost()
             }
@@ -268,11 +314,12 @@ class AlarmService : Service(), SensorEventListener {
                 Log.i(TAG, "steps=${session.steps}/${Tuning.STEPS_NEEDED} walking=${session.isWalking} loud=${"%.2f".format(session.loudness.level)}")
             }
             applyCallState()
-            player?.setVolume(session.loudness.playerVolume, session.loudness.playerVolume)
+            val v = volumeNow()
+            player?.setVolume(v, v)
 
             publish()
 
-            if (session.isDone) {
+            if (isDone()) {
                 finishRinging()
             } else {
                 handler.postDelayed(this, Tuning.TICK_MS)
@@ -301,14 +348,58 @@ class AlarmService : Service(), SensorEventListener {
         }
     }
 
+    /** Player volume now: Walk and Sums follow [Loudness]; Gentle fades in on its own. */
+    private fun volumeNow(): Float =
+        if (style == AlarmStyle.GENTLE) AlarmStyle.gentleLevel((SystemClock.elapsedRealtimeNanos() - ringStartNs) / 1e9).toFloat()
+        else session.loudness.playerVolume
+
+    private fun isDone(): Boolean = when (style) {
+        AlarmStyle.WALK -> session.isDone
+        AlarmStyle.SUMS -> sums.done
+        AlarmStyle.GENTLE -> stoppedByUser
+    }
+
     fun boostFromButton() {
-        if (!ringing) return
+        if (!ringing || !style.loud) return
         session.loudness.boost()
-        player?.setVolume(session.loudness.playerVolume, session.loudness.playerVolume)
+        val v = volumeNow()
+        player?.setVolume(v, v)
+    }
+
+    /** Sums: checks an answer from the ringing screen. Three right answers stop the alarm. */
+    fun answerSum(answer: Int): Boolean {
+        if (!ringing || style != AlarmStyle.SUMS) return false
+        val right = sums.answer(answer)
+        if (!right) {
+            wrongAnswers++
+            session.loudness.boost()
+        }
+        publish()
+        if (sums.done) finishRinging()
+        return right
+    }
+
+    /** Gentle: Stop was held. */
+    fun stopByUser() {
+        if (!ringing || style != AlarmStyle.GENTLE) return
+        stoppedByUser = true
+        finishRinging()
+    }
+
+    /** Gentle: ring again in a few minutes. Not a wake-up yet, so no morning brief. */
+    fun snooze() {
+        if (!ringing || style != AlarmStyle.GENTLE) return
+        snoozedMinutes = store.snoozeMinutes
+        AlarmScheduler.scheduleSnooze(this, snoozedMinutes)
+        finishRinging()
     }
 
     private fun publish() {
-        val s = State(session.metresLeft, session.progress, session.isWalking, session.isDone, session.targetMetres, reminder?.title)
+        val done = !ringing || isDone()
+        val s = State(
+            session.metresLeft, session.progress, session.isWalking, done, session.targetMetres, reminder?.title,
+            style, sums.current.text, sums.solved, wrongAnswers, snoozedMinutes,
+        )
         lastState = s
         listener?.invoke(s)
     }
@@ -317,7 +408,9 @@ class AlarmService : Service(), SensorEventListener {
         ringing = false
         store.ringing = false
         val r = reminder
-        if (r != null) {
+        if (snoozedMinutes > 0) {
+            Log.i(TAG, "Snoozed for $snoozedMinutes min")
+        } else if (r != null) {
             store.ringingReminder = null
             reportDone(r)
         } else {
@@ -386,7 +479,7 @@ class AlarmService : Service(), SensorEventListener {
         }
     }
 
-    private fun startSound() {
+    private fun startSound(sound: Int) {
         try {
             val mp = MediaPlayer()
             mp.setAudioAttributes(
@@ -395,12 +488,13 @@ class AlarmService : Service(), SensorEventListener {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             )
-            resources.openRawResourceFd(R.raw.alarm).use { fd ->
+            resources.openRawResourceFd(sound).use { fd ->
                 mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             }
             mp.isLooping = true
             mp.prepare()
-            mp.setVolume(session.loudness.playerVolume, session.loudness.playerVolume)
+            val v = volumeNow()
+            mp.setVolume(v, v)
             mp.start()
             player = mp
         } catch (e: Exception) {

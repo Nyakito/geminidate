@@ -13,6 +13,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 AlarmService.start(context)
             }
             AlarmScheduler.ACTION_TEST -> AlarmService.start(context)
+            AlarmScheduler.ACTION_SNOOZE -> {
+                AlarmStore(context).snoozeAt = 0
+                AlarmService.start(context)
+            }
             AlarmScheduler.ACTION_REMINDER -> {
                 val id = intent.getLongExtra(AlarmScheduler.EXTRA_REMINDER_ID, -1)
                 // Gone if GeminiDate cancelled it after the alarm was set.
@@ -56,6 +60,11 @@ class SystemEventReceiver : BroadcastReceiver() {
             com.walkalarm.app.tabs.StopwatchStore(context).clear()
         }
         AlarmScheduler.scheduleReminders(context)
+        // A snooze still to come: alarms are dropped on reboot, so set it again.
+        AlarmStore(context).snoozeAt.let { at ->
+            val left = at - System.currentTimeMillis()
+            if (at > 0) AlarmScheduler.scheduleSnooze(context, if (left > 0) ((left + 59_999) / 60_000).toInt() else 0)
+        }
         com.walkalarm.app.timer.TimerControl.restore(context)
         // An app update stops NovaMode's service; bring its notification back.
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && com.walkalarm.app.nova.NovaControl.isOn(context)) {

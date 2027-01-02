@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Setup gate: one step at a time, and the app opens only when every step is done. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/black"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:id="@+id/setup_top"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/setup_back"
+                style="@style/RoundIcon"
+                android:layout_marginEnd="14dp"
+                android:contentDescription="@string/cd_back"
+                android:src="@drawable/ic_back"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/setup_count"
+                style="@style/Label"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <com.walkalarm.app.ui.DotProgressView
+            android:id="@+id/setup_progress"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="14dp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/setup_page"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="vertical"
+                android:paddingTop="24dp"
+                android:paddingBottom="12dp">
+
+                <com.walkalarm.app.ui.DotArtView
+                    android:id="@+id/setup_art"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="48dp" />
+
+                <TextView
+                    android:id="@+id/setup_title"
+                    style="@style/Big"
+                    android:layout_width="match_parent" />
+
+                <TextView
+                    android:id="@+id/setup_body"
+                    style="@style/Sub"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="12dp"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/setup_note"
+                    style="@style/Sub"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="14dp"
+                    android:textColor="@color/faint"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <!-- Review from Settings: every step and whether it's done -->
+                <LinearLayout
+                    android:id="@+id/setup_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+
+        <Button
+            android:id="@+id/setup_action"
+            style="@style/PillSolid"
+            android:layout_marginTop="16dp" />
+    </LinearLayout>
+</FrameLayout>

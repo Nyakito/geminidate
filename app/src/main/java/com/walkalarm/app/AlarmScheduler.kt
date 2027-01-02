@@ -13,12 +13,14 @@ object AlarmScheduler {
 
     const val ACTION_DAILY = "com.walkalarm.app.action.DAILY"
     const val ACTION_TEST = "com.walkalarm.app.action.TEST"
+    const val ACTION_SNOOZE = "com.walkalarm.app.action.SNOOZE"
     const val ACTION_REMINDER = "com.walkalarm.app.action.REMINDER"
     const val EXTRA_REMINDER_ID = "reminder_id"
 
     private const val REQ_DAILY = 1
     private const val REQ_TEST = 2
     private const val REQ_SHOW = 3
+    private const val REQ_SNOOZE = 4
 
     /**
      * The next ring from stored settings: the daily alarm, or a one-off from
@@ -70,6 +72,19 @@ object AlarmScheduler {
         val am = context.getSystemService(AlarmManager::class.java)
         val op = firePendingIntent(context, ACTION_TEST, REQ_TEST)
         setAlarmClock(context, am, System.currentTimeMillis() + delayMs, op)
+    }
+
+    /** Rings the wake alarm again in [minutes] (Gentle's snooze). */
+    fun scheduleSnooze(context: Context, minutes: Int) {
+        val am = context.getSystemService(AlarmManager::class.java)
+        val at = System.currentTimeMillis() + minutes * 60_000L
+        AlarmStore(context).snoozeAt = at
+        setAlarmClock(context, am, at, firePendingIntent(context, ACTION_SNOOZE, REQ_SNOOZE))
+    }
+
+    fun cancelSnooze(context: Context) {
+        AlarmStore(context).snoozeAt = 0
+        context.getSystemService(AlarmManager::class.java).cancel(firePendingIntent(context, ACTION_SNOOZE, REQ_SNOOZE))
     }
 
     private fun setAlarmClock(context: Context, am: AlarmManager, at: Long, op: PendingIntent) {
