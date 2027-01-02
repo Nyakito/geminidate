@@ -77,6 +77,41 @@ class AlarmStore(context: Context) {
             }.commit()
         }
 
+    /** How the wake alarm rings and what turns it off. Walk unless changed in Settings. */
+    var style: com.walkalarm.app.core.AlarmStyle
+        get() = com.walkalarm.app.core.AlarmStyle.from(prefs.getString(KEY_STYLE, null))
+        set(v) = prefs.edit().putString(KEY_STYLE, v.key).apply()
+
+    /** Walk style: metres to walk. */
+    var walkMetres: Int
+        get() = com.walkalarm.app.core.AlarmStyle.walkMetres(prefs.getInt(KEY_WALK_METRES, 0))
+        set(v) = prefs.edit().putInt(KEY_WALK_METRES, v).apply()
+
+    /** Gentle style: snooze length, minutes. */
+    var snoozeMinutes: Int
+        get() = com.walkalarm.app.core.AlarmStyle.snoozeMinutes(prefs.getInt(KEY_SNOOZE_MIN, 0))
+        set(v) = prefs.edit().putInt(KEY_SNOOZE_MIN, v).apply()
+
+    /** Sums style: Difficult instead of Normal. */
+    var sumsHard: Boolean
+        get() = prefs.getBoolean(KEY_SUMS_HARD, false)
+        set(v) = prefs.edit().putBoolean(KEY_SUMS_HARD, v).apply()
+
+    /** Gentle style: which sound it rings with. */
+    var gentleSound: com.walkalarm.app.core.GentleSound
+        get() = com.walkalarm.app.core.GentleSound.from(prefs.getString(KEY_GENTLE_SOUND, null))
+        set(v) = prefs.edit().putString(KEY_GENTLE_SOUND, v.key).apply()
+
+    /** The user has picked an alarm type themselves; until then setup asks for one. */
+    var styleChosen: Boolean
+        get() = prefs.getBoolean(KEY_STYLE_CHOSEN, false)
+        set(v) = prefs.edit().putBoolean(KEY_STYLE_CHOSEN, v).apply()
+
+    /** When a snoozed alarm rings again (wall clock ms); 0 if none. */
+    var snoozeAt: Long
+        get() = prefs.getLong(KEY_SNOOZE_AT, 0)
+        set(v) = prefs.edit().putLong(KEY_SNOOZE_AT, v).commit().let { }
+
     /** Xiaomi pages can't be checked, so they count as done once opened. */
     var autostartOpened: Boolean
         get() = prefs.getBoolean(KEY_AUTOSTART, false)
@@ -87,6 +122,13 @@ class AlarmStore(context: Context) {
         set(v) = prefs.edit().putBoolean(KEY_XIAOMI_PERMS, v).apply()
 
     private companion object {
+        const val KEY_STYLE = "style"
+        const val KEY_SUMS_HARD = "sums_hard"
+        const val KEY_GENTLE_SOUND = "gentle_sound"
+        const val KEY_STYLE_CHOSEN = "style_chosen"
+        const val KEY_WALK_METRES = "walk_metres"
+        const val KEY_SNOOZE_MIN = "snooze_min"
+        const val KEY_SNOOZE_AT = "snooze_at"
         const val KEY_AUTOSTART = "autostart_opened"
         const val KEY_XIAOMI_PERMS = "xiaomi_perms_opened"
         const val KEY_DAYS = "days"

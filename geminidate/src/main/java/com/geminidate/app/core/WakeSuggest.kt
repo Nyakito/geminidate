@@ -6,7 +6,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * "First event 9:00. Set Walk Clock to 7:30?": the evening-before suggestion.
+ * "First event 9:00. Set O'clock to 7:30?": the evening-before suggestion.
  * Only ever earlier: a wake alarm that's already early enough is left alone.
  */
 object WakeSuggest {
@@ -19,7 +19,7 @@ object WakeSuggest {
     /**
      * For [date] (tomorrow): its earliest timed event that you're going to
      * (not all-day, not shown as free, not declined), and a wake time [leadMinutes]
-     * before it, rounded down to 5 minutes. Null if Walk Clock's alarm is off, if it
+     * before it, rounded down to 5 minutes. Null if O'clock's alarm is off, if it
      * already rings by then on [date] ([ringsAt], which includes a one-off), or if
      * the wake time would fall on the day before.
      */

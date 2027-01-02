@@ -15,7 +15,7 @@ data class Reminder(
     val time: LocalTime,
     val repeat: Repeat = Repeat.NONE,
     val category: Category = Category.GENERAL,
-    /** Rings until you walk, like Walk Clock's alarm. Only for reminders about walking. */
+    /** Rings until you walk, like O'clock's alarm. Only for reminders about walking. */
     val walk: Boolean = false,
     /** When a one-off reminder rang (epoch ms); null until then. */
     val firedAt: Long? = null,

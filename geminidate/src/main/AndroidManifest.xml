@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Reads the phone's existing calendars. No INTERNET permission: Android syncs them. -->
-    <!-- Walk Clock and GeminiDate trust each other through this; both declare it. -->
+    <!-- O'clock and GeminiDate trust each other through this; both declare it. -->
     <permission
         android:name="com.walkalarm.permission.LINK"
         android:protectionLevel="signature" />
@@ -23,7 +23,7 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Walk reminders ring like Walk Clock's alarm until you walk. -->
+    <!-- Walk reminders ring like O'clock's alarm until you walk. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -121,7 +121,7 @@
             </intent-filter>
         </service>
 
-        <!-- Walk Clock opens this once its wake alarm is walked off. -->
+        <!-- O'clock opens this once its wake alarm is walked off. -->
         <activity
             android:name=".BriefActivity"
             android:excludeFromRecents="true"
@@ -137,7 +137,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Walk Clock adds NovaMode focus time to tasks here. -->
+        <!-- O'clock adds NovaMode focus time to tasks here. -->
         <provider
             android:name=".LinkProvider"
             android:authorities="com.geminidate.app.link"

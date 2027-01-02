@@ -25,7 +25,7 @@
     <string name="heading_task">Task</string>
     <string name="heading_new_task">New task</string>
     <string name="task_title_hint">What needs doing</string>
-    <!-- Task row: NovaMode time from Walk Clock, e.g. "1 h 5 min focused". -->
+    <!-- Task row: NovaMode time from O\'clock, e.g. "1 h 5 min focused". -->
     <string name="task_focused">%1$s focused</string>
     <string name="label_due">Due</string>
     <string name="label_repeat">Repeat</string>
@@ -123,21 +123,21 @@
     <string name="label_day">Day</string>
     <string name="label_sound">Sound · tap to hear</string>
     <string name="walk_toggle">Walk to stop</string>
-    <string name="walk_hint_on">Rings until you walk %1$d m, like Walk Clock</string>
+    <string name="walk_hint_on">Rings until you walk %1$d m, like O\'clock</string>
     <string name="walk_hint_off">Stops with Done or Snooze. For walks, turn on Walk to stop (%1$d m).</string>
     <string name="err_time">That isn\'t a time</string>
     <string name="err_time_passed">That time has passed. Pick a later time or day.</string>
     <string name="notifications_off">Notifications are off, so reminders can\'t ring. Turn on ›</string>
-    <string name="wake_heading">Tomorrow · Walk Clock</string>
-    <string name="wake_text">%1$s at %2$s. Walk Clock rings at %3$s.</string>
-    <string name="wake_text_off">%1$s at %2$s. Walk Clock doesn\'t ring tomorrow.</string>
+    <string name="wake_heading">Tomorrow · O\'clock</string>
+    <string name="wake_text">%1$s at %2$s. O\'clock rings at %3$s.</string>
+    <string name="wake_text_off">%1$s at %2$s. O\'clock doesn\'t ring tomorrow.</string>
     <string name="wake_lead">Wake %1$s before ›</string>
     <string name="wake_set">Wake at %1$s</string>
     <string name="wake_not_now">Not now</string>
-    <string name="wake_set_line">Walk Clock rings at %1$s tomorrow, that day only.</string>
+    <string name="wake_set_line">O\'clock rings at %1$s tomorrow, that day only.</string>
     <string name="wake_undo">Undo</string>
 
-    <!-- Morning brief, after Walk Clock's wake alarm. -->
+    <!-- Morning brief, after O\'clock's wake alarm. -->
     <string name="brief_heading">MORNING</string>
     <string name="brief_open">Open GeminiDate</string>
     <string name="brief_done">Done</string>

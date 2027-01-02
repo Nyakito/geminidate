@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Walk Clock
+about: Suggest an idea for O'clock
 title: ""
 labels: enhancement
 ---
@@ -10,5 +10,5 @@ labels: enhancement
 **Why? How would you use it?**
 
 **Does it fit the app?**
-<!-- Walk Clock stays offline, uses no third-party libraries, keeps the black, white and red
+<!-- O'clock stays offline, uses no third-party libraries, keeps the black, white and red
      dot-matrix look, and the wake alarm never gets a stop or snooze button. See CONTRIBUTING.md. -->

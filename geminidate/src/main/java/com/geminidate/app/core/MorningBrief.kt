@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * What the morning brief shows after Walk Clock's wake alarm is walked off:
+ * What the morning brief shows after O'clock's wake alarm is walked off:
  * today's events, the tasks due today or late, and today's reminders still to ring.
  */
 data class MorningBrief(

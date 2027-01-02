@@ -107,7 +107,7 @@ object PlanAlarms {
 
     private fun nudgeFired(c: Context) {
         val today = LocalDate.now()
-        // The wake task is Walk Clock's to tick, not something to be nudged about.
+        // The wake task is O'clock's to tick, not something to be nudged about.
         val open = TaskLogic.forDay(TaskStore.get(c).all(), today, today).filter { !Plan.isWakeTask(it) }
         if (open.isEmpty()) return
         channels(c)

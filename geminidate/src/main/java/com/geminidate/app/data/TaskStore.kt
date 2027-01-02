@@ -128,7 +128,7 @@ class TaskStore private constructor(context: Context) :
         }
 
     /**
-     * Adds [ms] of focused time to task [id], from Walk Clock. Returns the new
+     * Adds [ms] of focused time to task [id], from O'clock. Returns the new
      * total, or null if there's no such task. save() never writes focus_ms, so
      * an open panel can't overwrite time added meanwhile.
      */

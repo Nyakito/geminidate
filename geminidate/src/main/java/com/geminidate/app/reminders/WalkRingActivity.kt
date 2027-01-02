@@ -18,7 +18,7 @@ import java.util.Locale
 import com.walkalarm.shared.R as SharedR
 
 /**
- * Shown over the lock screen while a walk reminder rings. Like Walk Clock's
+ * Shown over the lock screen while a walk reminder rings. Like O'clock's
  * alarm: walking is the only way to stop it, Back does nothing and the
  * volume keys only make it louder.
  */

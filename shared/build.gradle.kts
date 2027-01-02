@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The dot-matrix UI kit shared by Walk Clock and GeminiDate: views, colours,
+// The dot-matrix UI kit shared by O'clock and GeminiDate: views, colours,
 // pill drawables and text styles. Plain framework only, like the apps.
 android {
     namespace = "com.walkalarm.shared"

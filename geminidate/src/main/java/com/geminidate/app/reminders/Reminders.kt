@@ -36,9 +36,9 @@ object Reminders {
     }
 
     /**
-     * Walk Clock started ringing walk reminder [id] at [atMs]: move it on as
+     * O'clock started ringing walk reminder [id] at [atMs]: move it on as
      * if it had rung here (a repeating one is handed over again for its next
-     * time). Walk Clock may ring late (something else was ringing, or after a
+     * time). O'clock may ring late (something else was ringing, or after a
      * restart), never early, so a ring before the stored time means the
      * reminder was moved since and it's ignored; so is a deleted one, or a
      * one-off that already rang.
@@ -48,7 +48,7 @@ object Reminders {
         val r = store.byId(id) ?: return
         val due = r.at.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         if (!r.walk || atMs + 60_000 < due || (r.repeat == Repeat.NONE && r.firedAt != null)) return
-        Log.i(TAG, "reminder $id rang in Walk Clock")
+        Log.i(TAG, "reminder $id rang in O'clock")
         val next = ReminderLogic.afterFiring(r, LocalDateTime.now(), System.currentTimeMillis())
         store.save(next)
         ReminderScheduler.schedule(c, next)

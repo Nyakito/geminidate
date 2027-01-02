@@ -28,7 +28,7 @@ import com.walkalarm.app.core.WalkSession
 
 /**
  * Rings a walk reminder until you've walked [ReminderLogic.WALK_METRES], the
- * same way Walk Clock's alarm does, but gentler: it doesn't force the alarm
+ * same way O'clock's alarm does, but gentler: it doesn't force the alarm
  * volume to maximum or use the torch, and it gives up after
  * [GIVE_UP_MINUTES] (leaving a normal reminder notification) in case the
  * phone was left in a drawer.

@@ -1,9 +1,6 @@
 package com.walkalarm.app.tabs
 
 import com.walkalarm.shared.R as SharedR
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
@@ -16,7 +13,6 @@ import android.widget.TextView
 import com.walkalarm.app.AlarmScheduler
 import com.walkalarm.app.AlarmStore
 import com.walkalarm.app.MainActivity
-import com.walkalarm.app.PhoneSetup
 import com.walkalarm.app.R
 import com.walkalarm.app.core.AlarmDays
 import com.walkalarm.app.core.KeypadEntry
@@ -28,7 +24,7 @@ import android.widget.LinearLayout
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** The wake alarm: time, "Ring every day", test, and phone setup. */
+/** The wake alarm: time and days, on/off, its style (set in Settings), and a test ring. */
 class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
 
     override val view: View = LayoutInflater.from(a).inflate(R.layout.tab_alarm, parent, false)
@@ -41,15 +37,9 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     private val daysSummary: DotMatrixView = view.findViewById(R.id.days_summary)
     private val dailySwitch: Switch = view.findViewById(R.id.daily)
     private val testNote: View = view.findViewById(R.id.test_note)
-
-    private val btnNotifications: Button = view.findViewById(R.id.setup_notifications)
-    private val btnFullScreen: Button = view.findViewById(R.id.setup_fullscreen)
-    private val btnAutostart: Button = view.findViewById(R.id.setup_autostart)
-    private val btnXiaomi: Button = view.findViewById(R.id.setup_xiaomi)
-    private val btnBattery: Button = view.findViewById(R.id.setup_battery)
-    private val setupHeader: TextView = view.findViewById(R.id.setup_header)
-    private val setupItems: View = view.findViewById(R.id.setup_items)
-    private val setupHint: View = view.findViewById(R.id.setup_hint)
+    private val greeting: TextView = view.findViewById(R.id.greeting)
+    private val dailySub: TextView = view.findViewById(R.id.daily_sub)
+    private val snoozedView: TextView = view.findViewById(R.id.snoozed)
 
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
@@ -71,9 +61,17 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         view.findViewById<View>(R.id.time_box).setOnClickListener { openSetTime() }
 
         dailySwitch.isChecked = store.enabled
-        dailySwitch.setOnCheckedChangeListener { _, on ->
-            store.enabled = on
+        view.findViewById<View>(R.id.daily_row).setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            store.enabled = !store.enabled
+            dailySwitch.isChecked = store.enabled
             AlarmScheduler.scheduleDaily(a)
+            updateUntil()
+        }
+        view.findViewById<View>(R.id.style_row).setOnClickListener { a.openSettings() }
+        snoozedView.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            AlarmScheduler.cancelSnooze(a)
             updateUntil()
         }
 
@@ -83,18 +81,6 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
             handler.postDelayed({ testNote.visibility = View.INVISIBLE }, 10_000)
         }
 
-        btnNotifications.setOnClickListener { requestNotifications() }
-        btnFullScreen.setOnClickListener { PhoneSetup.openFullScreenSettings(a) }
-        btnAutostart.setOnClickListener {
-            store.autostartOpened = true
-            PhoneSetup.openAutostart(a)
-        }
-        btnXiaomi.setOnClickListener {
-            store.xiaomiPermsOpened = true
-            PhoneSetup.openXiaomiPermissions(a)
-        }
-        btnBattery.setOnClickListener { PhoneSetup.openBattery(a) }
-
         // Make sure the stored alarm, and GeminiDate's walk reminders, are actually scheduled.
         AlarmScheduler.scheduleDaily(a)
         AlarmScheduler.scheduleReminders(a)
@@ -103,7 +89,7 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
     override fun onShow() {
         dailySwitch.isChecked = store.enabled
         showTime()
-        updateSetupStatus()
+        showStyle()
         handler.removeCallbacks(refresher)
         handler.post(refresher)
     }
@@ -256,6 +242,21 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         else String.format(Locale.US, "%d:%02d %s", if (h % 12 == 0) 12 else h % 12, m, if (h < 12) "AM" else "PM")
 
     private fun updateUntil() {
+        greeting.setText(
+            when (java.time.LocalTime.now().hour) {
+                in 5..11 -> R.string.greet_morning
+                in 12..16 -> R.string.greet_afternoon
+                in 17..21 -> R.string.greet_evening
+                else -> R.string.greet_night
+            },
+        )
+        dailySub.setText(if (store.enabled) R.string.alarm_on_sub else R.string.alarm_off_sub)
+        val snoozeAt = store.snoozeAt.takeIf { it > System.currentTimeMillis() }
+        snoozedView.visibility = if (snoozeAt != null) View.VISIBLE else View.GONE
+        if (snoozeAt != null) {
+            val t = java.time.Instant.ofEpochMilli(snoozeAt).atZone(java.time.ZoneId.systemDefault())
+            snoozedView.text = a.getString(R.string.snoozed_line, clockText(t.hour, t.minute))
+        }
         val once = store.wakeOnce
         onceView.visibility = if (once != null) View.VISIBLE else View.GONE
         if (once != null) {
@@ -283,52 +284,14 @@ class AlarmTab(private val a: MainActivity, parent: ViewGroup) : Tab {
         }
     }
 
-    // ---------------------------------------------------------------- phone setup
+    // ---------------------------------------------------------------- style
 
-    private fun updateSetupStatus() {
-        val fullScreenApplies = Build.VERSION.SDK_INT >= 34
-        val items = listOf(
-            Triple(btnNotifications, R.string.setup_notifications, PhoneSetup.notificationsOk(a)),
-            Triple(btnFullScreen, R.string.setup_fullscreen, !fullScreenApplies || PhoneSetup.fullScreenOk(a) == true),
-            Triple(btnAutostart, R.string.setup_autostart, store.autostartOpened),
-            Triple(btnXiaomi, R.string.setup_xiaomi, store.xiaomiPermsOpened),
-            Triple(btnBattery, R.string.setup_battery, PhoneSetup.batteryOk(a)),
-        )
-        val allDone = items.all { it.third }
-
-        // Only pending items show; with nothing pending the whole section is hidden.
-        for ((button, label, done) in items) {
-            val applies = button !== btnFullScreen || fullScreenApplies
-            button.visibility = if (applies && !done) View.VISIBLE else View.GONE
-            button.text = a.getString(R.string.setup_item, a.getString(label), a.getString(if (done) R.string.status_ok else R.string.status_needed))
-            button.isActivated = !done
-        }
-        val section = if (allDone) View.GONE else View.VISIBLE
-        setupHeader.visibility = section
-        setupItems.visibility = section
-        setupHint.visibility = if (store.xiaomiPermsOpened) View.GONE else View.VISIBLE
-    }
-
-    private fun requestNotifications() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            a.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
-        } else {
-            PhoneSetup.openNotificationSettings(a)
-        }
-    }
-
-    fun onPermissionResult(requestCode: Int, grantResults: IntArray) {
-        if (requestCode != REQ_NOTIFY) return
-        if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
-            // Denied before, so Android won't ask again: open the settings page.
-            PhoneSetup.openNotificationSettings(a)
-        }
-        updateSetupStatus()
-    }
-
-    private companion object {
-        const val REQ_NOTIFY = 10
+    private fun showStyle() {
+        val style = store.style
+        view.findViewById<com.walkalarm.app.ui.DotArtView>(R.id.style_art).art = com.walkalarm.app.Styles.art(style)
+        // Red, as in Settings: this is the one that rings.
+        view.findViewById<View>(R.id.style_tile).isSelected = true
+        view.findViewById<TextView>(R.id.style_name).text = com.walkalarm.app.Styles.name(a, style, store)
+        view.findViewById<TextView>(R.id.style_desc).text = com.walkalarm.app.Styles.desc(a, style, store)
     }
 }

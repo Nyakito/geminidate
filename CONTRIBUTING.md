@@ -1,4 +1,4 @@
-# Contributing to Walk Clock
+# Contributing to O'clock
 
 Thanks for helping! This guide covers building the app, how the code is organised, the rules every change follows, and how to send a pull request.
 

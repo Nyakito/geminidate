@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One alarm style in Settings: picture, name, what it does, and a radio dot. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/row_press"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="84dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
+
+    <FrameLayout
+        android:id="@+id/opt_tile"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/tile">
+
+        <com.walkalarm.app.ui.DotArtView
+            android:id="@+id/opt_art"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/opt_name"
+            style="@style/Title" />
+
+        <TextView
+            android:id="@+id/opt_desc"
+            style="@style/Sub"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/opt_radio"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:background="@drawable/radio" />
+</LinearLayout>

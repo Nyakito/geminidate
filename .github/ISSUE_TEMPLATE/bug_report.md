@@ -19,7 +19,7 @@ labels: bug
 - Model: <!-- e.g. Redmi Note 14 -->
 - Android version: <!-- Settings → About phone -->
 - Skin / OS: <!-- e.g. HyperOS 3, One UI 6, stock -->
-- Walk Clock version: <!-- from the release you installed -->
+- O'clock version: <!-- from the release you installed -->
 
 **Phone setup**
 - [ ] All items under Alarm → Phone setup are done

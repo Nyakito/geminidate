@@ -82,7 +82,7 @@ class MainActivity : Activity() {
 
         // A fresh install or a force-stop gets no boot broadcast: set the alarms here too.
         Notifier.ensureChannels(this)
-        // Off the main thread: walk reminders are handed to Walk Clock, which may have to start.
+        // Off the main thread: walk reminders are handed to O'clock, which may have to start.
         val app = applicationContext
         Thread { ReminderScheduler.scheduleAll(app); com.geminidate.app.plan.PlanAlarms.schedule(app) }.start()
 

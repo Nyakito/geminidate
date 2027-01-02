@@ -55,7 +55,7 @@ class SystemEventReceiver : BroadcastReceiver() {
                 // Not before the first unlock: contacts are closed until then.
                 if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) BirthdaySync.later(context)
             }
-            // Walk Clock removed or its data cleared: it no longer has our walk
+            // O'clock removed or its data cleared: it no longer has our walk
             // reminders, so set them here (or hand them over again).
             Intent.ACTION_PACKAGE_FULLY_REMOVED,
             Intent.ACTION_PACKAGE_DATA_CLEARED,

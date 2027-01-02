@@ -6,7 +6,7 @@ import java.time.LocalTime
 
 /**
  * Planning the next day at bedtime. The list always starts with "Wake up on
- * time", written in for you; Walk Clock ticks it when its wake alarm is walked off.
+ * time", written in for you; O'clock ticks it when its wake alarm is walked off.
  */
 object Plan {
     const val WAKE_TASK = "Wake up on time"

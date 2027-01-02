@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import com.walkalarm.app.core.Link
 
-/** Walk Clock's side of the link to GeminiDate. */
+/** O'clock's side of the link to GeminiDate. */
 object GeminiDateLink {
 
     private val uri: Uri = Uri.parse("content://${Link.GEMINIDATE_AUTHORITY}")
@@ -40,7 +40,7 @@ object GeminiDateLink {
         }
     }
 
-    /** Off the main thread: Walk Clock started ringing walk reminder [id], due at [at]. */
+    /** Off the main thread: O'clock started ringing walk reminder [id], due at [at]. */
     fun walkRang(c: Context, id: Long, at: Long) {
         call(c, Link.METHOD_WALK_RANG, Bundle().apply { putLong(Link.EXTRA_ID, id); putLong(Link.EXTRA_AT, at) })
     }

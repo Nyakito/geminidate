@@ -33,7 +33,7 @@ data class Task(
     /** When it was ticked (epoch ms), or null while it is open. */
     val doneAt: Long? = null,
     val created: Long = 0,
-    /** Focused time from Walk Clock's NovaMode sessions on this task (ms). */
+    /** Focused time from O'clock's NovaMode sessions on this task (ms). */
     val focusMs: Long = 0,
 ) {
     val isDone: Boolean get() = doneAt != null

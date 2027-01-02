@@ -1,12 +1,12 @@
 package com.walkalarm.app.core
 
-/** A GeminiDate walk reminder that Walk Clock rings: one occurrence, at [at] (epoch ms). */
+/** A GeminiDate walk reminder that O'clock rings: one occurrence, at [at] (epoch ms). */
 data class WalkReminder(val id: Long, val at: Long, val title: String)
 
 /**
  * The walk reminders GeminiDate has handed over. GeminiDate stays in charge:
  * it hands over one occurrence at a time and moves a repeating one on when
- * Walk Clock reports that it rang.
+ * O'clock reports that it rang.
  */
 object WalkReminders {
 

@@ -10,7 +10,7 @@ data class WakeOnce(val date: LocalDate, val hour: Int, val minute: Int) {
 }
 
 /**
- * When Walk Clock rings: the repeating alarm, except that on a [WakeOnce]'s date
+ * When O'clock rings: the repeating alarm, except that on a [WakeOnce]'s date
  * the one-off replaces it. The one-off rings even if the repeating alarm is off
  * or doesn't ring that weekday; the repeating alarm's settings never change.
  */
@@ -23,7 +23,7 @@ object WakePlan {
         return listOfNotNull(onceAt, daily).minOrNull()
     }
 
-    /** What time Walk Clock rings on [date], or null if it doesn't. */
+    /** What time O'clock rings on [date], or null if it doesn't. */
     fun ringsOn(date: LocalDate, enabled: Boolean, hour: Int, minute: Int, days: Int, once: WakeOnce?): LocalTime? = when {
         once?.date == date -> once.time
         enabled && AlarmDays.isOn(days, date.dayOfWeek) -> LocalTime.of(hour, minute)

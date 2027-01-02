@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 import com.walkalarm.shared.R as SharedR
 
 /**
- * The morning brief: today's events, tasks and reminders, opened by Walk Clock
+ * The morning brief: today's events, tasks and reminders, opened by O'clock
  * once its wake alarm has been walked off. It can show over the lock screen,
  * but only the date until the phone is unlocked.
  */
